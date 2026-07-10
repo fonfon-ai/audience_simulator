@@ -1,0 +1,531 @@
+/**
+ * CAS ドメイン型定義（docs/domain_model.md）。
+ *
+ * 設計方針（docs/domain_model.md §0）:
+ * - 固定属性（traits）と可変状態（state）を型レベルで分離する。
+ *   traits は run 中に不変、state のみ engine が更新する。
+ * - ID は文字列（`scr_` / `evt_` / `agt_` プレフィックス）。参照は必ず ID で行う。
+ * - すべてのトップレベル入出力型に schemaVersion を持たせる。
+ * - 係数は型に埋め込まず ModelCoefficients に集約する（./coefficients）。
+ * - 値は注記のない限り 0〜1 に正規化。
+ */
+import type { ModelCoefficients } from './coefficients'
+
+// ---------------------------------------------------------------------------
+// §1 台本
+// ---------------------------------------------------------------------------
+
+export type ComedyFormat = 'manzai' | 'conte' | 'pin' | 'rakugo' | 'other'
+
+export interface Script {
+  schemaVersion: 1
+  id: string
+  title: string
+  format: ComedyFormat
+  /** 秒。> 0。最終イベント終了時刻以上であること */
+  durationSeconds: number
+  /** 1〜4 人（MVP、docs/assumptions.md A7） */
+  performers: Performer[]
+  /** startTime 昇順に正規化して保持する */
+  events: ScriptEvent[]
+  metadata?: {
+    author?: string
+    description?: string
+    /** 'ja' 既定 */
+    language?: string
+    /** ISO 8601 */
+    createdAt?: string
+  }
+}
+
+export interface Performer {
+  id: string
+  name: string
+  role?: 'boke' | 'tsukkomi' | 'solo' | 'other'
+  /** 観客の performerFamiliarity と掛け合わせる事前期待の素点 */
+  basePopularity: number
+}
+
+export type EventType =
+  | 'setup'
+  | 'premise'
+  | 'exposition'
+  | 'joke'
+  | 'tsukkomi'
+  | 'callback'
+  | 'reveal'
+  | 'escalation'
+  | 'actOut'
+  | 'silence'
+  | 'transition'
+  | 'ending'
+
+export interface ScriptEvent {
+  id: string
+  /** 秒。>= 0 */
+  startTime: number
+  /** 秒。> 0 */
+  duration: number
+  /**
+   * performers 内に存在すること。silence イベントのみ null を許容する
+   * （docs/domain_model.md §1 の注記に従い null 許容で実装。docs/deviations.md 参照）
+   */
+  performerId: string | null
+  /** 表示・ログ用。特徴量計算には使わない（明示 featureVector が正） */
+  text: string
+  eventType: EventType
+  /** callback / tsukkomi / reveal の参照先。存在検証必須・自分より前のイベントのみ */
+  targetEventIds?: string[]
+  featureVector: FeatureVector
+  delivery: Delivery
+}
+
+/** コンテンツ特徴。すべて 0〜1（docs/domain_model.md §1 FeatureVector） */
+export interface FeatureVector {
+  /** 不調和・ズレの大きさ。amusement の主要ドライバ */
+  incongruity: number
+  /** 展開としての意外性。expectation との差分計算の素点 */
+  surprise: number
+  /** 前提知識なしでの分かりやすさ。理解確率に効く */
+  comprehensibility: number
+  /** 目新しさ。noveltySeeking との適合 */
+  novelty: number
+  /** あるある度・共感喚起。empathy 系嗜好との適合 */
+  relatability: number
+  /** 不条理度。非嗜好層には理解負荷側にも作用 */
+  absurdity: number
+  /** 攻撃性・毒。offense 計算、攻撃嗜好層には正にも作用 */
+  aggression: number
+  /** 気まずさ・恥。offense / 緊張。嗜好次第で正負 */
+  embarrassment: number
+  /** 言葉遊び度。言語嗜好との適合 */
+  wordplay: number
+  /** 動き・見た目の面白さ。理解負荷を上げずに効く成分 */
+  physicality: number
+  /** 文化文脈依存度。knowledgeProfile との照合で理解を減衰 */
+  culturalDependency: number
+  /** 特定知識依存度。同上 */
+  knowledgeDependency: number
+  /** 緊張の積み上げ。直接は笑いを生まない */
+  tensionBuild: number
+  /** 緊張解放の寄与。蓄積 tension × これ で解放ボーナス */
+  reliefPotential: number
+  /** 参照の効き（callback 時）。参照先を記憶している観客にボーナス */
+  callbackStrength: number
+  /** 先読みされやすさ。surprise 実効値を減衰 */
+  predictability: number
+  /** 処理負荷。comprehensionLoad 蓄積、理解確率減衰 */
+  cognitiveLoad: number
+}
+
+/**
+ * 演技特徴。すべて 0〜1、tempo のみ 0.5 が「標準」。
+ * 演者フィードバックは tempo / pauseBefore / confidence / emotionalIntensity のみを
+ * ±maxDeliveryShift の範囲で補正する（docs/assumptions.md A8）。
+ */
+export interface Delivery {
+  tempo: number
+  pauseBefore: number
+  pauseAfter: number
+  volume: number
+  emotionalIntensity: number
+  facialExpression: number
+  gesture: number
+  confidence: number
+}
+
+// ---------------------------------------------------------------------------
+// §2 観客
+// ---------------------------------------------------------------------------
+
+export interface AudienceAgent {
+  id: string
+  /** 不変（run 中に一切変更されない。不変条件 I10） */
+  traits: AudienceTraits
+  /** engine のみが更新する */
+  state: AudienceState
+  seat: SeatPosition
+  /** 近傍 agent id（生成時に座席から導出、固定。docs/assumptions.md A18） */
+  socialNeighbors: string[]
+}
+
+export type AgeBand = '10s' | '20s' | '30s' | '40s' | '50s' | '60s+'
+
+/** プリセット記述用。反応式に直接は使わず humorPreferences 等を経由（docs/assumptions.md A5） */
+export type Gender = 'female' | 'male' | 'unspecified'
+
+export interface AudienceTraits {
+  // 属性
+  ageBand: AgeBand
+  gender: Gender
+  /** お笑い視聴経験 */
+  comedyExposure: number
+  /** performerId -> 0..1 */
+  performerFamiliarity: Record<string, number>
+  // 嗜好
+  genrePreferences: Record<ComedyFormat, number>
+  humorPreferences: HumorPreferences
+  knowledgeProfile: { general: number; subculture: number; wordSense: number }
+  // 認知・社会特性
+  comprehensionSpeed: number
+  noveltySeeking: number
+  empathy: number
+  /** 周囲同調 */
+  conformity: number
+  /** 表出しやすさ */
+  expressiveness: number
+  /** 表出抑制（expressiveness と独立に持つ） */
+  inhibition: number
+  offenseSensitivity: number
+  fatigueSensitivity: number
+  attentionStability: number
+}
+
+/** featureVector と同キー空間の重み（適合内積用） */
+export interface HumorPreferences {
+  incongruity: number
+  wordplay: number
+  relatability: number
+  absurdity: number
+  aggression: number
+  embarrassment: number
+  physicality: number
+  novelty: number
+}
+
+/** row 0 = 最前列 */
+export interface SeatPosition {
+  row: number
+  col: number
+}
+
+export interface AudienceState {
+  attention: number
+  fatigue: number
+  /** 0.5 中立 */
+  mood: number
+  tension: number
+  engagement: number
+  /** 「次に面白いことが起きる」主観確率 */
+  expectation: number
+  /** 処理負荷の蓄積 */
+  comprehensionLoad: number
+  /** 笑いやすさの短期状態（直前に笑うと上がる） */
+  laughterReadiness: number
+  performerTrust: Record<string, number>
+  /** 会場から受けている影響の現在値（表示用に保持） */
+  roomInfluence: number
+  /** callback 判定用 */
+  memory: MemoryTrace[]
+  /** 直近 N イベントの表出記録 */
+  recentLaughHistory: LaughRecord[]
+}
+
+export interface MemoryTrace {
+  eventId: string
+  strength: number
+  understood: boolean
+}
+
+export interface LaughRecord {
+  eventId: string
+  intensity: number
+  tick: number
+}
+
+// ---------------------------------------------------------------------------
+// §3 会場・演者
+// ---------------------------------------------------------------------------
+
+/** プリセット由来・不変 */
+export interface VenueTraits {
+  capacity: number
+  /** 小箱ほど高い（伝播係数に効く） */
+  intimacy: number
+  baselineWarmth: number
+  /** 'contest' 等、UI 表示用 */
+  contextLabel: string
+}
+
+export interface VenueState {
+  roomWarmth: number
+  collectiveAttention: number
+  collectiveTension: number
+  /** 直近数秒の会場笑い量（減衰付き） */
+  recentLaughterLevel: number
+  socialPermissionToLaugh: number
+  performerMomentum: number
+  roomFatigue: number
+}
+
+export interface PerformerState {
+  performerId: string
+  confidence: number
+  timingStability: number
+  /** -0.15..+0.15（例外的に符号付き） */
+  tempoAdjustment: number
+  /** MVP ではログ表示のみ、行動に未使用 */
+  improvisationTendency: number
+  stress: number
+  momentum: number
+}
+
+// ---------------------------------------------------------------------------
+// §4 反応
+// ---------------------------------------------------------------------------
+
+export type NoLaughReason =
+  /** 注意が向いていなかった */
+  | 'notAttending'
+  /** 聞き取れなかった / 見えなかった */
+  | 'notPerceived'
+  /** 理解できなかった */
+  | 'notUnderstood'
+  /** 理解したが面白くなかった */
+  | 'understoodNotAmused'
+  /** 不快が上回った */
+  | 'offended'
+  /** 面白いが声には出さなかった */
+  | 'suppressed'
+  /** 疲労・飽和 */
+  | 'fatigued'
+
+export interface AudienceReaction {
+  agentId: string
+  eventId: string
+  understood: boolean
+  comprehensionConfidence: number
+  /** 嗜好照合後の評価 */
+  appraisal: number
+  /** 内的おかしみ（社会影響前） */
+  amusement: number
+  offense: number
+  surprise: number
+  empathy: number
+  laughProbability: number
+  laughed: boolean
+  /** laughed=false なら 0（不変条件 I3） */
+  laughIntensity: number
+  /** 秒 */
+  laughDuration: number
+  /** 秒 */
+  reactionDelay: number
+  /** 表出のうち社会項の寄与割合 0..1 */
+  socialContagionContribution: number
+  /** 表出 / 非表出の主因（機械可読キー） */
+  primaryReason: string
+  secondaryReasons: string[]
+  /** laughed=false のとき必須 */
+  noLaughReason?: NoLaughReason
+}
+
+// ---------------------------------------------------------------------------
+// §5 実行設定と結果
+// ---------------------------------------------------------------------------
+
+export interface SimulationConfig {
+  schemaVersion: 1
+  seed: number
+  script: Script
+  audienceSpec: {
+    presetId: string
+    /** 0〜300（docs/assumptions.md A4 / A10） */
+    size: number
+    overrides?: Partial<AudiencePresetParams>
+  }
+  venuePresetId: string
+  /** 上級者向け。既定は空（docs/assumptions.md A17） */
+  coefficientsOverride?: Partial<ModelCoefficients>
+  /** MVP 固定（docs/assumptions.md A1） */
+  tickSeconds: 0.25
+}
+
+/** 実行条件の要約（Results 画面ヘッダと整合表示に使用） */
+export interface SimulationConfigDigest {
+  seed: number
+  scriptId: string
+  audiencePresetId: string
+  venuePresetId: string
+  audienceSize: number
+  /** 使用した係数のハッシュ（docs/simulation_model.md §9 規約） */
+  coefficientsHash: string
+}
+
+export interface SimulationResult {
+  schemaVersion: 1
+  /** 例 'cas-model-0.1.0' */
+  modelVersion: string
+  config: SimulationConfigDigest
+  /** event × agent */
+  reactions: AudienceReaction[]
+  /** tick ごとの会場集計 */
+  timeline: TimelinePoint[]
+  /** 局所性能 */
+  eventMetrics: EventMetrics[]
+  /** 台本構成 */
+  scriptMetrics: ScriptMetrics
+  /** 観客適合 */
+  segmentMetrics: SegmentMetrics[]
+  /** tick サンプリング */
+  performerTrace: PerformerState[][]
+  /** 例: '観客0人のため集計は空です' */
+  warnings: string[]
+}
+
+/**
+ * tick ごとの会場集計点（グラフ用）。
+ * フィールド構成は S6〜S7（engine / metrics 実装）で確定する暫定定義。
+ */
+export interface TimelinePoint {
+  tick: number
+  /** 秒 */
+  time: number
+  roomLaughterLevel: number
+  roomWarmth: number
+  collectiveAttention: number
+  collectiveTension: number
+  roomFatigue: number
+}
+
+// ---------------------------------------------------------------------------
+// §5 補: 指標の三層（docs/simulation_model.md §8）
+// ---------------------------------------------------------------------------
+
+/**
+ * 局所性能（各イベント）。分母は常に観客総数、average のみ表出者数。
+ * 分母 0 は null（0 と区別する。docs/design_review.md R3）。
+ */
+export interface EventMetrics {
+  eventId: string
+  attentionRate: number | null
+  comprehensionRate: number | null
+  /** amusement ≥ θ の比率 */
+  amusementRate: number | null
+  expressedLaughRate: number | null
+  /** 表出者平均 */
+  averageLaughIntensity: number | null
+  /** 表出者のうち contribution > 0.5 の比率 */
+  socialContagionShare: number | null
+  /** notUnderstood 比率 */
+  confusionRate: number | null
+  offenseRate: number | null
+}
+
+/** 台本構成（docs/simulation_model.md §8 ScriptMetrics） */
+export interface ScriptMetrics {
+  /** 会場笑い量が閾値を初めて超えた時刻（超えなければ null） */
+  timeToFirstLaugh: number | null
+  /** 閾値超え時間比率 */
+  laughDensity: number
+  /** 会場笑い量の最大値と時刻（笑いが一度もなければ null） */
+  maximumLaughPeak: { value: number; time: number } | null
+  /** 閾値超えの最長連続時間（秒） */
+  sustainedLaughterDuration: number
+  /** 閾値未満の最長連続時間（= 中だるみ区間。区間座標も返す） */
+  longestDrySpell: { durationSeconds: number; start: number; end: number } | null
+  /** setup 系イベント総時間に対する後続 joke 群の amusement 総量 */
+  setupEfficiency: number | null
+  /** callback の反実仮想比較による差（docs/assumptions.md A13） */
+  callbackLift: number | null
+  /** escalation 連鎖内での laughIntensity 勾配 */
+  escalationStrength: number | null
+  /** イベント間隔と laugh カーブの分散指標 */
+  pacingVariation: number | null
+  /** 平均 state 時系列（グラフ用配列） */
+  cognitiveLoadCurve: number[]
+  audienceFatigueCurve: number[]
+  /** 終盤 20% の平均笑い量 ÷ 全体平均（>1 で尻上がり） */
+  endingLift: number | null
+}
+
+/** セグメント軸（docs/simulation_model.md §8 SegmentMetrics） */
+export type SegmentAxis =
+  | 'ageBand'
+  | 'gender'
+  | 'comedyExposure'
+  | 'humorPreference'
+  | 'genrePreference'
+  | 'performerFamiliarity'
+
+/** 観客適合。セグメント人数 n を常に併記し、n<5 は UI で「参考値」バッジを付ける */
+export interface SegmentMetrics {
+  axis: SegmentAxis
+  /** セグメントの値（例: '20s'、'high' 等） */
+  segmentKey: string
+  n: number
+  comprehensionRate: number | null
+  expressedLaughRate: number | null
+  meanIntensity: number | null
+  /** 終盤の attention + engagement 平均の低下幅（docs/assumptions.md A11） */
+  disengagement: number | null
+}
+
+// ---------------------------------------------------------------------------
+// §6 プリセット型
+// ---------------------------------------------------------------------------
+
+/**
+ * 数値 trait の分布指定（mean / sd / clamp）。
+ * 「全員同一属性」テストは sd をすべて 0 にして表現する。
+ * 詳細仕様は S4（generate / presets 実装）で確定する暫定定義。
+ */
+export interface NumericDistribution {
+  mean: number
+  sd: number
+  min?: number
+  max?: number
+}
+
+/** カテゴリ trait の重み指定 */
+export type CategoricalWeights<T extends string> = Record<T, number>
+
+/**
+ * 観客プリセットの分布パラメータ。
+ * キー構成は S4 で確定する暫定定義（docs/domain_model.md §6 は
+ * 「各 trait の分布指定」とのみ規定）。
+ */
+export interface AudiencePresetParams {
+  ageBand: CategoricalWeights<AgeBand>
+  gender: CategoricalWeights<Gender>
+  comedyExposure: NumericDistribution
+  performerFamiliarity: NumericDistribution
+  genrePreferences: Record<ComedyFormat, NumericDistribution>
+  humorPreferences: Record<keyof HumorPreferences, NumericDistribution>
+  knowledgeProfile: {
+    general: NumericDistribution
+    subculture: NumericDistribution
+    wordSense: NumericDistribution
+  }
+  comprehensionSpeed: NumericDistribution
+  noveltySeeking: NumericDistribution
+  empathy: NumericDistribution
+  conformity: NumericDistribution
+  expressiveness: NumericDistribution
+  inhibition: NumericDistribution
+  offenseSensitivity: NumericDistribution
+  fatigueSensitivity: NumericDistribution
+  attentionStability: NumericDistribution
+}
+
+export interface AudiencePreset {
+  id: string
+  name: string
+  description: string
+  /** 各 trait の分布指定からseed 付き RNG でサンプルする */
+  paramDistributions: AudiencePresetParams
+}
+
+export interface VenuePreset {
+  id: string
+  name: string
+  description: string
+  traits: VenueTraits
+  initialState: Partial<VenueState>
+}
+
+/** 完全オリジナルの台本のみ同梱する（docs/product_spec.md §7） */
+export interface ScriptPreset {
+  id: string
+  name: string
+  script: Script
+}

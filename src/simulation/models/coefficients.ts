@@ -1,0 +1,222 @@
+/**
+ * ModelCoefficients — CAS の全モデル係数を 1 つの名前付きオブジェクトに集約する
+ * （docs/simulation_model.md §9、docs/product_spec.md 設計原則 5）。
+ *
+ * 規約:
+ * - 係数の追加・変更時は必ず modelVersion を上げる（挙動が変われば minor 以上）
+ * - 各係数には JSDoc で「意味・根拠・妥当域」を書く。実証的根拠のない値は
+ *   「恣意的な初期値」と明記する
+ * - 実行結果（SimulationResult）には使用した係数のハッシュと modelVersion を記録する
+ * - Phase 3 の実測校正は本オブジェクトの差し替えとして実装する
+ *
+ * 本ファイルの数値は **すべて未検証の仮説であり、恣意的な初期値** である
+ * （docs/simulation_model.md 冒頭、docs/design_review.md R9）。
+ */
+
+/** モデルのバージョン。係数・式の変更時に semver で更新する */
+export const MODEL_VERSION = 'cas-model-0.1.0'
+
+/** 時間モデル（docs/simulation_model.md §1） */
+export interface TimeCoefficients {
+  /** 1 tick の秒数。MVP は 0.25 固定（docs/assumptions.md A1、判断点 D4） */
+  tickSeconds: number
+  /** 台本終了後に減衰を収めるための余韻秒数。恣意的な初期値 */
+  afterglowSeconds: number
+}
+
+/** Stage 1: 注意（docs/simulation_model.md §3 Stage 1） */
+export interface AttentionCoefficients {
+  /** 会場の集中（collectiveAttention）に引っ張られる度合い。恣意的な初期値。妥当域 0〜1 */
+  venuePull: number
+  /** 疲労による注意低下の重み。恣意的な初期値。妥当域 0〜1 */
+  fatiguePenalty: number
+  /** 音量・動きなど顕著性による注意ボーナス。恣意的な初期値。妥当域 0〜0.5 */
+  saliencyBonus: number
+}
+
+/** Stage 2: 知覚のシグモイド形状（docs/simulation_model.md §3 Stage 2） */
+export interface PerceptionCoefficients {
+  /** シグモイドの傾き。恣意的な初期値 */
+  k: number
+  /** シグモイドの中点。恣意的な初期値。妥当域 0〜1 */
+  mid: number
+}
+
+/** Stage 3: 理解（docs/simulation_model.md §3 Stage 3） */
+export interface ComprehensionCoefficients {
+  /** 処理負荷（comprehensionLoad）ペナルティの重み。恣意的な初期値 */
+  loadWeight: number
+  /** テンポ不一致ペナルティの重み。恣意的な初期値 */
+  tempoMismatch: number
+  /** お笑い視聴経験による理解補正ボーナス。恣意的な初期値 */
+  exposureBonus: number
+  /** 非理解時に physicality で部分的に先へ進める度合い（見た目で笑える）。恣意的な初期値 */
+  physicalBypass: number
+}
+
+/** Stage 4: 期待差分（docs/simulation_model.md §3 Stage 4） */
+export interface ExpectationCoefficients {
+  /** 期待を超えた分の驚きボーナス。恣意的な初期値 */
+  gapBonus: number
+  /** callback ボーナスの重み。恣意的な初期値 */
+  callbackWeight: number
+}
+
+/** Stage 5: 評価の重み（docs/simulation_model.md §3 Stage 5） */
+export interface AppraisalCoefficients {
+  /** 嗜好適合（prefFit）の重み。恣意的な初期値 */
+  wPref: number
+  /** ジャンル適合の重み。恣意的な初期値 */
+  wGenre: number
+  /** 共感の重み。恣意的な初期値 */
+  wEmpathy: number
+  /** 気分（mood）の重み。恣意的な初期値 */
+  wMood: number
+  /** 不快（offense）の重み。恣意的な初期値 */
+  wOffense: number
+  /** 気まずさが offense に寄与する重み。恣意的な初期値 */
+  embarrassWeight: number
+}
+
+/** Stage 6: おかしみ（docs/simulation_model.md §3 Stage 6） */
+export interface AmusementCoefficients {
+  /** 不調和（incongruity）の重み。恣意的な初期値 */
+  wIncong: number
+  /** 実効驚き（effSurprise）の重み。恣意的な初期値 */
+  wSurprise: number
+  /** 緊張と解放（relief）の重み。恣意的な初期値 */
+  reliefWeight: number
+  /** 疲労による減衰の重み。恣意的な初期値 */
+  fatigueDamp: number
+  /** 演技（emotionalIntensity / pause）による増幅の重み。恣意的な初期値 */
+  deliveryBoost: number
+}
+
+/**
+ * Stage 7: 社会的影響（docs/simulation_model.md §3 Stage 7）。
+ * アンチカスケード設計の中核。contagionCeiling は「どんなネタでも全員笑う」
+ * への退化を防ぐ構造的上限で、値の妥当性は感度分析（Phase 3 F21）の最優先対象
+ * （docs/design_review.md R10）。
+ */
+export interface SocialCoefficients {
+  /** 近傍の笑いによる局所伝播の重み。恣意的な初期値 */
+  localWeight: number
+  /** 会場全体の笑いによる広域伝播の重み。恣意的な初期値 */
+  globalWeight: number
+  /** 演者への信頼による押し上げの重み。恣意的な初期値 */
+  trustWeight: number
+  /** 社会項単独で表出確率を押し上げられる上限。恣意的な初期値。妥当域 0〜0.5 */
+  contagionCeiling: number
+}
+
+/**
+ * Stage 8: 表出（docs/simulation_model.md §3 Stage 8）。
+ * gain / bias は表出率の全体水準を支配する最敏感パラメータであり、
+ * S6 で標準シナリオの表出率分布を見て手動調整する（docs/design_review.md R11）。
+ * 調整履歴は本ファイルのコメントに残すこと。
+ */
+export interface ExpressionCoefficients {
+  /** シグモイドの傾き。恣意的な初期値（調整履歴: 初期値 3.0 のみ） */
+  gain: number
+  /** シグモイドのバイアス。恣意的な初期値（調整履歴: 初期値 1.4 のみ） */
+  bias: number
+  /** 笑いやすさ（laughterReadiness）の重み。恣意的な初期値 */
+  wReadiness: number
+  /** 表出性（expressiveness）の重み。恣意的な初期値 */
+  wExpress: number
+  /** 抑制（inhibition）の重み。恣意的な初期値 */
+  wInhib: number
+  /** 「笑ってよい」空気による抑制緩和。恣意的な初期値 */
+  permissionRelief: number
+  /** 反応遅延の基準秒数。実測の笑いの立ち上がり 0.2〜1.2 秒程度を参考にした初期値 */
+  delayBase: number
+  /** 理解速度による反応遅延の短縮。恣意的な初期値 */
+  delaySpeed: number
+}
+
+/**
+ * Stage 10: 個人状態更新（docs/simulation_model.md §3 Stage 10）。
+ * 注: mood / expectation / laughterReadiness などの EMA 時定数は
+ * S5〜S6（pipeline 実装）で本インターフェースに追加し、その際に
+ * modelVersion を上げる（docs/simulation_model.md §9 は fatiguePerEvent
+ * 以外を省略している）。
+ */
+export interface StateCoefficients {
+  /** イベントごとの疲労蓄積の基準量。恣意的な初期値 */
+  fatiguePerEvent: number
+}
+
+/** 会場状態の更新時定数（docs/simulation_model.md §6） */
+export interface VenueCoefficients {
+  /** 会場笑い量（recentLaughterLevel）の指数減衰半減期（秒）。恣意的な初期値 */
+  laughHalfLife: number
+  /** roomWarmth の EMA 時定数（秒）。恣意的な初期値 */
+  warmthTau: number
+  /** socialPermissionToLaugh の EMA 時定数（秒）。恣意的な初期値 */
+  permissionTau: number
+}
+
+/** 演者フィードバック（docs/simulation_model.md §7、docs/assumptions.md A8） */
+export interface PerformerCoefficients {
+  /** 反応スコアを計算する直近イベント数 */
+  feedbackWindow: number
+  /** delivery 補正の上限（原値 ±maxDeliveryShift に clamp、不変条件 I8） */
+  maxDeliveryShift: number
+}
+
+/** 指標の閾値（docs/simulation_model.md §8） */
+export interface MetricCoefficients {
+  /** amusementRate の閾値 θ（amusement ≥ θ を「面白かった」とみなす）。恣意的な初期値 */
+  amusedThreshold: number
+  /** 会場笑い量の閾値（timeToFirstLaugh / laughDensity 等の判定に使用）。恣意的な初期値 */
+  roomLaughThreshold: number
+}
+
+/** CAS の全モデル係数 */
+export interface ModelCoefficients {
+  /** モデルバージョン。実行結果に記録される */
+  modelVersion: string
+  time: TimeCoefficients
+  attn: AttentionCoefficients
+  perc: PerceptionCoefficients
+  comp: ComprehensionCoefficients
+  exp: ExpectationCoefficients
+  appr: AppraisalCoefficients
+  amu: AmusementCoefficients
+  soc: SocialCoefficients
+  expr: ExpressionCoefficients
+  state: StateCoefficients
+  venue: VenueCoefficients
+  performer: PerformerCoefficients
+  metric: MetricCoefficients
+}
+
+/**
+ * 既定係数（docs/simulation_model.md §9 の値をそのまま採用）。
+ * すべて実測データで校正されていない恣意的な初期値である。
+ */
+export const defaultCoefficients: ModelCoefficients = {
+  modelVersion: MODEL_VERSION,
+  time: { tickSeconds: 0.25, afterglowSeconds: 4 },
+  attn: { venuePull: 0.3, fatiguePenalty: 0.4, saliencyBonus: 0.15 },
+  perc: { k: 6, mid: 0.35 },
+  comp: { loadWeight: 0.35, tempoMismatch: 0.5, exposureBonus: 0.2, physicalBypass: 0.6 },
+  exp: { gapBonus: 0.5, callbackWeight: 0.6 },
+  appr: { wPref: 0.45, wGenre: 0.15, wEmpathy: 0.2, wMood: 0.1, wOffense: 0.6, embarrassWeight: 0.5 },
+  amu: { wIncong: 0.5, wSurprise: 0.35, reliefWeight: 0.4, fatigueDamp: 0.35, deliveryBoost: 0.25 },
+  soc: { localWeight: 0.25, globalWeight: 0.2, trustWeight: 0.1, contagionCeiling: 0.35 },
+  expr: {
+    gain: 3.0,
+    bias: 1.4,
+    wReadiness: 0.3,
+    wExpress: 0.4,
+    wInhib: 0.8,
+    permissionRelief: 0.5,
+    delayBase: 0.8,
+    delaySpeed: 0.5,
+  },
+  state: { fatiguePerEvent: 0.015 },
+  venue: { laughHalfLife: 2.0, warmthTau: 20, permissionTau: 10 },
+  performer: { feedbackWindow: 3, maxDeliveryShift: 0.15 },
+  metric: { amusedThreshold: 0.35, roomLaughThreshold: 0.15 },
+}
