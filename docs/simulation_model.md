@@ -199,7 +199,7 @@ attentionRate / comprehensionRate / amusementRate（amusement≥θの比率）/ 
 | cognitiveLoadCurve / audienceFatigueCurve | 平均state時系列（グラフ用配列） |
 | endingLift | 終盤20%の平均笑い量 ÷ 全体平均（>1で尻上がり） |
 
-callbackLiftの反実仮想は同一seed・同一乱数ストリームで該当イベントのみ再評価する決定的計算とする（追加runは不要）。
+callbackLiftの反実仮想は同一seed・同一乱数ストリームで該当イベントのみ再評価する決定的計算とする（追加runは不要）。注: 再評価の範囲は **rng を消費しない Stage 4〜6 の純関数再評価に限定**する（callbackBonus=0 として再計算。Stage 1〜3 / 8 の確率的結果は元の run の値を流用する）。<!-- fixed: DV14 -->
 
 ### 観客適合（SegmentMetrics）
 

@@ -180,6 +180,18 @@ describe('Stage 4: expectation', () => {
     expect(result.effSurprise).toBeCloseTo(0.7 * 0.6 * 1.2, 10)
   })
 
+  it('gapBonus の下限: 期待を下回る驚きはペナルティにならない（max(0,·)）', () => {
+    const result = evaluateExpectation({
+      traits: makeTraits({ comedyExposure: 0.8 }),
+      state: makeState({ expectation: 0.8 }), // surprise 0.3 < expectation 0.8
+      event: makeEvent({ eventType: 'joke' }),
+      featureVector: makeFeatureVector({ surprise: 0.3, predictability: 0.5 }),
+      coeff: C.exp,
+    })
+    // gap 項は max(0, 0.3−0.8)=0 → 係数 1.0 のまま（負のペナルティにしない）
+    expect(result.effSurprise).toBeCloseTo(0.3 * 0.6 * 1.0, 10)
+  })
+
   it('I4: callback は参照先を理解した記憶がなければ効かない', () => {
     const base = {
       traits: makeTraits(),
@@ -314,6 +326,23 @@ describe('Stage 6: amusement', () => {
     coeff: C.amu,
   }
 
+  it('core と合成が式どおりに計算される（wIncong / wSurprise の重み順序を固定）', () => {
+    const result = evaluateAmusement({
+      ...baseInput,
+      state: makeState({ tension: 0, fatigue: 0 }),
+      featureVector: makeFeatureVector({ incongruity: 0.6, novelty: 0.3 }),
+      delivery: makeDelivery({ emotionalIntensity: 0.5, pauseAfter: 0.5 }),
+      effSurprise: 0.5,
+      callbackBonus: 0.1,
+      appraisal: 0.6,
+      comprehensionConfidence: 0.8,
+    })
+    // core = 0.5×0.6 + 0.35×0.5 + 0.1、gate = 0.6/(0.6+0.3)、
+    // noveltyTerm = 1（noveltySeeking 0.5）、deliveryLift = 1（両項 0.5）
+    const expected = (C.amu.wIncong * 0.6 + C.amu.wSurprise * 0.5 + 0.1) * (0.6 / 0.9) * 0.8
+    expect(result.amusement).toBeCloseTo(expected, 10)
+  })
+
   it('appraisalGate は単調増加の飽和関数', () => {
     expect(appraisalGate(0, C.amu.gateBias)).toBe(0)
     expect(appraisalGate(0.5, C.amu.gateBias)).toBeGreaterThan(appraisalGate(0.2, C.amu.gateBias))
@@ -391,6 +420,43 @@ describe('Stage 8: expression（S5 は社会項なし）', () => {
       rngFor(1),
     )
     expect(timid.laughProbability).toBeLessThan(open.laughProbability)
+  })
+
+  it('laughterReadiness が高いほど表出確率が上がる（符号・重みの方向）', () => {
+    const cold = evaluateExpression(
+      { ...baseInput, state: makeState({ laughterReadiness: 0 }) },
+      rngFor(1),
+    )
+    const warmedUp = evaluateExpression(
+      { ...baseInput, state: makeState({ laughterReadiness: 1 }) },
+      rngFor(1),
+    )
+    expect(warmedUp.laughProbability).toBeGreaterThan(cold.laughProbability)
+  })
+
+  it('laughIntensity = amusement × (0.6 + 0.4 × expressiveness)（式定数の固定）', () => {
+    // 表出確率を十分高くし、笑った試行で強度の厳密値を検証する
+    const assertIntensity = (expressiveness: number, expected: number) => {
+      for (let seed = 0; seed < 50; seed++) {
+        const result = evaluateExpression(
+          {
+            ...baseInput,
+            amusement: 0.9,
+            traits: makeTraits({ inhibition: 0, expressiveness }),
+            state: makeState({ laughterReadiness: 1 }),
+            venue: makeVenueState({ socialPermissionToLaugh: 1 }),
+          },
+          rngFor(seed),
+        )
+        if (result.laughed) {
+          expect(result.laughIntensity).toBeCloseTo(expected, 10)
+          return
+        }
+      }
+      throw new Error('50 seed 以内に表出が観測されませんでした')
+    }
+    assertIntensity(0, 0.9 * 0.6)
+    assertIntensity(1, 0.9 * 1.0)
   })
 
   it('「笑ってよい」空気は抑制を緩和する（permissionRelief）', () => {
@@ -484,6 +550,100 @@ describe('evaluateReaction: 不変条件', () => {
         expect(Number.isFinite(reaction.reactionDelay)).toBe(true)
       }
     }
+  })
+
+  it('I1（stage 単体）: 過飽和入力でも各 stage の確率が [0,1] に収まる', () => {
+    // 飽和ケース: クランプなしなら pAttend = 1×1×1 + 0.15 = 1.15 になる入力
+    const saturated = evaluateAttention(
+      {
+        state: makeState({ attention: 1, fatigue: 0 }),
+        venue: makeVenueState({ collectiveAttention: 1 }),
+        featureVector: makeFeatureVector({ physicality: 1 }),
+        delivery: makeDelivery({ volume: 1, gesture: 1 }),
+        coeff: C.attn,
+      },
+      rngFor(1),
+    )
+    expect(saturated.pAttend).toBe(1)
+
+    const perception = evaluatePerception(
+      { seat: { row: 0, col: 0 }, rowCount: 10, delivery: makeDelivery({ volume: 1, confidence: 1 }), coeff: C.perc },
+      rngFor(1),
+    )
+    expect(perception.pPerceive).toBeGreaterThanOrEqual(0)
+    expect(perception.pPerceive).toBeLessThanOrEqual(1)
+
+    const comprehension = evaluateComprehension(
+      {
+        traits: makeTraits({ comedyExposure: 1, knowledgeProfile: { general: 1, subculture: 1, wordSense: 1 } }),
+        state: makeState({ comprehensionLoad: 0 }),
+        featureVector: makeFeatureVector({ comprehensibility: 1 }),
+        delivery: makeDelivery(),
+        coeff: C.comp,
+      },
+      rngFor(1),
+    )
+    expect(comprehension.comprehensionConfidence).toBeGreaterThanOrEqual(0)
+    expect(comprehension.comprehensionConfidence).toBeLessThanOrEqual(1)
+  })
+
+  it('既知解（golden）: 固定 context + 固定 seed の反応が数値まで一致する', () => {
+    // サンプリング順序・各 Stage の式・定数の変更を一括検出する
+    // （rng.test.ts / generate.test.ts の golden と同趣旨。意図的な変更時は
+    // modelVersion を上げ、期待値を更新すること）
+    const weak = evaluateReaction(makeContext(), rngFor(7))
+    expect(weak).toEqual({
+      agentId: 'agt_000',
+      eventId: 'evt_test',
+      understood: true,
+      comprehensionConfidence: 0.8200000000000001,
+      appraisal: 0.32999999999999996,
+      amusement: 0.19618500000000003,
+      offense: 0,
+      surprise: 0.425,
+      empathy: 0.15,
+      laughProbability: 0.2867042365858582,
+      laughed: false,
+      laughIntensity: 0,
+      laughDuration: 0,
+      reactionDelay: 0.44402517185080803,
+      socialContagionContribution: 0,
+      primaryReason: 'understoodNotAmused',
+      secondaryReasons: [],
+      noLaughReason: 'understoodNotAmused',
+    })
+
+    const strong = evaluateReaction(
+      makeContext({
+        agent: makeAgent({ inhibition: 0.1, expressiveness: 0.9 }, { attention: 1, tension: 0.5 }),
+        event: makeEvent(
+          {},
+          { incongruity: 1, surprise: 0.9, comprehensibility: 1, relatability: 0.8, reliefPotential: 0.6 },
+          { emotionalIntensity: 0.9, pauseAfter: 0.9 },
+        ),
+        venue: makeVenueState({ collectiveAttention: 1, socialPermissionToLaugh: 0.8 }),
+      }),
+      rngFor(7),
+    )
+    expect(strong).toEqual({
+      agentId: 'agt_000',
+      eventId: 'evt_test',
+      understood: true,
+      comprehensionConfidence: 1,
+      appraisal: 0.38,
+      amusement: 0.6312247058823529,
+      offense: 0,
+      surprise: 0.9179999999999999,
+      empathy: 0.4,
+      laughProbability: 0.6911869197254846,
+      laughed: true,
+      laughIntensity: 0.6059757176470588,
+      laughDuration: 1.1816526494117647,
+      reactionDelay: 0.44402517185080803,
+      socialContagionContribution: 0,
+      primaryReason: 'amused',
+      secondaryReasons: [],
+    })
   })
 
   it('I3: laughed=false ⇒ laughIntensity=0 かつ noLaughReason が設定される', () => {

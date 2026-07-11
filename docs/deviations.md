@@ -108,3 +108,9 @@
 | callback 複数参照 | 未規定 | understood なトレースの strength の最大値 |
 | prefFit の分母 0 | 未規定 | prefFit = 0（8 キーの特徴量がすべて 0 のとき） |
 | 'fatigued' の判定 | 「fatigue主因の減衰」 | understood かつ amusement < θ かつ 疲労減衰なしなら θ 以上だった場合 |
+
+## DV14. callbackLift 反実仮想の再評価範囲の確定（S5、2026-07-12）
+
+- **設計書**: simulation_model.md §8 の「同一seed・同一乱数ストリームで該当イベントのみ再評価する決定的計算」（A13 も同旨）は、Stage 1〜8 の全段再評価とも読める。しかし実装のストリーム消費数はイベント結果に依存する（notAttending=1 / notPerceived=2 / 完走=5）ため、イベント時点のストリームオフセットは run 全体の再生なしに再構成できず、全段再評価の解釈は実装不能。
+- **確定**: 反実仮想は implementation_plan.md の記述どおり **rng を消費しない Stage 4〜6（expectation / appraisal / amusement）のみの純関数再評価に限定**する（callbackBonus=0 として再計算）。Stage 4〜6 が Rng を受け取らない純関数であることは S5 実装で構造的に保証済み。simulation_model.md §8 に注記を追記した（fixed: DV14）。
+- **影響**: S7（metrics）実装時、Stage 6 再評価に必要な state（tension / fatigue 等）のイベント時点値は AudienceReaction に保存されないため、engine 側でのスナップショット保持またはイベント評価時の同時二重評価が必要。S6〜S7 設計時に方式を決める。
