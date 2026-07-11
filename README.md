@@ -29,6 +29,10 @@ cd comedy-audience-simulator
 npm ci
 ```
 
+備考: devDependencies の `@emnapi/core` / `@emnapi/runtime` は、Windows で生成した
+package-lock.json に wasm32 向け optional 依存（`@rolldown/binding-wasm32-wasi` の依存）が
+記録されず CI の `npm ci` が失敗する npm の既知問題への回避策として明示追加している。
+
 ## 開発コマンド
 
 | コマンド | 内容 |
