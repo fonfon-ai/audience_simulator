@@ -396,7 +396,7 @@ describe('validateScript: 規模上限（A4）と全拒否', () => {
     expect(expectRejected(script).some((e) => e.path === 'performers')).toBe(true)
   })
 
-  it('複数の不正はすべて列挙する（最初の 1 件で打ち切らない）', () => {
+  it('整合性ルールの複数違反をすべて列挙する（最初の 1 件で打ち切らない）', () => {
     const script = makeValidScript()
     at(script.events, 1).performerId = 'prf_ghost'
     at(script.events, 3).targetEventIds = ['evt_999']
@@ -404,6 +404,83 @@ describe('validateScript: 規模上限（A4）と全拒否', () => {
     const paths = errors.map((e) => e.path)
     expect(paths).toContain('events[1].performerId')
     expect(paths).toContain('events[3].targetEventIds[0]')
+  })
+
+  it('構造エラーと整合性ルール違反を 1 回の検証で併記する（レイヤ跨ぎ列挙）', () => {
+    const script = makeValidScript() as unknown as Record<string, unknown>
+    script['title'] = 123 // 構造エラー（このままでは superRefine が走らない）
+    at((script as unknown as Script).events, 1).performerId = 'prf_ghost' // 整合性ルール 1 違反
+    const errors = expectRejected(script)
+    const paths = errors.map((e) => e.path)
+    expect(paths).toContain('title')
+    expect(paths).toContain('events[1].performerId')
+  })
+
+  it('巨大ファイル対策: ID 長・targetEventIds 要素数の上限を拒否する', () => {
+    const longId = makeValidScript()
+    longId.id = 'scr_' + 'x'.repeat(100)
+    expect(expectRejected(longId).some((e) => e.path === 'id')).toBe(true)
+
+    const manyRefs = makeValidScript()
+    at(manyRefs.events, 3).targetEventIds = Array.from({ length: 21 }, () => 'evt_02')
+    expect(expectRejected(manyRefs).some((e) => e.path === 'events[3].targetEventIds')).toBe(true)
+  })
+
+  it('未テストだった構造上限・不正値を拒否する', () => {
+    const cases: [string, (s: Script) => void, string][] = [
+      ['performers 空配列', (s) => void (s.performers = []), 'performers'],
+      ['duration 0', (s) => void (at(s.events, 0).duration = 0), 'events[0].duration'],
+      ['startTime 負', (s) => void (at(s.events, 0).startTime = -1), 'events[0].startTime'],
+      [
+        'basePopularity 範囲外',
+        (s) => void (at(s.performers, 0).basePopularity = 1.5),
+        'performers[0].basePopularity',
+      ],
+      ['id 空文字', (s) => void (at(s.events, 0).id = ''), 'events[0].id'],
+      ['title 201 文字', (s) => void (s.title = 'あ'.repeat(201)), 'title'],
+      ['text 2001 文字', (s) => void (at(s.events, 0).text = 'x'.repeat(2001)), 'events[0].text'],
+    ]
+    for (const [label, mutate, path] of cases) {
+      const script = makeValidScript()
+      mutate(script)
+      expect(expectRejected(script).some((e) => e.path === path), label).toBe(true)
+    }
+
+    const badFormat = makeValidScript() as unknown as Record<string, unknown>
+    badFormat['format'] = 'standup'
+    expect(expectRejected(badFormat).some((e) => e.path === 'format')).toBe(true)
+
+    const badEventType = makeValidScript()
+    ;(at(badEventType.events, 0) as unknown as Record<string, unknown>)['eventType'] = 'punchline'
+    expect(expectRejected(badEventType).some((e) => e.path === 'events[0].eventType')).toBe(true)
+  })
+
+  it('正規化の同時刻タイブレークは id 辞書順（不変条件 I9 の根拠）', () => {
+    const script = makeValidScript()
+    script.events = [
+      makeEvent({ id: 'evt_b9', startTime: 50, duration: 5, performerId: 'prf_a', eventType: 'joke' }),
+      makeEvent({ id: 'evt_a1', startTime: 50, duration: 5, performerId: 'prf_b', eventType: 'joke' }),
+    ]
+    const result = validateScript(script)
+    expect(result.ok).toBe(true)
+    if (!result.ok) throw new Error('unreachable')
+    expect(result.data.events.map((e) => e.id)).toEqual(['evt_a1', 'evt_b9'])
+  })
+
+  it('警告の path は正規化済み data のインデックスを指す（座標系の固定）', () => {
+    const script = makeValidScript()
+    // 入力順: [重複イベント(t=5), 先行イベント(t=0)] — 入力位置とソート後位置が異なる
+    script.events = [
+      makeEvent({ id: 'evt_dup', startTime: 5, duration: 3, performerId: 'prf_a', eventType: 'joke' }),
+      makeEvent({ id: 'evt_first', startTime: 0, duration: 10, performerId: 'prf_a', eventType: 'setup' }),
+    ]
+    const result = validateScript(script)
+    expect(result.ok).toBe(true)
+    if (!result.ok) throw new Error('unreachable')
+    // 正規化後は [evt_first(0), evt_dup(1)] — 警告は data 上の evt_dup の位置を指す
+    expect(result.warnings.length).toBe(1)
+    expect(result.warnings[0]?.path).toBe('events[1]')
+    expect(result.warnings[0]?.message).toContain('evt_dup')
   })
 })
 
@@ -489,10 +566,81 @@ describe('validateSimulationConfig', () => {
     broken.coefficientsOverride = { socc: {} }
     expect(validateSimulationConfig(broken).ok).toBe(false)
   })
+
+  it('coefficientsOverride のグループ内は完全指定が必要（部分グループは拒否）', () => {
+    const config = makeValidConfig() as unknown as {
+      coefficientsOverride: Record<string, unknown>
+    }
+    config.coefficientsOverride = { soc: { localWeight: 1 } } // 他 3 キー欠落
+    expect(validateSimulationConfig(config).ok).toBe(false)
+  })
+
+  it('coefficientsOverride で modelVersion は上書きできない', () => {
+    const config = makeValidConfig()
+    config.coefficientsOverride = { modelVersion: 'fake-9.9.9' }
+    const result = validateSimulationConfig(config)
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('unreachable')
+    expect(result.errors.some((e) => e.path === 'coefficientsOverride.modelVersion')).toBe(true)
+  })
+
+  it('coefficientsOverride で tickSeconds は 0.25 から変更できない（A1）', () => {
+    const config = makeValidConfig()
+    config.coefficientsOverride = { time: { tickSeconds: 5, afterglowSeconds: 4 } }
+    const result = validateSimulationConfig(config)
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('unreachable')
+    expect(
+      result.errors.some((e) => e.path === 'coefficientsOverride.time.tickSeconds'),
+    ).toBe(true)
+
+    // tickSeconds 0.25 のままなら afterglowSeconds の上書きは許可
+    config.coefficientsOverride = { time: { tickSeconds: 0.25, afterglowSeconds: 6 } }
+    expect(validateSimulationConfig(config).ok).toBe(true)
+  })
+
+  it('audienceSpec.overrides の分布指定で min > max を拒否する', () => {
+    const config = makeValidConfig()
+    config.audienceSpec.overrides = {
+      comedyExposure: { mean: 0.5, sd: 0.1, min: 0.9, max: 0.1 },
+    }
+    const result = validateSimulationConfig(config)
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('unreachable')
+    expect(
+      result.errors.some((e) => e.path === 'audienceSpec.overrides.comedyExposure.min'),
+    ).toBe(true)
+  })
+
+  it('audienceSpec.size の非整数を拒否する', () => {
+    const config = makeValidConfig()
+    config.audienceSpec.size = 10.5
+    const result = validateSimulationConfig(config)
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('unreachable')
+    expect(result.errors.some((e) => e.path === 'audienceSpec.size')).toBe(true)
+  })
+
+  it('config の構造エラーと script の整合性違反を 1 回で併記する（レイヤ跨ぎ列挙）', () => {
+    const config = makeValidConfig() as unknown as Record<string, unknown>
+    ;(config['script'] as Record<string, unknown>)['title'] = 123 // script の構造エラー
+    at((config as unknown as SimulationConfig).script.events, 1).performerId = 'prf_ghost'
+    const result = validateSimulationConfig(config)
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('unreachable')
+    const paths = result.errors.map((e) => e.path)
+    expect(paths).toContain('script.title')
+    expect(paths).toContain('script.events[1].performerId')
+  })
 })
 
 // ---------------------------------------------------------------------------
 // 型レベル: zod スキーマとドメイン型の一致（design_review.md R14 の趣旨）
+//
+// 注意: expectTypeOf は実行時には no-op であり、この担保は CI の `tsc -b`
+// （tsconfig.app.json の include が src/test を含む）に依存している。
+// テストを別 tsconfig に分離する場合や include を絞る場合は、vitest の
+// typecheck（test.typecheck.enabled）を有効化してこの検証を移すこと。
 // ---------------------------------------------------------------------------
 
 describe('型レベル: z.infer とドメイン型の一致', () => {

@@ -11,12 +11,24 @@ import { idString } from './common'
 import { comedyFormatSchema, scriptSchema } from './script'
 
 /** 数値 trait の分布指定（mean / sd / clamp）。sd=0 で「全員同一属性」を表現する */
-export const numericDistributionSchema = z.strictObject({
-  mean: z.number(),
-  sd: z.number().min(0),
-  min: z.number().optional(),
-  max: z.number().optional(),
-})
+export const numericDistributionSchema = z
+  .strictObject({
+    mean: z.number(),
+    sd: z.number().min(0),
+    min: z.number().optional(),
+    max: z.number().optional(),
+  })
+  .superRefine((dist, ctx) => {
+    // clamp 範囲が空集合になる指定は S4 の観客生成で破綻するため拒否する
+    // （mean が clamp 範囲外のケースは S4 の clamp 意味論確定まで許容）
+    if (dist.min !== undefined && dist.max !== undefined && dist.min > dist.max) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['min'],
+        message: `min（${dist.min}）は max（${dist.max}）以下でなければなりません`,
+      })
+    }
+  })
 
 const ageBandSchema = z.enum(['10s', '20s', '30s', '40s', '50s', '60s+'])
 const genderSchema = z.enum(['female', 'male', 'unspecified'])
@@ -61,19 +73,41 @@ export const audiencePresetParamsSchema = z.strictObject({
 /** MVP の観客人数上限（docs/assumptions.md A4） */
 export const MAX_AUDIENCE_SIZE = 300
 
-export const simulationConfigSchema = z.strictObject({
-  schemaVersion: z.literal(1),
-  seed: z.number(),
-  script: scriptSchema,
-  audienceSpec: z.strictObject({
-    presetId: idString,
-    /** 整合性ルール 5。0 は許可（テスト・デモ用、警告表示。A10） */
-    size: z.number().int().min(0).max(MAX_AUDIENCE_SIZE),
-    overrides: audiencePresetParamsSchema.partial().optional(),
-  }),
-  venuePresetId: idString,
-  /** 上級者向け。既定は空（docs/assumptions.md A17） */
-  coefficientsOverride: coefficientsOverrideSchema.optional(),
-  /** MVP 固定（docs/assumptions.md A1、判断点 D4） */
-  tickSeconds: z.literal(0.25),
-})
+export const simulationConfigSchema = z
+  .strictObject({
+    schemaVersion: z.literal(1),
+    seed: z.number(),
+    script: scriptSchema,
+    audienceSpec: z.strictObject({
+      presetId: idString,
+      /** 整合性ルール 5。0 は許可（テスト・デモ用、警告表示。A10） */
+      size: z.number().int().min(0).max(MAX_AUDIENCE_SIZE),
+      overrides: audiencePresetParamsSchema.partial().optional(),
+    }),
+    venuePresetId: idString,
+    /** 上級者向け。既定は空（docs/assumptions.md A17） */
+    coefficientsOverride: coefficientsOverrideSchema.optional(),
+    /** MVP 固定（docs/assumptions.md A1、判断点 D4） */
+    tickSeconds: z.literal(0.25),
+  })
+  .superRefine((config, ctx) => {
+    // coefficientsOverride は型上 Partial<ModelCoefficients> だが（domain_model.md §5）、
+    // モデルの追跡規約を壊す上書きは検証段階で拒否する
+    const override = config.coefficientsOverride
+    if (override === undefined) return
+    if (override.modelVersion !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['coefficientsOverride', 'modelVersion'],
+        message:
+          'modelVersion は上書きできません（実行結果への記録規約を保護するため。simulation_model.md §9）',
+      })
+    }
+    if (override.time !== undefined && override.time.tickSeconds !== config.tickSeconds) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['coefficientsOverride', 'time', 'tickSeconds'],
+        message: `tickSeconds は MVP では ${config.tickSeconds} 固定です（assumptions.md A1 / 判断点 D4）`,
+      })
+    }
+  })

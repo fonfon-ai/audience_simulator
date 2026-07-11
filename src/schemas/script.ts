@@ -88,7 +88,8 @@ export const scriptEventSchema = z.strictObject({
   // 上限は巨大ファイル対策の仮置き
   text: z.string().max(2000),
   eventType: eventTypeSchema,
-  targetEventIds: z.array(idString).optional(),
+  // 要素数上限は巨大ファイル対策の仮置き（callback 等の参照は通常数件）
+  targetEventIds: z.array(idString).max(20).optional(),
   featureVector: featureVectorSchema,
   delivery: deliverySchema,
 })
@@ -100,98 +101,122 @@ export const SCRIPT_LIMITS = {
   maxPerformers: 4,
 } as const
 
-export const scriptSchema = z
-  .strictObject({
-    schemaVersion: z.literal(1),
-    id: idString,
-    title: z.string().min(1).max(200),
-    format: comedyFormatSchema,
-    durationSeconds: z.number().positive().max(SCRIPT_LIMITS.maxDurationSeconds),
-    performers: z.array(performerSchema).min(1).max(SCRIPT_LIMITS.maxPerformers),
-    events: z.array(scriptEventSchema).max(SCRIPT_LIMITS.maxEvents),
-    metadata: z
-      .strictObject({
-        author: z.string().max(200).optional(),
-        description: z.string().max(500).optional(),
-        /** 'ja' 既定（既定値の適用は UI 側。ここでは形式のみ検証） */
-        language: z.string().max(20).optional(),
-        createdAt: z.iso.datetime({ offset: true, local: true }).optional(),
+/** 構造（型・範囲・上限）のみのスキーマ。整合性ルールは checkScriptIntegrity で検証する */
+const scriptShapeSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  id: idString,
+  title: z.string().min(1).max(200),
+  format: comedyFormatSchema,
+  durationSeconds: z.number().positive().max(SCRIPT_LIMITS.maxDurationSeconds),
+  performers: z.array(performerSchema).min(1).max(SCRIPT_LIMITS.maxPerformers),
+  events: z.array(scriptEventSchema).max(SCRIPT_LIMITS.maxEvents),
+  metadata: z
+    .strictObject({
+      author: z.string().max(200).optional(),
+      description: z.string().max(500).optional(),
+      /** 'ja' 既定（既定値の適用は UI 側。ここでは形式のみ検証） */
+      language: z.string().max(20).optional(),
+      createdAt: z.iso.datetime({ offset: true, local: true }).optional(),
+    })
+    .optional(),
+})
+
+/**
+ * 整合性ルール検証の入力に必要な部分だけの緩いスキーマ。
+ * 他フィールド（title 等）に型エラーがあっても、この部分が正しければ
+ * 整合性ルール違反を同時に列挙できる（validate.ts のフォールバックで使用）。
+ */
+export const scriptIntegrityPartsSchema = z.object({
+  durationSeconds: z.number().positive().max(SCRIPT_LIMITS.maxDurationSeconds),
+  performers: z.array(performerSchema).min(1).max(SCRIPT_LIMITS.maxPerformers),
+  events: z.array(scriptEventSchema).max(SCRIPT_LIMITS.maxEvents),
+})
+
+export interface IntegrityIssue {
+  path: (string | number)[]
+  message: string
+}
+
+/** 整合性ルール 1・2・3・6・8 の検証（path は入力 JSON 上の位置） */
+export function checkScriptIntegrity(
+  script: z.infer<typeof scriptIntegrityPartsSchema>,
+): IntegrityIssue[] {
+  const issues: IntegrityIssue[] = []
+
+  // ルール 6: ID は各コレクション内で一意
+  const performerIds = new Set<string>()
+  script.performers.forEach((performer, i) => {
+    if (performerIds.has(performer.id)) {
+      issues.push({
+        path: ['performers', i, 'id'],
+        message: `performer ID が重複しています: ${performer.id}`,
       })
-      .optional(),
+    }
+    performerIds.add(performer.id)
   })
-  .superRefine((script, ctx) => {
-    // ルール 6: ID は各コレクション内で一意
-    const performerIds = new Set<string>()
-    script.performers.forEach((performer, i) => {
-      if (performerIds.has(performer.id)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['performers', i, 'id'],
-          message: `performer ID が重複しています: ${performer.id}`,
-        })
-      }
-      performerIds.add(performer.id)
-    })
 
-    const eventIds = new Set<string>()
-    script.events.forEach((event, i) => {
-      if (eventIds.has(event.id)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['events', i, 'id'],
-          message: `event ID が重複しています: ${event.id}`,
-        })
-      }
-      eventIds.add(event.id)
-    })
-
-    const eventById = new Map(script.events.map((event) => [event.id, event]))
-
-    script.events.forEach((event, i) => {
-      // ルール 8（DV3）: null は silence のみ / ルール 1: performers に存在
-      if (event.performerId === null) {
-        if (event.eventType !== 'silence') {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['events', i, 'performerId'],
-            message: `performerId の null は eventType='silence' の場合のみ許可されます（このイベントは '${event.eventType}'）`,
-          })
-        }
-      } else if (!performerIds.has(event.performerId)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['events', i, 'performerId'],
-          message: `performerId '${event.performerId}' が performers に存在しません`,
-        })
-      }
-
-      // ルール 3: イベントは台本の長さに収まる
-      if (event.startTime + event.duration > script.durationSeconds) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['events', i, 'duration'],
-          message: `イベント終了時刻 ${event.startTime + event.duration} 秒が durationSeconds（${script.durationSeconds} 秒）を超えています`,
-        })
-      }
-
-      // ルール 2: 参照先は存在し、かつ自イベントより前に開始する
-      event.targetEventIds?.forEach((targetId, j) => {
-        const target = eventById.get(targetId)
-        if (target === undefined) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['events', i, 'targetEventIds', j],
-            message: `参照先イベント '${targetId}' が存在しません`,
-          })
-        } else if (target.startTime >= event.startTime) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['events', i, 'targetEventIds', j],
-            message: `参照先イベント '${targetId}'（startTime ${target.startTime}）は自イベント（startTime ${event.startTime}）より前に開始していなければなりません`,
-          })
-        }
+  const eventIds = new Set<string>()
+  script.events.forEach((event, i) => {
+    if (eventIds.has(event.id)) {
+      issues.push({
+        path: ['events', i, 'id'],
+        message: `event ID が重複しています: ${event.id}`,
       })
+    }
+    eventIds.add(event.id)
+  })
+
+  const eventById = new Map(script.events.map((event) => [event.id, event]))
+
+  script.events.forEach((event, i) => {
+    // ルール 8（DV3）: null は silence のみ / ルール 1: performers に存在
+    if (event.performerId === null) {
+      if (event.eventType !== 'silence') {
+        issues.push({
+          path: ['events', i, 'performerId'],
+          message: `performerId の null は eventType='silence' の場合のみ許可されます（このイベントは '${event.eventType}'）`,
+        })
+      }
+    } else if (!performerIds.has(event.performerId)) {
+      issues.push({
+        path: ['events', i, 'performerId'],
+        message: `performerId '${event.performerId}' が performers に存在しません`,
+      })
+    }
+
+    // ルール 3: イベントは台本の長さに収まる
+    if (event.startTime + event.duration > script.durationSeconds) {
+      issues.push({
+        path: ['events', i, 'duration'],
+        message: `イベント終了時刻 ${event.startTime + event.duration} 秒が durationSeconds（${script.durationSeconds} 秒）を超えています`,
+      })
+    }
+
+    // ルール 2: 参照先は存在し、かつ自イベントより前に開始する
+    event.targetEventIds?.forEach((targetId, j) => {
+      const target = eventById.get(targetId)
+      if (target === undefined) {
+        issues.push({
+          path: ['events', i, 'targetEventIds', j],
+          message: `参照先イベント '${targetId}' が存在しません`,
+        })
+      } else if (target.startTime >= event.startTime) {
+        issues.push({
+          path: ['events', i, 'targetEventIds', j],
+          message: `参照先イベント '${targetId}'（startTime ${target.startTime}）は自イベント（startTime ${event.startTime}）より前に開始していなければなりません`,
+        })
+      }
     })
+  })
+
+  return issues
+}
+
+export const scriptSchema = scriptShapeSchema
+  .superRefine((script, ctx) => {
+    for (const issue of checkScriptIntegrity(script)) {
+      ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message })
+    }
   })
   // 正規化: (startTime, id) 昇順（docs/simulation_model.md §1 の評価順と同一キー）
   .transform((script) => ({

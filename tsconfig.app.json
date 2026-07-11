@@ -26,5 +26,8 @@
     "noUncheckedSideEffectImports": true,
     "forceConsistentCasingInFileNames": true
   },
+  // src/test を含むこと: 型レベルテスト（schemas.test.ts の expectTypeOf）は
+  // `tsc -b` がテストをコンパイルすることで担保される。絞り込む場合は
+  // vitest の typecheck を有効化して置き換えること
   "include": ["src"]
 }

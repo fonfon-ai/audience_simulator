@@ -12,5 +12,9 @@ import { z } from 'zod'
  */
 export const unitInterval = z.number().min(0).max(1)
 
-/** 空でない ID 文字列（docs/domain_model.md §0: `scr_` / `evt_` / `agt_` 等） */
-export const idString = z.string().min(1)
+/**
+ * 空でない ID 文字列（docs/domain_model.md §0: `scr_` / `evt_` / `agt_` 等）。
+ * 長さ上限は巨大ファイル対策の仮置き（validation_plan §2「巨大ファイル」。
+ * name / text 等の上限と同じ趣旨で、ID にも一貫して掛ける）。
+ */
+export const idString = z.string().min(1).max(64)
