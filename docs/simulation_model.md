@@ -234,6 +234,7 @@ const defaultCoefficients: ModelCoefficients = {
 - 各係数にJSDocで「意味・根拠（なければ『恣意的な初期値』と明記）・妥当域」を書く
 - resultには使用したcoefficientsのハッシュとmodelVersionを記録する
 - Phase 3の校正はこのオブジェクトの差し替えとして実装する
+- modelVersion と tickSeconds は coefficientsOverride で変更不可（スキーマ層で拒否）<!-- fixed: S3-review -->
 
 ## 10. モデルの既知の限界（アプリ内Aboutにも掲載）
 

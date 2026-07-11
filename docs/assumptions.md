@@ -22,3 +22,6 @@
 | A16 | ライセンスはMIT | 要求「ライセンス明示」の具体化。作者の意向で変更可 | 高 |
 | A17 | coefficientsOverrideはUI非公開のconfigフィールド（MVPでは上級者がJSON直編集でのみ使用） | 係数UIを作ると採点機的な使われ方を誘発しかねないため慎重に | 高 |
 | A18 | 座席近傍は同row±1・col±1の最大8席で固定 | 局所伝播の最小構成。会場形状差はintimacy係数で近似 | 中 |
+| A19 | performerFamiliarityはプリセットに分布(mean, sd)のみを持たせ、生成時に台本のperformers各IDに対して個別にサンプルしRecord<performerId, number>を作る。「演者ファン中心」はmean高、「初見客が多い」はmean低で表現する | プリセットを台本非依存に保つ（S4裁定 2026-07-11） | 中 |
+| A20 | 座席はrow-major（前列から順）で決定的に充填する。size < capacityの空席はsocialNeighborsから除外する。属性分布と座席位置は独立（「前方ほど熱心」等の相関はモデル化しない）。ランダム着席はPhase 2送り。実装note: 列数は ceil(sqrt(capacity)) で導出し、size > capacity は生成エラーとする | 決定性と実装の単純化（S4裁定 2026-07-11） | 中 |
+| A21 | 正規分布サンプルは clamp(0,1)（またはNumericDistributionのmin/max）で近似する。端寄り分布（例 mean=0.9, sd=0.3）ではclamp起因の分布歪み（境界への確率質量の集中）が生じることを許容する。切断正規分布は実装しない | 実装の単純化。歪みはプリセット設計側でsdを小さめに取ることで緩和 | 高 |

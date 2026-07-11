@@ -1,0 +1,389 @@
+import { describe, expect, expectTypeOf, it } from 'vitest'
+import type { z } from 'zod'
+import { audiencePresetSchema, scriptPresetSchema, venuePresetSchema } from '../schemas'
+import { generateAudience, seatColumns } from '../simulation/generate/generateAudience'
+import { INITIAL_VENUE_STATE } from '../simulation/generate/initialState'
+import { instantiateVenue } from '../simulation/generate/instantiateVenue'
+import { AUDIENCE_PRESETS, findAudiencePreset } from '../simulation/presets/audiencePresets'
+import { findVenuePreset, VENUE_PRESETS } from '../simulation/presets/venuePresets'
+import type {
+  AudienceAgent,
+  AudiencePreset,
+  AudiencePresetParams,
+  HumorPreferences,
+  NumericDistribution,
+  Performer,
+  ScriptPreset,
+  VenuePreset,
+  VenueTraits,
+} from '../simulation/models/types'
+import { HUMOR_PREFERENCE_KEYS } from '../simulation/models/types'
+
+// ---------------------------------------------------------------------------
+// フィクスチャ
+// ---------------------------------------------------------------------------
+
+const PERFORMERS: Performer[] = [
+  { id: 'prf_a', name: 'ボケ役', role: 'boke', basePopularity: 0.5 },
+  { id: 'prf_b', name: 'ツッコミ役', role: 'tsukkomi', basePopularity: 0.8 },
+]
+
+const TEST_VENUE: VenueTraits = {
+  capacity: 300,
+  intimacy: 0.5,
+  baselineWarmth: 0.5,
+  contextLabel: 'test',
+}
+
+/** capacity 9 → 3×3 グリッド（座席・neighbor の決定性テスト用） */
+const TINY_VENUE: VenueTraits = {
+  capacity: 9,
+  intimacy: 0.5,
+  baselineWarmth: 0.5,
+  contextLabel: 'tiny',
+}
+
+function d0(mean: number): NumericDistribution {
+  return { mean, sd: 0 }
+}
+
+/** 全分布 sd=0・カテゴリ one-hot の一様プリセット（「全員同一属性」テスト用） */
+function uniformParams(): AudiencePresetParams {
+  return {
+    ageBand: { '10s': 0, '20s': 1, '30s': 0, '40s': 0, '50s': 0, '60s+': 0 },
+    gender: { female: 0, male: 0, unspecified: 1 },
+    comedyExposure: d0(0.5),
+    performerFamiliarity: d0(0.6),
+    genrePreferences: {
+      manzai: d0(0.6),
+      conte: d0(0.5),
+      pin: d0(0.5),
+      rakugo: d0(0.4),
+      other: d0(0.5),
+    },
+    humorPreferences: {
+      incongruity: d0(0.6),
+      wordplay: d0(0.5),
+      relatability: d0(0.6),
+      absurdity: d0(0.4),
+      aggression: d0(0.3),
+      embarrassment: d0(0.4),
+      physicality: d0(0.5),
+      novelty: d0(0.5),
+    },
+    knowledgeProfile: { general: d0(0.6), subculture: d0(0.4), wordSense: d0(0.5) },
+    comprehensionSpeed: d0(0.55),
+    noveltySeeking: d0(0.5),
+    empathy: d0(0.55),
+    conformity: d0(0.5),
+    expressiveness: d0(0.5),
+    inhibition: d0(0.45),
+    offenseSensitivity: d0(0.45),
+    fatigueSensitivity: d0(0.4),
+    attentionStability: d0(0.6),
+  }
+}
+
+const UNIFORM_PRESET: AudiencePreset = {
+  id: 'aud_test_uniform',
+  name: 'テスト用一様プリセット',
+  description: '全分布 sd=0・カテゴリ one-hot（テスト専用）',
+  paramDistributions: uniformParams(),
+}
+
+/** 実プリセット（sd > 0）。存在しなければテスト自体を失敗させる */
+function generalPreset(): AudiencePreset {
+  const preset = findAudiencePreset('aud_general_theater')
+  if (preset === undefined) throw new Error('aud_general_theater が見つかりません')
+  return preset
+}
+
+function generate(seed: number, size: number, preset = generalPreset()): AudienceAgent[] {
+  return generateAudience({ seed, preset, size, performers: PERFORMERS, venue: TEST_VENUE })
+}
+
+// ---------------------------------------------------------------------------
+// 完了条件（validation_plan 対応）
+// ---------------------------------------------------------------------------
+
+describe('generateAudience: 全員同一属性（sd=0）', () => {
+  it('全分布 sd=0 で全員の traits が完全一致する', () => {
+    const agents = generateAudience({
+      seed: 42,
+      preset: UNIFORM_PRESET,
+      size: 20,
+      performers: PERFORMERS,
+      venue: TEST_VENUE,
+    })
+    expect(agents.length).toBe(20)
+    const first = agents[0]
+    if (first === undefined) throw new Error('unreachable')
+    for (const agent of agents) {
+      expect(agent.traits).toEqual(first.traits)
+    }
+    // sd=0 なので値は mean そのもの（clamp の影響なし）
+    expect(first.traits.comedyExposure).toBe(0.5)
+    expect(first.traits.ageBand).toBe('20s')
+    expect(first.traits.gender).toBe('unspecified')
+    expect(first.traits.performerFamiliarity).toEqual({ prf_a: 0.6, prf_b: 0.6 })
+  })
+
+  it('初期 performerTrust = clamp01(basePopularity × familiarity)（DV10 の暫定 f=恒等）', () => {
+    const agents = generateAudience({
+      seed: 42,
+      preset: UNIFORM_PRESET,
+      size: 3,
+      performers: PERFORMERS,
+      venue: TEST_VENUE,
+    })
+    const first = agents[0]
+    if (first === undefined) throw new Error('unreachable')
+    expect(first.state.performerTrust['prf_a']).toBeCloseTo(0.5 * 0.6, 10)
+    expect(first.state.performerTrust['prf_b']).toBeCloseTo(0.8 * 0.6, 10)
+    expect(first.state.mood).toBe(0.5)
+    expect(first.state.memory).toEqual([])
+  })
+})
+
+describe('generateAudience: seed 再現性', () => {
+  it('同一 seed で出力が deep equal になる', () => {
+    expect(generate(42, 80)).toEqual(generate(42, 80))
+  })
+
+  it('異なる seed で traits に差分が生じる', () => {
+    const a = generate(1, 50)
+    const b = generate(2, 50)
+    expect(a).not.toEqual(b)
+    // 具体的に数値 trait が異なることも確認（構造差ではなく値差）
+    expect(a[0]?.traits.comedyExposure).not.toBe(b[0]?.traits.comedyExposure)
+  })
+
+  it('size を変えても既存 index の agent の traits・座席が変わらない（サブシード検証）', () => {
+    const small = generate(42, 50)
+    const large = generate(42, 120)
+    for (let i = 0; i < 50; i++) {
+      const a = small[i]
+      const b = large[i]
+      if (a === undefined || b === undefined) throw new Error('unreachable')
+      expect(b.id).toBe(a.id)
+      expect(b.traits).toEqual(a.traits)
+      expect(b.seat).toEqual(a.seat)
+      expect(b.state).toEqual(a.state)
+      // socialNeighbors は占有状況に依存するため対象外（A20）
+    }
+  })
+})
+
+describe('generateAudience: 境界と入力検証', () => {
+  it('size=0 は空配列（A10）', () => {
+    expect(generate(42, 0)).toEqual([])
+  })
+
+  it('size=300（上限）で 300 人生成される', () => {
+    const agents = generate(42, 300)
+    expect(agents.length).toBe(300)
+    expect(agents[299]?.id).toBe('agt_299')
+  })
+
+  it('size > capacity は例外（A20）', () => {
+    expect(() =>
+      generateAudience({
+        seed: 42,
+        preset: UNIFORM_PRESET,
+        size: 10,
+        performers: PERFORMERS,
+        venue: TINY_VENUE, // capacity 9
+      }),
+    ).toThrow(/capacity/)
+  })
+
+  it('size が負・非整数・301 以上は例外', () => {
+    expect(() => generate(42, -1)).toThrow()
+    expect(() => generate(42, 1.5)).toThrow()
+    expect(() => generate(42, 301)).toThrow()
+  })
+})
+
+describe('generateAudience: 座席充填と neighbor（A18 / A20）', () => {
+  it('row-major で決定的に充填される（capacity 9 → 3 列）', () => {
+    expect(seatColumns(9)).toBe(3)
+    const agents = generateAudience({
+      seed: 7,
+      preset: UNIFORM_PRESET,
+      size: 5,
+      performers: PERFORMERS,
+      venue: TINY_VENUE,
+    })
+    expect(agents.map((a) => a.seat)).toEqual([
+      { row: 0, col: 0 },
+      { row: 0, col: 1 },
+      { row: 0, col: 2 },
+      { row: 1, col: 0 },
+      { row: 1, col: 1 },
+    ])
+  })
+
+  it('socialNeighbors は row±1・col±1 の最大 8 席から空席を除外した agent id', () => {
+    const agents = generateAudience({
+      seed: 7,
+      preset: UNIFORM_PRESET,
+      size: 5,
+      performers: PERFORMERS,
+      venue: TINY_VENUE,
+    })
+    // grid: 0:(0,0) 1:(0,1) 2:(0,2) / 3:(1,0) 4:(1,1) / 座席5〜8は空席
+    expect(agents[0]?.socialNeighbors).toEqual(['agt_001', 'agt_003', 'agt_004'])
+    expect(agents[2]?.socialNeighbors).toEqual(['agt_001', 'agt_004'])
+    expect(agents[4]?.socialNeighbors).toEqual(['agt_000', 'agt_001', 'agt_002', 'agt_003'])
+  })
+
+  it('満席時は中央席に 8 近傍が揃う', () => {
+    const agents = generateAudience({
+      seed: 7,
+      preset: UNIFORM_PRESET,
+      size: 9,
+      performers: PERFORMERS,
+      venue: TINY_VENUE,
+    })
+    expect(agents[4]?.socialNeighbors).toEqual([
+      'agt_000',
+      'agt_001',
+      'agt_002',
+      'agt_003',
+      'agt_005',
+      'agt_006',
+      'agt_007',
+      'agt_008',
+    ])
+  })
+})
+
+describe('generateAudience: 実プリセットの値域', () => {
+  it('数値 trait がすべて [0,1] に収まる（clamp。A21）', () => {
+    for (const preset of AUDIENCE_PRESETS) {
+      const agents = generateAudience({
+        seed: 2026,
+        preset,
+        size: 30,
+        performers: PERFORMERS,
+        venue: TEST_VENUE,
+      })
+      for (const agent of agents) {
+        const t = agent.traits
+        const numericValues = [
+          t.comedyExposure,
+          ...Object.values(t.performerFamiliarity),
+          ...Object.values(t.genrePreferences),
+          ...Object.values(t.humorPreferences),
+          t.knowledgeProfile.general,
+          t.knowledgeProfile.subculture,
+          t.knowledgeProfile.wordSense,
+          t.comprehensionSpeed,
+          t.noveltySeeking,
+          t.empathy,
+          t.conformity,
+          t.expressiveness,
+          t.inhibition,
+          t.offenseSensitivity,
+          t.fatigueSensitivity,
+          t.attentionStability,
+        ]
+        for (const value of numericValues) {
+          expect(value).toBeGreaterThanOrEqual(0)
+          expect(value).toBeLessThanOrEqual(1)
+          expect(Number.isFinite(value)).toBe(true)
+        }
+      }
+    }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// プリセット（8 + 6）とスキーマ適合
+// ---------------------------------------------------------------------------
+
+describe('presets: スキーマ適合と一意性', () => {
+  it('観客プリセットは 8 種で、すべて audiencePresetSchema に適合する', () => {
+    expect(AUDIENCE_PRESETS.length).toBe(8)
+    for (const preset of AUDIENCE_PRESETS) {
+      const result = audiencePresetSchema.safeParse(preset)
+      expect(result.success, `${preset.id}: ${JSON.stringify(result.error?.issues)}`).toBe(true)
+    }
+    expect(new Set(AUDIENCE_PRESETS.map((p) => p.id)).size).toBe(8)
+  })
+
+  it('会場プリセットは 6 種で、すべて venuePresetSchema に適合する', () => {
+    expect(VENUE_PRESETS.length).toBe(6)
+    for (const preset of VENUE_PRESETS) {
+      const result = venuePresetSchema.safeParse(preset)
+      expect(result.success, `${preset.id}: ${JSON.stringify(result.error?.issues)}`).toBe(true)
+      expect(preset.traits.capacity).toBeLessThanOrEqual(300)
+    }
+    expect(new Set(VENUE_PRESETS.map((p) => p.id)).size).toBe(6)
+  })
+
+  it('JSON 往復（stringify → parse）してもスキーマに適合する（直列化形式の確定）', () => {
+    for (const preset of AUDIENCE_PRESETS) {
+      const roundTripped: unknown = JSON.parse(JSON.stringify(preset))
+      expect(audiencePresetSchema.safeParse(roundTripped).success).toBe(true)
+    }
+    for (const preset of VENUE_PRESETS) {
+      const roundTripped: unknown = JSON.parse(JSON.stringify(preset))
+      expect(venuePresetSchema.safeParse(roundTripped).success).toBe(true)
+    }
+  })
+
+  it('findAudiencePreset / findVenuePreset は未知 id に undefined を返す', () => {
+    expect(findAudiencePreset('aud_unknown')).toBeUndefined()
+    expect(findVenuePreset('ven_unknown')).toBeUndefined()
+    expect(findAudiencePreset('aud_general_theater')?.name).toBe('一般劇場客')
+    expect(findVenuePreset('ven_large_hall')?.traits.capacity).toBe(300)
+  })
+})
+
+describe('instantiateVenue', () => {
+  it('roomWarmth の既定は traits.baselineWarmth（DV10）', () => {
+    const preset = findVenuePreset('ven_large_hall')
+    if (preset === undefined) throw new Error('unreachable')
+    const venue = instantiateVenue(preset)
+    expect(venue.state.roomWarmth).toBe(preset.traits.baselineWarmth)
+    expect(venue.state.recentLaughterLevel).toBe(0)
+    expect(venue.state.socialPermissionToLaugh).toBe(INITIAL_VENUE_STATE.socialPermissionToLaugh)
+  })
+
+  it('preset.initialState が既定値を上書きする', () => {
+    const preset = findVenuePreset('ven_contest_prelim')
+    if (preset === undefined) throw new Error('unreachable')
+    const venue = instantiateVenue(preset)
+    expect(venue.state.socialPermissionToLaugh).toBe(0.35)
+    expect(venue.state.collectiveTension).toBe(0.3)
+    // 指定していない値は既定
+    expect(venue.state.performerMomentum).toBe(INITIAL_VENUE_STATE.performerMomentum)
+  })
+
+  it('traits はコピーされ、プリセット本体を共有しない', () => {
+    const preset = findVenuePreset('ven_small_warm')
+    if (preset === undefined) throw new Error('unreachable')
+    const venue = instantiateVenue(preset)
+    expect(venue.traits).toEqual(preset.traits)
+    expect(venue.traits).not.toBe(preset.traits)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 型レベル（tsc -b で担保。schemas.test.ts の注意書き参照）
+// ---------------------------------------------------------------------------
+
+describe('型レベル: プリセットスキーマとドメイン型の一致', () => {
+  it('z.infer が types.ts のプリセット型と一致する', () => {
+    expectTypeOf<z.infer<typeof audiencePresetSchema>>().toEqualTypeOf<AudiencePreset>()
+    expectTypeOf<z.infer<typeof venuePresetSchema>>().toEqualTypeOf<VenuePreset>()
+    expectTypeOf<z.infer<typeof scriptPresetSchema>>().toEqualTypeOf<ScriptPreset>()
+  })
+
+  it('HUMOR_PREFERENCE_KEYS は HumorPreferences のキー空間を過不足なく覆う', () => {
+    expectTypeOf<(typeof HUMOR_PREFERENCE_KEYS)[number]>().toEqualTypeOf<
+      keyof HumorPreferences
+    >()
+  })
+})

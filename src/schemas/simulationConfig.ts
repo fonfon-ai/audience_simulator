@@ -47,9 +47,17 @@ const humorPreferenceKeySchema = z.enum([
   'novelty',
 ])
 
+/** 重みがすべて 0 の分布はサンプル不能のため拒否する */
+const hasPositiveWeight = (weights: Record<string, number>): boolean =>
+  Object.values(weights).some((weight) => weight > 0)
+
 export const audiencePresetParamsSchema = z.strictObject({
-  ageBand: z.record(ageBandSchema, categoryWeight),
-  gender: z.record(genderSchema, categoryWeight),
+  ageBand: z
+    .record(ageBandSchema, categoryWeight)
+    .refine(hasPositiveWeight, { message: 'カテゴリ重みの合計は正である必要があります' }),
+  gender: z
+    .record(genderSchema, categoryWeight)
+    .refine(hasPositiveWeight, { message: 'カテゴリ重みの合計は正である必要があります' }),
   comedyExposure: numericDistributionSchema,
   performerFamiliarity: numericDistributionSchema,
   genrePreferences: z.record(comedyFormatSchema, numericDistributionSchema),

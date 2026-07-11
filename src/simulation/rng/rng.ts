@@ -73,6 +73,12 @@ export const RNG_STREAMS = {
   venue: 'venue',
   performer: 'performer',
   agent: (agentId: string): string => `agent:${agentId}`,
+  /**
+   * 観客生成の agent index 別サブストリーム。
+   * 観客人数を変えても既存 index の agent の生成乱数列が変わらないことを保証する
+   * （implementation_plan.md S4、テストで固定）。
+   */
+  generationAgent: (agentIndex: number): string => `generation:agent:${agentIndex}`,
 } as const
 
 /**

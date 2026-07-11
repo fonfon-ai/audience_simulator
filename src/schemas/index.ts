@@ -20,6 +20,12 @@ export {
   simulationConfigSchema,
 } from './simulationConfig'
 export {
+  audiencePresetSchema,
+  scriptPresetSchema,
+  venuePresetSchema,
+  venueTraitsSchema,
+} from './presets'
+export {
   formatIssuePath,
   validateScript,
   validateSimulationConfig,

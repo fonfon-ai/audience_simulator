@@ -15,7 +15,10 @@ import type { ModelCoefficients } from './coefficients'
 // §1 台本
 // ---------------------------------------------------------------------------
 
-export type ComedyFormat = 'manzai' | 'conte' | 'pin' | 'rakugo' | 'other'
+/** 正準順（サンプリング等の走査順の決定性に使用。docs/simulation_model.md §1 の再現性方針） */
+export const COMEDY_FORMATS = ['manzai', 'conte', 'pin', 'rakugo', 'other'] as const
+
+export type ComedyFormat = (typeof COMEDY_FORMATS)[number]
 
 export interface Script {
   schemaVersion: 1
@@ -150,10 +153,16 @@ export interface AudienceAgent {
   socialNeighbors: string[]
 }
 
-export type AgeBand = '10s' | '20s' | '30s' | '40s' | '50s' | '60s+'
+/** 正準順（サンプリングの走査順の決定性に使用） */
+export const AGE_BANDS = ['10s', '20s', '30s', '40s', '50s', '60s+'] as const
+
+export type AgeBand = (typeof AGE_BANDS)[number]
+
+/** 正準順（サンプリングの走査順の決定性に使用） */
+export const GENDERS = ['female', 'male', 'unspecified'] as const
 
 /** プリセット記述用。反応式に直接は使わず humorPreferences 等を経由（docs/assumptions.md A5） */
-export type Gender = 'female' | 'male' | 'unspecified'
+export type Gender = (typeof GENDERS)[number]
 
 export interface AudienceTraits {
   // 属性
@@ -193,6 +202,21 @@ export interface HumorPreferences {
   physicality: number
   novelty: number
 }
+
+/**
+ * HumorPreferences キーの正準順（サンプリングの走査順の決定性に使用）。
+ * キー空間との完全一致は型レベルテストで担保する。
+ */
+export const HUMOR_PREFERENCE_KEYS = [
+  'incongruity',
+  'wordplay',
+  'relatability',
+  'absurdity',
+  'aggression',
+  'embarrassment',
+  'physicality',
+  'novelty',
+] as const satisfies readonly (keyof HumorPreferences)[]
 
 /** row 0 = 最前列 */
 export interface SeatPosition {

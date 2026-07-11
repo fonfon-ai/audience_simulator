@@ -6,7 +6,7 @@ Hypothesis-driven audience reaction simulation
 
 ## 現在の状態
 
-**MVP 実装開始段階です（S1「リポジトリ雛形」〜 S3「zod スキーマ・整合性ルール」完了）。**
+**MVP 実装開始段階です（S1「リポジトリ雛形」〜 S4「観客生成・プリセット」完了）。**
 画面は 5 タブ（Setup / Simulation / Results / Monte Carlo / About）の仮実装のみで、シミュレーション本体は未実装です。実装ステップの全体像は [docs/implementation_plan.md](docs/implementation_plan.md) を参照してください。
 
 ## 重要な注意（仮説モデルについて）
@@ -64,6 +64,8 @@ npm run test
 - JSON import 検証（zod）の不正 JSON テスト群
   （型不一致 / 範囲外 / ID 重複 / 参照切れ / 未来参照 / 規模上限 / 部分 import なし / 警告）
 - zod スキーマの出力型とドメイン型（types.ts）の一致の型レベルテスト
+- 観客生成のテスト（全分布 sd=0 で全員同一属性 / seed 再現 / 人数変更で既存 agent 不変 /
+  座席充填と近傍の決定性 / プリセット 8+6 種のスキーマ適合と JSON 往復）
 
 ## ビルド
 
@@ -110,7 +112,7 @@ main ブランチへの push で GitHub Actions（[.github/workflows/pages.yml](
 - [x] S1: リポジトリ雛形（Vite + React + TS strict + oxlint + Vitest + CI → Pages）
 - [x] S2: rng.ts + types.ts + coefficients.ts
 - [x] S3: schemas/（zod スキーマ・整合性ルール 8 項目・パス付きエラー列挙）
-- [ ] S4: generate/ + presets（観客・会場）
+- [x] S4: generate/ + presets（観客 8 種・会場 6 種、seed 付き生成・座席/近傍）
 - [ ] S5: pipeline Stage1〜6（社会項なしの個人反応）
 - [ ] S6: pipeline Stage7〜10 + engine + venue 更新
 - [ ] S7: metrics 三層 + callbackLift 反実仮想

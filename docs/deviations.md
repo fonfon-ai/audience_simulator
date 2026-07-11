@@ -47,6 +47,7 @@
 - **設計書**: domain_model.md §5〜§6 でフィールド構成が部分的にしか規定されていない（「seed, presetIds, size, scriptId, hash」「各 trait の分布指定」など）。
 - **実装**: types.ts に暫定定義を置き、JSDoc に「S4 / S6〜S7 で確定する暫定定義」と明記した。
 - **影響**: 該当ステップ着手時に本ログへ確定内容を追記する。
+- **追記（S4、2026-07-11）**: AudiencePresetParams のキー構成を S4 で**確定**した（数値 trait は NumericDistribution、ageBand / gender はカテゴリ重み、performerFamiliarity は単一分布 = A19）。直列化形式は src/schemas/presets.ts の audiencePresetSchema / venuePresetSchema が正。TimelinePoint / SimulationConfigDigest は引き続き S6〜S7 で確定。
 
 ## DV6. PRIVACY.md は未作成（S13 で作成予定）
 
@@ -71,3 +72,15 @@
 - **設計書**: domain_model.md §1 Delivery は演者フィードバックの補正対象を「tempo / pauseBefore / confidence / emotionalIntensity」と規定（assumptions.md A8 も同じ）。一方 simulation_model.md §7 は「ウケ時に tempoAdjustment を+側へ微調整、**pauseAfter** をわずかに伸ばす（笑い待ち）」と pauseAfter を挙げており、設計書間で不一致。
 - **裁定**: **pauseAfter が正**（表現したい現象は「ウケたときの笑い待ち」＝パンチライン後の間）。domain_model.md の pauseBefore は誤記。補正対象は **tempo / pauseAfter / confidence / emotionalIntensity** の 4 つで確定。
 - **実装**: domain_model.md §1 と assumptions.md A8 を修正（fixed: DV9）。simulation_model.md §7 は元から正しく変更なし。types.ts の Delivery JSDoc を確定内容に更新。S6 はこの確定仕様で実装する。
+
+## DV10. 初期 AudienceState / VenueState の値が設計書未規定（S4、2026-07-11）
+
+- **設計書**: domain_model.md §2〜§3 は状態フィールドの定義のみで、開演時の初期値を規定していない。simulation_model.md §5 は初期 performerTrust を「f(basePopularity × performerFamiliarity)」とするが f は未規定。
+- **実装**: src/simulation/generate/initialState.ts に**名前付き定数**として暫定初期値を集約（mood 0.5 中立は設計書どおり。他は恣意的な暫定値と JSDoc に明記）。f は恒等（積を clamp(0,1)）を暫定採用。
+- **影響**: S5〜S6（pipeline / engine 実装）で挙動を見て確定し、必要なら ModelCoefficients への集約と modelVersion 更新を行う（DV4 と同じ扱い）。確定時に本ログへ追記する。
+
+## DV11. audienceSpec.size と会場 capacity の突き合わせ検証の所在（S4、2026-07-11）
+
+- **設計書**: 整合性ルール 5 は size 0〜300 のみ。size ≤ capacity の検証はどの層にも規定がない。
+- **実装**: S3 のスキーマ層は venuePresetId の解決（プリセット実体の参照）を行わないため検証できない。S4 の generateAudience() が size > capacity で例外を投げる（A20 実装 note）。
+- **影響**: S9（Setup 画面）でプリセット解決後の検証として UI 層に昇格させるか判断する。エラーメッセージの出所が UI でなく生成層になる点に注意。警告メッセージの形式変更 TODO は GitHub issue #1 に記録。
