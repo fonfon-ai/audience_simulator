@@ -6,7 +6,7 @@ Hypothesis-driven audience reaction simulation
 
 ## 現在の状態
 
-**MVP 実装開始段階です（S1「リポジトリ雛形」+ S2「RNG・型・係数」完了）。**
+**MVP 実装開始段階です（S1「リポジトリ雛形」〜 S3「zod スキーマ・整合性ルール」完了）。**
 画面は 5 タブ（Setup / Simulation / Results / Monte Carlo / About）の仮実装のみで、シミュレーション本体は未実装です。実装ステップの全体像は [docs/implementation_plan.md](docs/implementation_plan.md) を参照してください。
 
 ## 重要な注意（仮説モデルについて）
@@ -31,7 +31,9 @@ npm ci
 
 備考: devDependencies の `@emnapi/core` / `@emnapi/runtime` は、Windows で生成した
 package-lock.json に wasm32 向け optional 依存（`@rolldown/binding-wasm32-wasi` の依存）が
-記録されず CI の `npm ci` が失敗する npm の既知問題への回避策として明示追加している。
+記録されず CI の `npm ci` が失敗する npm の既知問題
+（[npm/cli#4828](https://github.com/npm/cli/issues/4828)）への回避策として明示追加している。
+**upstream（npm / rolldown 側）の修正が本プロジェクトの環境に行き渡り次第、削除予定。**
 
 ## 開発コマンド
 
@@ -59,6 +61,9 @@ npm run test
 - Monte Carlo 用 run seed 導出（`hash(baseSeed, i)`）のテスト
 - `src/simulation` 配下に `Math.random` が直接書かれていないことの機械検査
   （oxlint の `no-restricted-properties` ルールと Vitest の全ファイル走査で二重に担保）
+- JSON import 検証（zod）の不正 JSON テスト群
+  （型不一致 / 範囲外 / ID 重複 / 参照切れ / 未来参照 / 規模上限 / 部分 import なし / 警告）
+- zod スキーマの出力型とドメイン型（types.ts）の一致の型レベルテスト
 
 ## ビルド
 
@@ -104,7 +109,7 @@ main ブランチへの push で GitHub Actions（[.github/workflows/pages.yml](
 
 - [x] S1: リポジトリ雛形（Vite + React + TS strict + oxlint + Vitest + CI → Pages）
 - [x] S2: rng.ts + types.ts + coefficients.ts
-- [ ] S3: validate/（zod スキーマ・整合性ルール）
+- [x] S3: schemas/（zod スキーマ・整合性ルール 8 項目・パス付きエラー列挙）
 - [ ] S4: generate/ + presets（観客・会場）
 - [ ] S5: pipeline Stage1〜6（社会項なしの個人反応）
 - [ ] S6: pipeline Stage7〜10 + engine + venue 更新

@@ -67,8 +67,8 @@ export interface ScriptEvent {
   /** 秒。> 0 */
   duration: number
   /**
-   * performers 内に存在すること。silence イベントのみ null を許容する
-   * （docs/domain_model.md §1 の注記に従い null 許容で実装。docs/deviations.md 参照）
+   * performers 内に存在すること。eventType='silence' のときのみ null を許容する
+   * （整合性ルール 1 + 8。DV3 裁定済み、スキーマ検証で強制）
    */
   performerId: string | null
   /** 表示・ログ用。特徴量計算には使わない（明示 featureVector が正） */
@@ -120,10 +120,9 @@ export interface FeatureVector {
 
 /**
  * 演技特徴。すべて 0〜1、tempo のみ 0.5 が「標準」。
- * 演者フィードバックは tempo / pauseBefore / confidence / emotionalIntensity のみを
- * ±maxDeliveryShift の範囲で補正する（docs/assumptions.md A8）。
- * 注: simulation_model.md §7 は補正対象に pauseAfter（笑い待ち）を挙げており
- * 設計書間で不一致がある。S6 実装時に確定する（docs/deviations.md DV9）。
+ * 演者フィードバックは tempo / pauseAfter / confidence / emotionalIntensity のみを
+ * ±maxDeliveryShift の範囲で補正する（docs/assumptions.md A8。
+ * DV9 裁定で pauseAfter に確定 — 「笑い待ち」はパンチライン後の間）。
  */
 export interface Delivery {
   tempo: number

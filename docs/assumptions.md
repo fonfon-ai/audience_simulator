@@ -11,7 +11,7 @@
 | A5 | genderは反応式に直接使わず、プリセットの嗜好分布記述にのみ使用 | 倫理リスク低減（属性→反応の直結を避ける）。要求の「セグメント別比較」は集計軸としては提供 | 中 |
 | A6 | featureVectorは利用者の手動入力（テキストからの自動推定はしない） | 「AI評価と混同しない」原則の帰結。入力負荷はeventType別デフォルト値で緩和 | 低（原則） |
 | A7 | 演者は最大4人、performerFamiliarityは演者ごとスカラー | 漫才/コント/ピン/落語のMVP範囲では十分 | 高 |
-| A8 | 演者フィードバックはtempo/pauseBefore/confidence/emotionalIntensityのみ±0.15補正 | 「限定的な補正」の具体化。台本自体は不変 | 高 |
+| A8 | 演者フィードバックはtempo/pauseAfter/confidence/emotionalIntensityのみ±0.15補正（fixed: DV9） | 「限定的な補正」の具体化。台本自体は不変 | 高 |
 | A9 | Monte Carloのrun seedは hash(baseSeed, i)（UGSのbaseSeed+iから変更） | 隣接seed間の相関回避 | 高 |
 | A10 | 観客0人を許可（警告付き）。指標はnull | テスト要求「0人」を実行時例外ではなく正常系として扱う | 高 |
 | A11 | 「離脱」は退場ではなくattention/engagementの低下（disengagement）として表現 | 着席観客は物理退場が稀。UGSの空間的離脱は持ち込まない | 中 |

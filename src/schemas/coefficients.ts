@@ -1,0 +1,115 @@
+/**
+ * ModelCoefficients の zod スキーマ（docs/simulation_model.md §9）。
+ * SimulationConfig.coefficientsOverride（Partial<ModelCoefficients>）の検証に使う。
+ * TS 型（simulation/models/coefficients.ts）との一致は型レベルテストで担保する。
+ *
+ * 各係数の妥当域は現状「有限の数値」以外を規定しない（値はすべて恣意的な初期値であり、
+ * 上級者による override を過度に制限しないため。docs/assumptions.md A17）。
+ * 構造的に意味を持つもの（tick 幅・回数・clamp 幅）のみ追加制約を置く。
+ */
+import { z } from 'zod'
+import { unitInterval } from './common'
+
+export const timeCoefficientsSchema = z.strictObject({
+  tickSeconds: z.number().positive(),
+  afterglowSeconds: z.number().min(0),
+})
+
+export const attentionCoefficientsSchema = z.strictObject({
+  venuePull: z.number(),
+  fatiguePenalty: z.number(),
+  saliencyBonus: z.number(),
+})
+
+export const perceptionCoefficientsSchema = z.strictObject({
+  k: z.number(),
+  mid: z.number(),
+})
+
+export const comprehensionCoefficientsSchema = z.strictObject({
+  loadWeight: z.number(),
+  tempoMismatch: z.number(),
+  exposureBonus: z.number(),
+  physicalBypass: z.number(),
+})
+
+export const expectationCoefficientsSchema = z.strictObject({
+  gapBonus: z.number(),
+  callbackWeight: z.number(),
+})
+
+export const appraisalCoefficientsSchema = z.strictObject({
+  wPref: z.number(),
+  wGenre: z.number(),
+  wEmpathy: z.number(),
+  wMood: z.number(),
+  wOffense: z.number(),
+  embarrassWeight: z.number(),
+})
+
+export const amusementCoefficientsSchema = z.strictObject({
+  wIncong: z.number(),
+  wSurprise: z.number(),
+  reliefWeight: z.number(),
+  fatigueDamp: z.number(),
+  deliveryBoost: z.number(),
+})
+
+export const socialCoefficientsSchema = z.strictObject({
+  localWeight: z.number(),
+  globalWeight: z.number(),
+  trustWeight: z.number(),
+  contagionCeiling: z.number(),
+})
+
+export const expressionCoefficientsSchema = z.strictObject({
+  gain: z.number(),
+  bias: z.number(),
+  wReadiness: z.number(),
+  wExpress: z.number(),
+  wInhib: z.number(),
+  permissionRelief: z.number(),
+  delayBase: z.number(),
+  delaySpeed: z.number(),
+})
+
+export const stateCoefficientsSchema = z.strictObject({
+  fatiguePerEvent: z.number(),
+})
+
+export const venueCoefficientsSchema = z.strictObject({
+  laughHalfLife: z.number().positive(),
+  warmthTau: z.number().positive(),
+  permissionTau: z.number().positive(),
+})
+
+export const performerCoefficientsSchema = z.strictObject({
+  feedbackWindow: z.number().int().positive(),
+  /** delivery 補正の clamp 幅（不変条件 I8 の上限になるため 0〜1 に制約） */
+  maxDeliveryShift: unitInterval,
+})
+
+export const metricCoefficientsSchema = z.strictObject({
+  amusedThreshold: unitInterval,
+  roomLaughThreshold: unitInterval,
+})
+
+export const modelCoefficientsSchema = z.strictObject({
+  modelVersion: z.string().min(1),
+  time: timeCoefficientsSchema,
+  attn: attentionCoefficientsSchema,
+  perc: perceptionCoefficientsSchema,
+  comp: comprehensionCoefficientsSchema,
+  exp: expectationCoefficientsSchema,
+  appr: appraisalCoefficientsSchema,
+  amu: amusementCoefficientsSchema,
+  soc: socialCoefficientsSchema,
+  expr: expressionCoefficientsSchema,
+  state: stateCoefficientsSchema,
+  venue: venueCoefficientsSchema,
+  performer: performerCoefficientsSchema,
+  metric: metricCoefficientsSchema,
+})
+
+/** coefficientsOverride 用（トップレベルの各グループが任意。グループ内は完全指定） */
+export const coefficientsOverrideSchema = modelCoefficientsSchema.partial()

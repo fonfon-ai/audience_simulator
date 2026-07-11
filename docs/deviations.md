@@ -2,7 +2,10 @@
 
 設計書（docs/ 一式、Draft v0.1）と実装の間に見つかった矛盾・差異を記録する。
 設計書は黙って無視せず、必ずここに「内容 / 判断 / 影響」を残す。
-設計書本体は正式資料として原文を維持する（本ファイルは追記のみ）。
+
+**正文の運用（2026-07-11 オーナー裁定）**: 唯一の正はリポジトリ内 docs/ である
+（Downloads の原本は破棄対象）。設計書自体の誤りと裁定されたものは deviations.md への
+記録に加えて設計書本体を直接修正し、修正箇所に `fixed: DVn` の印を残す。
 
 記録日はすべて 2026-07-11（S1〜S2 実装時）。
 
@@ -27,11 +30,11 @@
 - **判断**: 「UI とシミュレーションロジックの分離」「engine は合成のみ・式は段ごとにモジュール分割」という設計意図は完全に維持。ディレクトリ名のみの差異。
 - **影響**: 以後のステップ（S3〜）では設計書のパス表記を本表で読み替える。
 
-## DV3. ScriptEvent.performerId の型（設計書内部の不整合）
+## DV3. ScriptEvent.performerId の型（設計書内部の不整合）【裁定済み 2026-07-11】
 
 - **設計書**: domain_model.md §1 は型を `performerId: string` としつつ、コメントで「silence は null 許容」と規定しており、型と注記が矛盾。
-- **実装**: `performerId: string | null` を採用（silence イベントのみ null 許容。S3 の zod スキーマで「silence 以外は non-null かつ performers 内に存在」を強制する）。
-- **影響**: S3 のスキーマ実装で整合性ルール 1 と合わせて検証する。
+- **裁定**: 設計書側の誤り。`performerId: string | null` が正。domain_model.md §1 の型を修正し、§7 整合性ルールに「8. null は eventType='silence' の場合のみ許可」を追加した（fixed: DV3）。
+- **実装**: types.ts は `string | null`。S3 の zod スキーマで整合性ルール 1 + 8（silence 以外は non-null かつ performers 内に存在、silence のみ null 許容）を強制する。
 
 ## DV4. StateCoefficients の EMA 時定数が未規定
 
@@ -63,8 +66,8 @@
 - **実装**: streamKey を FNV-1a 64bit でハッシュし、seed と XOR した値を splitmix64 で 2 ステップ拡張して mulberry32 の 32bit 初期状態を導出（`createRng(seed, streamKey)`）。BigInt 演算はストリーム生成時のみで、tick ループ内では発生しない。Monte Carlo の run seed は `deriveRunSeed(baseSeed, i)`（splitmix64 混合）で導出（assumptions.md A9 どおり）。
 - **影響**: なし（設計の意図＝ストリーム独立性・再現性・非相関を満たすことをテストで担保）。
 
-## DV9. 演者フィードバックの補正対象 pauseBefore / pauseAfter（設計書間の不一致）
+## DV9. 演者フィードバックの補正対象 pauseBefore / pauseAfter（設計書間の不一致）【裁定済み 2026-07-11】
 
 - **設計書**: domain_model.md §1 Delivery は演者フィードバックの補正対象を「tempo / pauseBefore / confidence / emotionalIntensity」と規定（assumptions.md A8 も同じ）。一方 simulation_model.md §7 は「ウケ時に tempoAdjustment を+側へ微調整、**pauseAfter** をわずかに伸ばす（笑い待ち）」と pauseAfter を挙げており、設計書間で不一致。
-- **実装**: S2 時点では型定義のみで挙動は未実装。「笑い待ち」という意図からは pauseAfter が自然なため、S6（演者フィードバック実装）で pauseAfter を正とする案を暫定とし、着手時に確定して本ログと assumptions.md A8 の解釈を更新する。types.ts の Delivery JSDoc に不一致の注記を残した。
-- **影響**: S6 まではなし。
+- **裁定**: **pauseAfter が正**（表現したい現象は「ウケたときの笑い待ち」＝パンチライン後の間）。domain_model.md の pauseBefore は誤記。補正対象は **tempo / pauseAfter / confidence / emotionalIntensity** の 4 つで確定。
+- **実装**: domain_model.md §1 と assumptions.md A8 を修正（fixed: DV9）。simulation_model.md §7 は元から正しく変更なし。types.ts の Delivery JSDoc を確定内容に更新。S6 はこの確定仕様で実装する。

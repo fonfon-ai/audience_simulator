@@ -49,7 +49,7 @@ interface ScriptEvent {
   id: string;
   startTime: number;              // 秒。>= 0
   duration: number;               // 秒。> 0
-  performerId: string;            // performers内に存在すること。silenceはnull許容
+  performerId: string | null;     // performers内に存在すること。eventType='silence' のときのみ null 許容（fixed: DV3）
   text: string;                   // 表示・ログ用。特徴量計算には使わない（明示featureVectorが正）
   eventType: EventType;
   targetEventIds?: string[];      // callback/tsukkomi/revealの参照先。存在検証必須
@@ -83,7 +83,7 @@ interface ScriptEvent {
 ### Delivery（演技特徴。すべて0〜1、tempoのみ0.5が「標準」）
 
 tempo, pauseBefore, pauseAfter, volume, emotionalIntensity, facialExpression, gesture, confidence。
-演者フィードバック（simulation_model.md §7）はこのうち tempo / pauseBefore / confidence / emotionalIntensity のみを±0.15の範囲で補正する。
+演者フィードバック（simulation_model.md §7）はこのうち tempo / pauseAfter / confidence / emotionalIntensity のみを±0.15の範囲で補正する。<!-- fixed: DV9（pauseBefore は誤記。「笑い待ち」はパンチライン後の間 = pauseAfter） -->
 
 ## 2. 観客
 
@@ -263,3 +263,4 @@ interface ScriptPreset { id: string; name: string; script: Script; } // 完全�
 5. `audienceSpec.size` は 0〜300
 6. IDは各コレクション内で一意
 7. 同時刻イベントは許可するが、同一performerの時間重複は警告（エラーにしない）
+8. `events[].performerId` の null は `eventType='silence'` の場合のみ許可（silence 以外では必須）<!-- fixed: DV3 -->
