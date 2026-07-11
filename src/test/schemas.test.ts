@@ -167,6 +167,33 @@ describe('validateScript: 正常系', () => {
   it('silence イベントの performerId null を受理する（ルール 8）', () => {
     expect(validateScript(makeValidScript()).ok).toBe(true)
   })
+
+  it('境界値: イベント終了がちょうど durationSeconds なら受理する（ルール 3 は超過のみ拒否）', () => {
+    const script = makeValidScript()
+    script.events[3] = makeEvent({
+      id: 'evt_04',
+      startTime: 110,
+      duration: 10, // 終了 120 === durationSeconds
+      performerId: 'prf_a',
+      eventType: 'ending',
+    })
+    expect(validateScript(script).ok).toBe(true)
+  })
+
+  it('境界値: durationSeconds ちょうど 900 秒・イベントちょうど 200 件を受理する（A4）', () => {
+    const script = makeValidScript()
+    script.durationSeconds = 900
+    script.events = Array.from({ length: 200 }, (_, i) =>
+      makeEvent({
+        id: `evt_${String(i).padStart(3, '0')}`,
+        startTime: i * 4,
+        duration: 3,
+        performerId: 'prf_a',
+        eventType: 'joke',
+      }),
+    )
+    expect(validateScript(script).ok).toBe(true)
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -401,6 +428,12 @@ describe('validateSimulationConfig', () => {
     expect(result.errors.some((e) => e.path === 'audienceSpec.size')).toBe(true)
   })
 
+  it('境界値: size ちょうど 300 を受理する（A4）', () => {
+    const config = makeValidConfig()
+    config.audienceSpec.size = 300
+    expect(validateSimulationConfig(config).ok).toBe(true)
+  })
+
   it('size 0 は警告付きで受理する（A10）', () => {
     const config = makeValidConfig()
     config.audienceSpec.size = 0
@@ -431,6 +464,18 @@ describe('validateSimulationConfig', () => {
     expect(result.ok).toBe(false)
     if (result.ok) throw new Error('unreachable')
     expect(result.errors.some((e) => e.path === 'script.events[1].performerId')).toBe(true)
+  })
+
+  it('metadata.createdAt は ISO 8601 のみ受理する', () => {
+    const config = makeValidConfig()
+    config.script.metadata = { createdAt: '2026-07-11T12:00:00+09:00' }
+    expect(validateSimulationConfig(config).ok).toBe(true)
+
+    config.script.metadata = { createdAt: '2026年7月11日' }
+    const result = validateSimulationConfig(config)
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('unreachable')
+    expect(result.errors.some((e) => e.path === 'script.metadata.createdAt')).toBe(true)
   })
 
   it('coefficientsOverride は部分指定を受理し、未知キーを拒否する', () => {
