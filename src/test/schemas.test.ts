@@ -612,6 +612,26 @@ describe('validateSimulationConfig', () => {
     ).toBe(true)
   })
 
+  it('分布指定の mean / min / max は [0,1] 外を拒否する（trait の正規化域を保護）', () => {
+    const meanOut = makeValidConfig()
+    meanOut.audienceSpec.overrides = { comedyExposure: { mean: 1.5, sd: 0.2 } }
+    const meanResult = validateSimulationConfig(meanOut)
+    expect(meanResult.ok).toBe(false)
+    if (meanResult.ok) throw new Error('unreachable')
+    expect(
+      meanResult.errors.some((e) => e.path === 'audienceSpec.overrides.comedyExposure.mean'),
+    ).toBe(true)
+
+    const minOut = makeValidConfig()
+    minOut.audienceSpec.overrides = { comedyExposure: { mean: 0.5, sd: 0.2, min: -2, max: 3 } }
+    const minResult = validateSimulationConfig(minOut)
+    expect(minResult.ok).toBe(false)
+    if (minResult.ok) throw new Error('unreachable')
+    const paths = minResult.errors.map((e) => e.path)
+    expect(paths).toContain('audienceSpec.overrides.comedyExposure.min')
+    expect(paths).toContain('audienceSpec.overrides.comedyExposure.max')
+  })
+
   it('audienceSpec.size の非整数を拒否する', () => {
     const config = makeValidConfig()
     config.audienceSpec.size = 10.5

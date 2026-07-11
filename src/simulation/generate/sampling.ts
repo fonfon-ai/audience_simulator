@@ -15,6 +15,9 @@ import type { Rng } from '../rng/rng'
  *   （例 mean=0.9, sd=0.3）では clamp 起因の分布歪み（境界への確率質量の
  *   集中）が生じるが、許容仮定とする（docs/assumptions.md A21。
  *   切断正規分布は実装しない）
+ * - Math.log / Math.cos は ECMAScript 仕様上 implementation-approximated の
+ *   ため、バイト同一の再現性は同一 JS エンジン・同一バージョン内に限る
+ *   （docs/assumptions.md A22）
  */
 export function sampleNormal(rng: Rng, dist: NumericDistribution): number {
   const u1 = 1 - rng.next() // (0, 1] にして log(0) を回避

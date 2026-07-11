@@ -258,6 +258,107 @@ describe('generateAudience: 座席充填と neighbor（A18 / A20）', () => {
   })
 })
 
+describe('generateAudience: 既知解（golden vector）と多様性', () => {
+  // サンプリング順序・Box-Muller 実装・ストリーム配線の変更を検出するための
+  // 既知解固定（rng.test.ts の golden と同趣旨）。意図的にアルゴリズムや
+  // サンプリング順序を変更する場合は modelVersion を上げ、期待値を更新すること。
+  it('実プリセット + 固定 seed の traits が既知解と一致する（golden）', () => {
+    const agents = generate(42, 8)
+    expect(agents[0]?.traits).toEqual({
+      ageBand: '30s',
+      gender: 'female',
+      comedyExposure: 0.5252752030253971,
+      performerFamiliarity: { prf_a: 0.43556866149424966, prf_b: 0.19235109956153146 },
+      genrePreferences: {
+        manzai: 0.5364336430923577,
+        conte: 0.21585275184704522,
+        pin: 0.6598900264197962,
+        rakugo: 0.4910085129522978,
+        other: 0.25234675144748575,
+      },
+      humorPreferences: {
+        incongruity: 0.7193406844162317,
+        wordplay: 0.5284909292129866,
+        relatability: 0.5412073878451877,
+        absurdity: 0.3952520178054511,
+        aggression: 0.06537159858675207,
+        embarrassment: 0.559328860988188,
+        physicality: 0.4391896473183134,
+        novelty: 0.38870942489725674,
+      },
+      knowledgeProfile: {
+        general: 0.4717472201293895,
+        subculture: 0.33376790037989496,
+        wordSense: 0.37284054302185665,
+      },
+      comprehensionSpeed: 0.431198495448912,
+      noveltySeeking: 0.4909843470970268,
+      empathy: 0.7439032224698349,
+      conformity: 0.705764345404422,
+      expressiveness: 0.4935755943716618,
+      inhibition: 0.42958388722591495,
+      offenseSensitivity: 0.013074059097251733,
+      fatigueSensitivity: 0.32183858980072977,
+      attentionStability: 0.666751895692497,
+    })
+    expect(agents[1]?.traits.comedyExposure).toBe(0.4434763218112708)
+    expect(agents[7]?.traits.empathy).toBe(0.7595950848095095)
+  })
+
+  it('sd > 0 のプリセットでは agent 間で traits が異なる（index 別サブストリームの配線検証）', () => {
+    const agents = generate(42, 10)
+    const a = agents[0]
+    const b = agents[1]
+    if (a === undefined || b === undefined) throw new Error('unreachable')
+    expect(a.traits).not.toEqual(b.traits)
+    expect(a.traits.comedyExposure).not.toBe(b.traits.comedyExposure)
+    // 全 agent が一意（クローン退化の検出）
+    const distinct = new Set(agents.map((agent) => agent.traits.comedyExposure))
+    expect(distinct.size).toBe(10)
+  })
+
+  it('カテゴリサンプリングは重みに概ね比例する（size=300、退化実装の検出）', () => {
+    const agents = generate(42, 300)
+    const ageCounts = new Map<string, number>()
+    const genderCounts = new Map<string, number>()
+    for (const agent of agents) {
+      ageCounts.set(agent.traits.ageBand, (ageCounts.get(agent.traits.ageBand) ?? 0) + 1)
+      genderCounts.set(agent.traits.gender, (genderCounts.get(agent.traits.gender) ?? 0) + 1)
+    }
+    // 一般劇場客の重み: 20s=0.2, 30s=0.25, 40s=0.25 等 → 複数カテゴリが必ず出現する
+    expect(ageCounts.size).toBeGreaterThanOrEqual(4)
+    expect(genderCounts.size).toBeGreaterThanOrEqual(2)
+    // female の重み 0.5 → 期待 150 人。±50（約 5.7σ）の緩い比例性チェック
+    const female = genderCounts.get('female') ?? 0
+    expect(female).toBeGreaterThan(100)
+    expect(female).toBeLessThan(200)
+    // 10s の重み 0.05 → 期待 15 人。多数派（期待 75 の 30s/40s）より確実に少ない
+    const teens = ageCounts.get('10s') ?? 0
+    expect(teens).toBeGreaterThan(0)
+    expect(teens).toBeLessThan(50)
+  })
+
+  it('NumericDistribution の min / max がサンプルに適用される（clamp 経路の検証）', () => {
+    const params = uniformParams()
+    params.comedyExposure = { mean: 0.7, sd: 0.5, min: 0.6, max: 0.8 }
+    const preset: AudiencePreset = { ...UNIFORM_PRESET, paramDistributions: params }
+    const agents = generateAudience({
+      seed: 42,
+      preset,
+      size: 50,
+      performers: PERFORMERS,
+      venue: TEST_VENUE,
+    })
+    const values = agents.map((a) => a.traits.comedyExposure)
+    for (const value of values) {
+      expect(value).toBeGreaterThanOrEqual(0.6)
+      expect(value).toBeLessThanOrEqual(0.8)
+    }
+    // sd=0.5 は範囲幅 0.2 より十分大きいので、境界へ clamp される agent が必ず出る（A21）
+    expect(values.some((v) => v === 0.6 || v === 0.8)).toBe(true)
+  })
+})
+
 describe('generateAudience: 実プリセットの値域', () => {
   it('数値 trait がすべて [0,1] に収まる（clamp。A21）', () => {
     for (const preset of AUDIENCE_PRESETS) {
@@ -322,14 +423,19 @@ describe('presets: スキーマ適合と一意性', () => {
     expect(new Set(VENUE_PRESETS.map((p) => p.id)).size).toBe(6)
   })
 
-  it('JSON 往復（stringify → parse）してもスキーマに適合する（直列化形式の確定）', () => {
+  it('JSON 往復（stringify → parse）で改変なくスキーマに適合する（直列化形式の確定）', () => {
     for (const preset of AUDIENCE_PRESETS) {
       const roundTripped: unknown = JSON.parse(JSON.stringify(preset))
-      expect(audiencePresetSchema.safeParse(roundTripped).success).toBe(true)
+      const result = audiencePresetSchema.safeParse(roundTripped)
+      expect(result.success).toBe(true)
+      // parse 結果が元データと同値であること（default / transform による黙った改変の検出）
+      if (result.success) expect(result.data).toEqual(preset)
     }
     for (const preset of VENUE_PRESETS) {
       const roundTripped: unknown = JSON.parse(JSON.stringify(preset))
-      expect(venuePresetSchema.safeParse(roundTripped).success).toBe(true)
+      const result = venuePresetSchema.safeParse(roundTripped)
+      expect(result.success).toBe(true)
+      if (result.success) expect(result.data).toEqual(preset)
     }
   })
 

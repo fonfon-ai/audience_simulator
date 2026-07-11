@@ -3,24 +3,30 @@
  *
  * - 整合性ルール 5: audienceSpec.size は 0〜300（0 は警告付きで許可、docs/assumptions.md A10）
  * - tickSeconds は MVP 固定 0.25（docs/assumptions.md A1）
- * - AudiencePresetParams のキー構成は S4 で確定する暫定定義（docs/deviations.md DV5）
+ * - AudiencePresetParams のキー構成は S4 で確定済み（docs/deviations.md DV5 追記）。
+ *   直列化形式の正は src/schemas/presets.ts
  */
 import { z } from 'zod'
 import { coefficientsOverrideSchema } from './coefficients'
-import { idString } from './common'
+import { idString, unitInterval } from './common'
 import { comedyFormatSchema, scriptSchema } from './script'
 
-/** 数値 trait の分布指定（mean / sd / clamp）。sd=0 で「全員同一属性」を表現する */
+/**
+ * 数値 trait の分布指定（mean / sd / clamp）。sd=0 で「全員同一属性」を表現する。
+ * trait は 0〜1 正規化値（domain_model.md §0、整合性ルール 4）のため、
+ * mean / min / max も [0,1] に制約する。sd は非負（大きな sd は clamp により
+ * 端へ寄る。A21）。mean が [min, max] の外にある指定は、全員が境界へ clamp
+ * される縮退分布として意図どおり動作するため許容する（A21 で clamp 意味論確定済み）。
+ */
 export const numericDistributionSchema = z
   .strictObject({
-    mean: z.number(),
+    mean: unitInterval,
     sd: z.number().min(0),
-    min: z.number().optional(),
-    max: z.number().optional(),
+    min: unitInterval.optional(),
+    max: unitInterval.optional(),
   })
   .superRefine((dist, ctx) => {
-    // clamp 範囲が空集合になる指定は S4 の観客生成で破綻するため拒否する
-    // （mean が clamp 範囲外のケースは S4 の clamp 意味論確定まで許容）
+    // clamp 範囲が空集合になる指定は観客生成で破綻するため拒否する
     if (dist.min !== undefined && dist.max !== undefined && dist.min > dist.max) {
       ctx.addIssue({
         code: 'custom',

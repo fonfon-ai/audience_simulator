@@ -490,9 +490,10 @@ export interface SegmentMetrics {
 // ---------------------------------------------------------------------------
 
 /**
- * 数値 trait の分布指定（mean / sd / clamp）。
+ * 数値 trait の分布指定（mean / sd / clamp）。S4 で確定。
  * 「全員同一属性」テストは sd をすべて 0 にして表現する。
- * 詳細仕様は S4（generate / presets 実装）で確定する暫定定義。
+ * mean / min / max は [0,1]、sd は非負（スキーマで強制）。サンプルは
+ * clamp(min ?? 0, max ?? 1) で範囲へ収める（docs/assumptions.md A21）。
  */
 export interface NumericDistribution {
   mean: number
@@ -505,9 +506,10 @@ export interface NumericDistribution {
 export type CategoricalWeights<T extends string> = Record<T, number>
 
 /**
- * 観客プリセットの分布パラメータ。
- * キー構成は S4 で確定する暫定定義（docs/domain_model.md §6 は
- * 「各 trait の分布指定」とのみ規定）。
+ * 観客プリセットの分布パラメータ（S4 で確定。docs/deviations.md DV5 追記）。
+ * 数値 trait は NumericDistribution、ageBand / gender はカテゴリ重み、
+ * performerFamiliarity は単一分布（生成時に演者ごとサンプル。A19）。
+ * 直列化形式の正は src/schemas/presets.ts。
  */
 export interface AudiencePresetParams {
   ageBand: CategoricalWeights<AgeBand>

@@ -25,3 +25,4 @@
 | A19 | performerFamiliarityはプリセットに分布(mean, sd)のみを持たせ、生成時に台本のperformers各IDに対して個別にサンプルしRecord<performerId, number>を作る。「演者ファン中心」はmean高、「初見客が多い」はmean低で表現する | プリセットを台本非依存に保つ（S4裁定 2026-07-11） | 中 |
 | A20 | 座席はrow-major（前列から順）で決定的に充填する。size < capacityの空席はsocialNeighborsから除外する。属性分布と座席位置は独立（「前方ほど熱心」等の相関はモデル化しない）。ランダム着席はPhase 2送り。実装note: 列数は ceil(sqrt(capacity)) で導出し、size > capacity は生成エラーとする | 決定性と実装の単純化（S4裁定 2026-07-11） | 中 |
 | A21 | 正規分布サンプルは clamp(0,1)（またはNumericDistributionのmin/max）で近似する。端寄り分布（例 mean=0.9, sd=0.3）ではclamp起因の分布歪み（境界への確率質量の集中）が生じることを許容する。切断正規分布は実装しない | 実装の単純化。歪みはプリセット設計側でsdを小さめに取ることで緩和 | 高 |
+| A22 | 「バイト同一のresult JSON」（product_spec §6）は**同一JSエンジン・同一バージョン内**に限る。Box-Muller（S4）が使うMath.log / Math.cosはECMAScript仕様上implementation-approximatedであり、エンジン間・バージョン間のビット同一は保証されない（S5以降のsigmoid等も同様）。コアRNG（整数演算のみ）はエンジン非依存 | 有理近似ベースの正規分布への置換はMVPでは過剰と判断。制限をここに明記して受容（S4レビュー指摘） | 中 |
