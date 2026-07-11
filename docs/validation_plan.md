@@ -9,7 +9,7 @@ Status: Draft v0.1。テストランナー: Vitest。simロジック（src/sim/�
 | ID | 不変条件 |
 | --- | --- |
 | I1 | すべての確率・正規化値は [0,1]（NaN/Infinity禁止） |
-| I2 | 同一 config + seed + modelVersion → result JSONが完全一致（決定性） |
+| I2 | 同一 config + seed + modelVersion・同一JSエンジン/バージョンであれば result JSON が完全一致（決定性）。異なるブラウザ・OS間での完全なバイト同一性は保証しない（IEEE 754の超越関数がimplementation-approximatedであるため）<!-- fixed: A22 --> |
 | I3 | laughed=false ⇒ laughIntensity=0 かつ noLaughReason が設定される |
 | I4 | understood=false ⇒ callbackBonus=0 |
 | I5 | socialContagionContribution ≤ 1、soc係数=0 ⇒ 全反応で socialContagionContribution=0 |

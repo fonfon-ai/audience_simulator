@@ -84,3 +84,27 @@
 - **設計書**: 整合性ルール 5 は size 0〜300 のみ。size ≤ capacity の検証はどの層にも規定がない。
 - **実装**: S3 のスキーマ層は venuePresetId の解決（プリセット実体の参照）を行わないため検証できない。S4 の generateAudience() が size > capacity で例外を投げる（A20 実装 note）。
 - **影響**: S9（Setup 画面）でプリセット解決後の検証として UI 層に昇格させるか判断する。エラーメッセージの出所が UI でなく生成層になる点に注意。警告メッセージの形式変更 TODO は GitHub issue #1 に記録。
+
+## DV12. S5 スコープと完了条件の不整合 — expression（Stage 8）の前倒し実装（S5、2026-07-12）
+
+- **設計書**: implementation_plan.md §4 は S5 のスコープを「pipeline Stage1〜6（社会項なしの個人反応）」、完了条件を「単調性テスト（comprehensibility/**inhibition**）green」と規定する。しかし inhibition は Stage 8（表出）でのみ効くため、Stage1〜6 だけでは inhibition の単調性（expressedLaughRate 非増加・suppressed 比率非減少）を検証できない。
+- **実装**: expression.ts（Stage 8）を **socialBoost=0・contagionPart=0 の社会項なしの形で S5 に前倒し実装**した。「社会項なしの個人反応」という S5 の意図と完了条件の両方を満たす解釈。Stage 7（social.ts）の出力配線・つられ笑い強度上限・「notAttending でも受動的伝播に進む」（R1）は S6 で実装する。
+- **影響**: S6 のスコープから Stage 8 の新規実装が減り、Stage 7 配線と会場更新に集中できる。
+
+## DV13. simulation_model.md §3 の未規定な関数形・定数の暫定確定（S5、2026-07-12）
+
+設計書に形が書かれていない項を以下のとおり暫定確定した。すべて S6 の退化チェック
+（design_review.md R9: 標準プリセット×サンプル台本で expressedLaughRate が 0.05〜0.8）で
+再調整の対象とし、変更時は modelVersion を上げる。係数は 0.2.0 で追加（恣意的初期値）。
+
+| 項 | 設計書の記述 | 暫定確定（実装） |
+| --- | --- | --- |
+| seatFactor | 「行番号による減衰（MVPでは線形）」 | 前列 1.0 → 最後列 C.perc.backRowFactor(0.7) の線形減衰 |
+| appraisalGate | 「単調増加の飽和関数」 | a / (a + C.amu.gateBias(0.3)) |
+| noveltyTerm | noveltyTerm(F.novelty, T.noveltySeeking) | 1 + C.amu.noveltyWeight(0.2) × F.novelty × (T.noveltySeeking − 0.5) × 2 |
+| deliveryLift | §5「C.amu.deliveryBoost×(D.emotionalIntensity + D.pauseAfter×timing項)」 | 1 + C.amu.deliveryBoost × ((D.emotionalIntensity−0.5) + (D.pauseAfter−0.5))。timing 項（演者 timingStability）は S6 で配線 |
+| laughDuration の base(C) | base(C) | C.expr.durationBase(1.5 秒) |
+| jitter(rng) | jitter(rng) | ±C.expr.delayJitter(0.15 秒) の一様乱数。reactionDelay は下限 0.05 秒 |
+| callback 複数参照 | 未規定 | understood なトレースの strength の最大値 |
+| prefFit の分母 0 | 未規定 | prefFit = 0（8 キーの特徴量がすべて 0 のとき） |
+| 'fatigued' の判定 | 「fatigue主因の減衰」 | understood かつ amusement < θ かつ 疲労減衰なしなら θ 以上だった場合 |

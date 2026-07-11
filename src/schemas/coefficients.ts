@@ -24,6 +24,7 @@ export const attentionCoefficientsSchema = z.strictObject({
 export const perceptionCoefficientsSchema = z.strictObject({
   k: z.number(),
   mid: z.number(),
+  backRowFactor: unitInterval,
 })
 
 export const comprehensionCoefficientsSchema = z.strictObject({
@@ -53,6 +54,8 @@ export const amusementCoefficientsSchema = z.strictObject({
   reliefWeight: z.number(),
   fatigueDamp: z.number(),
   deliveryBoost: z.number(),
+  gateBias: z.number().positive(),
+  noveltyWeight: z.number(),
 })
 
 export const socialCoefficientsSchema = z.strictObject({
@@ -71,6 +74,8 @@ export const expressionCoefficientsSchema = z.strictObject({
   permissionRelief: z.number(),
   delayBase: z.number(),
   delaySpeed: z.number(),
+  durationBase: z.number().min(0),
+  delayJitter: z.number().min(0),
 })
 
 export const stateCoefficientsSchema = z.strictObject({

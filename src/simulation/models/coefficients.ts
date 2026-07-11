@@ -13,8 +13,15 @@
  * （docs/simulation_model.md 冒頭、docs/design_review.md R9）。
  */
 
-/** モデルのバージョン。係数・式の変更時に semver で更新する */
-export const MODEL_VERSION = 'cas-model-0.1.0'
+/**
+ * モデルのバージョン。係数・式の変更時に semver で更新する。
+ * 履歴:
+ * - 0.1.0: S2 初期値（simulation_model.md §9 のまま）
+ * - 0.2.0: S5 で pipeline 実装に伴う係数追加（perc.backRowFactor /
+ *   amu.gateBias / amu.noveltyWeight / expr.durationBase / expr.delayJitter。
+ *   docs/deviations.md DV13）
+ */
+export const MODEL_VERSION = 'cas-model-0.2.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -40,6 +47,11 @@ export interface PerceptionCoefficients {
   k: number
   /** シグモイドの中点。恣意的な初期値。妥当域 0〜1 */
   mid: number
+  /**
+   * 最後列の seatFactor（前列 1.0 から線形減衰。simulation_model.md §3 Stage 2
+   * 「行番号による減衰（MVPでは線形）」の具体化。DV13）。恣意的な初期値。妥当域 0.3〜1
+   */
+  backRowFactor: number
 }
 
 /** Stage 3: 理解（docs/simulation_model.md §3 Stage 3） */
@@ -90,6 +102,16 @@ export interface AmusementCoefficients {
   fatigueDamp: number
   /** 演技（emotionalIntensity / pause）による増幅の重み。恣意的な初期値 */
   deliveryBoost: number
+  /**
+   * appraisalGate（単調増加の飽和関数）の半飽和点: gate(a) = a / (a + gateBias)
+   * （simulation_model.md §3 Stage 6 の具体化。DV13）。恣意的な初期値
+   */
+  gateBias: number
+  /**
+   * noveltyTerm の振れ幅: 1 + noveltyWeight × F.novelty × (T.noveltySeeking − 0.5) × 2
+   * （simulation_model.md §3 Stage 6 の具体化。DV13）。恣意的な初期値。妥当域 0〜0.5
+   */
+  noveltyWeight: number
 }
 
 /**
@@ -132,6 +154,16 @@ export interface ExpressionCoefficients {
   delayBase: number
   /** 理解速度による反応遅延の短縮。恣意的な初期値 */
   delaySpeed: number
+  /**
+   * 笑い持続時間の基準秒数: laughDuration = durationBase × intensity × (1 + relief 項)
+   * （simulation_model.md §3 Stage 8 の base(C) の具体化。DV13）。恣意的な初期値
+   */
+  durationBase: number
+  /**
+   * 反応遅延の jitter 振幅（秒）: ±delayJitter の一様乱数
+   * （simulation_model.md §3 Stage 8 の jitter(rng) の具体化。DV13）。恣意的な初期値
+   */
+  delayJitter: number
 }
 
 /**
@@ -199,11 +231,19 @@ export const defaultCoefficients: ModelCoefficients = {
   modelVersion: MODEL_VERSION,
   time: { tickSeconds: 0.25, afterglowSeconds: 4 },
   attn: { venuePull: 0.3, fatiguePenalty: 0.4, saliencyBonus: 0.15 },
-  perc: { k: 6, mid: 0.35 },
+  perc: { k: 6, mid: 0.35, backRowFactor: 0.7 },
   comp: { loadWeight: 0.35, tempoMismatch: 0.5, exposureBonus: 0.2, physicalBypass: 0.6 },
   exp: { gapBonus: 0.5, callbackWeight: 0.6 },
   appr: { wPref: 0.45, wGenre: 0.15, wEmpathy: 0.2, wMood: 0.1, wOffense: 0.6, embarrassWeight: 0.5 },
-  amu: { wIncong: 0.5, wSurprise: 0.35, reliefWeight: 0.4, fatigueDamp: 0.35, deliveryBoost: 0.25 },
+  amu: {
+    wIncong: 0.5,
+    wSurprise: 0.35,
+    reliefWeight: 0.4,
+    fatigueDamp: 0.35,
+    deliveryBoost: 0.25,
+    gateBias: 0.3,
+    noveltyWeight: 0.2,
+  },
   soc: { localWeight: 0.25, globalWeight: 0.2, trustWeight: 0.1, contagionCeiling: 0.35 },
   expr: {
     gain: 3.0,
@@ -214,6 +254,8 @@ export const defaultCoefficients: ModelCoefficients = {
     permissionRelief: 0.5,
     delayBase: 0.8,
     delaySpeed: 0.5,
+    durationBase: 1.5,
+    delayJitter: 0.15,
   },
   state: { fatiguePerEvent: 0.015 },
   venue: { laughHalfLife: 2.0, warmthTau: 20, permissionTau: 10 },

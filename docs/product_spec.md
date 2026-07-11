@@ -83,7 +83,7 @@ MVPから明確に除外するもの: LLM連携、自動アドリブ生成、実
 | 対応環境 | 最新のChrome/Safari/Firefox/Edge、iPhone Safari含むモバイル閲覧 |
 | 規模上限（MVP） | 観客 ≤ 300人、イベント ≤ 200、台本 ≤ 15分、Monte Carlo ≤ 200 run |
 | 性能 | 300人×200イベントの1runが主スレッドで1秒未満（達成できない場合Phase 2のWorker化を前倒し） |
-| 再現性 | 同一入力+seedでバイト同一のresult JSON（modelVersion一致時） |
+| 再現性 | 同一入力・設定・seed・同一JSエンジン/バージョンであれば同じresult JSONになる。異なるブラウザ・OS間での完全なバイト同一性は保証しない（IEEE 754の超越関数がimplementation-approximatedであるため）<!-- fixed: A22 --> |
 | アクセシビリティ | 色のみで意味を伝えない（形状/ラベル併用）、キーボード操作可能な主要コントロール |
 | 保存 | localStorageのみ。容量超過時は明示的エラーと削除導線 |
 
