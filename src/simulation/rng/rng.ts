@@ -79,6 +79,11 @@ export const RNG_STREAMS = {
  * seed と streamKey から独立した乱数ストリームを作る。
  * 同一 (seed, streamKey) は常に同一の数列を返す（再現性）。
  * ストリーム同士は内部状態を共有せず、片方の消費が他方へ影響しない。
+ *
+ * 既知の限界: mulberry32 の内部状態は 32bit のため、異なる (seed, streamKey) の
+ * 組が同一ストリームに縮退する確率が理論上存在する（n 組で約 n²/2^33。
+ * MVP 上限の観客 300 + 会場/演者ストリームでは約 1e-5）。MVP では許容し、
+ * 問題になる場合は 64bit 状態の生成器へ差し替える（その際 modelVersion を上げる）。
  */
 export function createRng(seed: number, streamKey: string): Rng {
   // mulberry32（内部状態 32bit、周期 2^32）
@@ -111,6 +116,9 @@ export function createRng(seed: number, streamKey: string): Rng {
  * splitmix64 で混合した 32bit 値を返す。
  */
 export function deriveRunSeed(baseSeed: number, runIndex: number): number {
+  if (!Number.isFinite(baseSeed)) {
+    throw new Error(`baseSeed は有限の数値である必要があります: ${String(baseSeed)}`)
+  }
   if (!Number.isInteger(runIndex) || runIndex < 0) {
     throw new Error(`runIndex は 0 以上の整数である必要があります: ${String(runIndex)}`)
   }

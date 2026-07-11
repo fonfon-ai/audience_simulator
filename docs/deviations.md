@@ -62,3 +62,9 @@
 - **設計書**: simulation_model.md §2「splitmix64 でシードを拡張した mulberry32 系」「`rng(seed, streamKey)` でサブストリームを作る」。
 - **実装**: streamKey を FNV-1a 64bit でハッシュし、seed と XOR した値を splitmix64 で 2 ステップ拡張して mulberry32 の 32bit 初期状態を導出（`createRng(seed, streamKey)`）。BigInt 演算はストリーム生成時のみで、tick ループ内では発生しない。Monte Carlo の run seed は `deriveRunSeed(baseSeed, i)`（splitmix64 混合）で導出（assumptions.md A9 どおり）。
 - **影響**: なし（設計の意図＝ストリーム独立性・再現性・非相関を満たすことをテストで担保）。
+
+## DV9. 演者フィードバックの補正対象 pauseBefore / pauseAfter（設計書間の不一致）
+
+- **設計書**: domain_model.md §1 Delivery は演者フィードバックの補正対象を「tempo / pauseBefore / confidence / emotionalIntensity」と規定（assumptions.md A8 も同じ）。一方 simulation_model.md §7 は「ウケ時に tempoAdjustment を+側へ微調整、**pauseAfter** をわずかに伸ばす（笑い待ち）」と pauseAfter を挙げており、設計書間で不一致。
+- **実装**: S2 時点では型定義のみで挙動は未実装。「笑い待ち」という意図からは pauseAfter が自然なため、S6（演者フィードバック実装）で pauseAfter を正とする案を暫定とし、着手時に確定して本ログと assumptions.md A8 の解釈を更新する。types.ts の Delivery JSDoc に不一致の注記を残した。
+- **影響**: S6 まではなし。

@@ -64,6 +64,30 @@ describe('createRng: ストリーム独立性（docs/simulation_model.md §2）'
   })
 })
 
+describe('createRng: 既知解（golden vector）', () => {
+  // 実装（定数・アルゴリズム）が変わると保存済み seed の再現性が壊れるため、
+  // 数列の先頭を既知解として固定する。意図的にアルゴリズムを変更する場合は
+  // modelVersion を上げ、この期待値を更新すること。
+  it('seed=42, streamKey=generation の先頭 5 値が固定である', () => {
+    expect(take(42, 'generation', 5)).toEqual([
+      0.6813103412277997, 0.8321718804072589, 0.10841938224621117, 0.8766294114757329,
+      0.07724532415159047,
+    ])
+  })
+
+  it('seed=0, streamKey=venue の先頭 3 値が固定である', () => {
+    expect(take(0, 'venue', 3)).toEqual([
+      0.974351720418781, 0.6730339375790209, 0.7686063186265528,
+    ])
+  })
+
+  it('deriveRunSeed(42, 0..3) が固定である', () => {
+    expect(Array.from({ length: 4 }, (_, i) => deriveRunSeed(42, i))).toEqual([
+      1695576580, 2358461157, 2257628742, 2583233866,
+    ])
+  })
+})
+
 describe('createRng: 値域と統計スモーク', () => {
   const N = 10_000
 
@@ -154,5 +178,10 @@ describe('deriveRunSeed: Monte Carlo run seed（docs/assumptions.md A9）', () =
   it('負の runIndex・非整数は例外を投げる', () => {
     expect(() => deriveRunSeed(42, -1)).toThrow()
     expect(() => deriveRunSeed(42, 0.5)).toThrow()
+  })
+
+  it('非有限の baseSeed は例外を投げる', () => {
+    expect(() => deriveRunSeed(Number.NaN, 0)).toThrow()
+    expect(() => deriveRunSeed(Number.POSITIVE_INFINITY, 0)).toThrow()
   })
 })

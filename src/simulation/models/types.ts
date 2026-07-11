@@ -122,6 +122,8 @@ export interface FeatureVector {
  * 演技特徴。すべて 0〜1、tempo のみ 0.5 が「標準」。
  * 演者フィードバックは tempo / pauseBefore / confidence / emotionalIntensity のみを
  * ±maxDeliveryShift の範囲で補正する（docs/assumptions.md A8）。
+ * 注: simulation_model.md §7 は補正対象に pauseAfter（笑い待ち）を挙げており
+ * 設計書間で不一致がある。S6 実装時に確定する（docs/deviations.md DV9）。
  */
 export interface Delivery {
   tempo: number
@@ -181,7 +183,7 @@ export interface AudienceTraits {
   attentionStability: number
 }
 
-/** featureVector と同キー空間の重み（適合内積用） */
+/** featureVector のキーのうち嗜好照合に使う 8 キーのサブ空間に対する重み（適合内積用） */
 export interface HumorPreferences {
   incongruity: number
   wordplay: number
@@ -415,8 +417,8 @@ export interface EventMetrics {
 export interface ScriptMetrics {
   /** 会場笑い量が閾値を初めて超えた時刻（超えなければ null） */
   timeToFirstLaugh: number | null
-  /** 閾値超え時間比率 */
-  laughDensity: number
+  /** 閾値超え時間比率。台本長 0 のときは null（分母 0 は null 規約、design_review.md R3） */
+  laughDensity: number | null
   /** 会場笑い量の最大値と時刻（笑いが一度もなければ null） */
   maximumLaughPeak: { value: number; time: number } | null
   /** 閾値超えの最長連続時間（秒） */
