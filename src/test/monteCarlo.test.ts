@@ -3,9 +3,15 @@ import { defaultCoefficients, type ModelCoefficients } from '../simulation/model
 import {
   compareConditions,
   distributionStats,
+  extractRunMetrics,
   runMonteCarlo,
   type RunCondition,
 } from '../simulation/monteCarlo'
+import type {
+  EventMetrics,
+  ScriptMetrics,
+  SimulationResult,
+} from '../simulation/models/types'
 import { runSimulation } from '../simulation/runSimulation'
 import { deriveRunSeed } from '../simulation/rng/rng'
 import { findAudiencePreset } from '../simulation/presets/audiencePresets'
@@ -44,6 +50,30 @@ describe('distributionStats', () => {
     expect(s.p90).toBeCloseTo(4.6, 10)
   })
 
+  it('p25 / p75 を計算する（ui_design §4 の公開指標）', () => {
+    const s = distributionStats([1, 2, 3, 4, 5])
+    expect(s.p25).toBeCloseTo(2, 10) // 0.25*(5-1)=1.0 → sorted[1]=2
+    expect(s.p75).toBeCloseTo(4, 10) // 0.75*(5-1)=3.0 → sorted[3]=4
+  })
+
+  it('n=1 は全パーセンタイルが単一値になる（percentile の length===1 分岐）', () => {
+    const s = distributionStats([42])
+    expect(s.n).toBe(1)
+    expect(s.mean).toBeCloseTo(42, 10)
+    expect(s.median).toBeCloseTo(42, 10)
+    expect(s.sd).toBeCloseTo(0, 10)
+    for (const p of [s.p10, s.p25, s.p75, s.p90]) expect(p).toBeCloseTo(42, 10)
+  })
+
+  it('n=2 は線形補間で中間値になる', () => {
+    const s = distributionStats([10, 20])
+    expect(s.n).toBe(2)
+    expect(s.median).toBeCloseTo(15, 10) // 0.5*(2-1)=0.5 → 10 + 0.5*10
+    expect(s.p10).toBeCloseTo(11, 10) // 0.1 → 10 + 0.1*10
+    expect(s.p90).toBeCloseTo(19, 10) // 0.9 → 10 + 0.9*10
+    expect(s.sd).toBeCloseTo(5, 10) // 母分散: ((5^2)*2)/2 = 25 → sd=5
+  })
+
   it('null は非標本として除外し n に反映する', () => {
     const s = distributionStats([1, null, 3, null, 5])
     expect(s.n).toBe(3)
@@ -58,6 +88,95 @@ describe('distributionStats', () => {
       expect(s.sd).toBeNull()
       expect(s.p90).toBeNull()
     }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// extractRunMetrics: null 分岐（nested 値 null / eventMetrics 全 null）を
+// MC パイプラインの入口で直接検証する（統合レベルの null 伝播確認）
+// ---------------------------------------------------------------------------
+
+function emptyEventMetrics(id: string, expressedLaughRate: number | null): EventMetrics {
+  return {
+    eventId: id,
+    attentionRate: null,
+    comprehensionRate: null,
+    amusementRate: null,
+    expressedLaughRate,
+    averageLaughIntensity: null,
+    socialContagionShare: null,
+    confusionRate: null,
+    offenseRate: null,
+  }
+}
+
+function scriptMetricsAllNull(): ScriptMetrics {
+  return {
+    timeToFirstLaugh: null,
+    laughDensity: null,
+    maximumLaughPeak: null,
+    sustainedLaughterDuration: 0,
+    longestDrySpell: null,
+    setupEfficiency: null,
+    callbackLift: null,
+    escalationStrength: null,
+    pacingVariation: null,
+    cognitiveLoadCurve: [],
+    audienceFatigueCurve: [],
+    endingLift: null,
+  }
+}
+
+function resultWith(scriptMetrics: ScriptMetrics, eventMetrics: EventMetrics[]): SimulationResult {
+  return {
+    schemaVersion: 1,
+    modelVersion: 'test',
+    config: {
+      seed: 0,
+      scriptId: 's',
+      audiencePresetId: 'a',
+      venuePresetId: 'v',
+      audienceSize: 0,
+      coefficientsHash: 'h',
+    },
+    reactions: [],
+    timeline: [],
+    eventMetrics,
+    scriptMetrics,
+    segmentMetrics: [],
+    performerTrace: [],
+    warnings: [],
+  }
+}
+
+describe('extractRunMetrics: null 分岐', () => {
+  it('scriptMetrics 全 null・eventMetrics 空 → 該当指標が null（非 null フィールドは値）', () => {
+    const m = extractRunMetrics(resultWith(scriptMetricsAllNull(), []))
+    expect(m.meanExpressedLaughRate).toBeNull() // eventMetrics 空 → 平均元なし
+    expect(m.maximumLaughPeak).toBeNull() // { value } | null が null → ?.value ?? null
+    expect(m.longestDrySpell).toBeNull() // { durationSeconds } | null が null
+    expect(m.laughDensity).toBeNull()
+    expect(m.callbackLift).toBeNull()
+    expect(m.sustainedLaughterDuration).toBe(0) // ScriptMetrics 側で非 null のフィールド
+  })
+
+  it('eventMetrics の expressedLaughRate が全 null → meanExpressedLaughRate は null', () => {
+    const m = extractRunMetrics(
+      resultWith(scriptMetricsAllNull(), [emptyEventMetrics('e1', null), emptyEventMetrics('e2', null)]),
+    )
+    expect(m.meanExpressedLaughRate).toBeNull()
+  })
+
+  it('nested 値が非 null なら内部の数値（value / durationSeconds）を取り出す', () => {
+    const sm = scriptMetricsAllNull()
+    sm.maximumLaughPeak = { value: 0.7, time: 12 }
+    sm.longestDrySpell = { durationSeconds: 8, start: 3, end: 11 }
+    const m = extractRunMetrics(
+      resultWith(sm, [emptyEventMetrics('e1', 0.4), emptyEventMetrics('e2', 0.6)]),
+    )
+    expect(m.maximumLaughPeak).toBeCloseTo(0.7, 10)
+    expect(m.longestDrySpell).toBeCloseTo(8, 10)
+    expect(m.meanExpressedLaughRate).toBeCloseTo(0.5, 10) // (0.4+0.6)/2
   })
 })
 
@@ -111,12 +230,16 @@ describe('I7: Monte Carlo の状態分離（参照・値ともに不変）', () 
     expect(single.reactions).toBe(reactionsRef)
   })
 
-  it('共有 config（script / coeff / preset）が MC 実行後も値・参照・非凍結のまま', () => {
+  it('共有 config（script / coeff / audiencePreset / venuePreset）が MC 実行後も値・参照・非凍結のまま', () => {
     const cfg = condition()
     const scriptSnapshot = structuredClone(cfg.script)
     const coeffSnapshot = structuredClone(cfg.coeff)
+    const audienceSnapshot = structuredClone(cfg.audiencePreset)
+    const venueSnapshot = structuredClone(cfg.venuePreset)
     const scriptRef = cfg.script
     const coeffRef = cfg.coeff
+    const audienceRef = cfg.audiencePreset
+    const venueRef = cfg.venuePreset
 
     runMonteCarlo({ ...cfg, runs: 5, baseSeed: 3 })
     compareConditions(cfg, condition({ audienceSize: 25 }), 5, 3)
@@ -124,13 +247,19 @@ describe('I7: Monte Carlo の状態分離（参照・値ともに不変）', () 
     // 値: 共有 config は書き換えられていない
     expect(cfg.script).toEqual(scriptSnapshot)
     expect(cfg.coeff).toEqual(coeffSnapshot)
+    expect(cfg.audiencePreset).toEqual(audienceSnapshot)
+    expect(cfg.venuePreset).toEqual(venueSnapshot)
     // 参照: 同一オブジェクト（差し替えられていない）
     expect(cfg.script).toBe(scriptRef)
     expect(cfg.coeff).toBe(coeffRef)
+    expect(cfg.audiencePreset).toBe(audienceRef)
+    expect(cfg.venuePreset).toBe(venueRef)
     // 非凍結: structuredClone 分離なので呼び出し側は freeze されない
     expect(Object.isFrozen(cfg.script)).toBe(false)
     expect(Object.isFrozen(cfg.coeff)).toBe(false)
     expect(Object.isFrozen(cfg.script.events)).toBe(false)
+    expect(Object.isFrozen(cfg.audiencePreset)).toBe(false)
+    expect(Object.isFrozen(cfg.venuePreset)).toBe(false)
   })
 })
 
@@ -186,5 +315,6 @@ describe('compareConditions: paired difference', () => {
 
   it('runs が 0・非整数なら例外', () => {
     expect(() => compareConditions(condition(), condition(), 0, 1)).toThrow()
+    expect(() => compareConditions(condition(), condition(), 1.5, 1)).toThrow()
   })
 })

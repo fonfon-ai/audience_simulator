@@ -67,18 +67,26 @@ const METRIC_EXTRACTORS: Record<McMetricKey, (result: SimulationResult) => numbe
   endingLift: (result) => result.scriptMetrics.endingLift,
 }
 
-/** ScriptMetrics のうち number | null 型のスカラー指標キー */
-type ScriptMetricScalarKey = {
-  [K in keyof ScriptMetrics]: ScriptMetrics[K] extends number | null ? K : never
+/**
+ * ScriptMetrics のうち「run 単位で集計対象になりうる指標フィールド」=
+ * 配列（カーブ / 時系列。cognitiveLoadCurve・audienceFatigueCurve）を除く全フィールド。
+ * scalar（number|null）だけでなく **nested-value（object|null、例: maximumLaughPeak・
+ * longestDrySpell）も対象に含める**点が肝。number|null だけを拾う旧実装では、後者のような
+ * ネスト値指標が新規追加されても網羅性チェックをすり抜けてしまう欠陥があった（S8レビュー）。
+ */
+type ScriptMetricAggregatableKey = {
+  [K in keyof ScriptMetrics]: ScriptMetrics[K] extends readonly unknown[] ? never : K
 }[keyof ScriptMetrics]
 
 /**
- * 型レベル網羅性チェック: ScriptMetrics のスカラー指標（number|null）がすべて MC 集計
- * （McMetricKey）に含まれることをビルド時に保証する。ScriptMetrics に新スカラー指標を
- * 追加して MC_METRIC_KEYS への登録を忘れると、右辺の型が never になり本宣言が型エラーに
- * なる（= MC 集計からの漏れをビルド時に検出）。
+ * 型レベル網羅性チェック: ScriptMetrics の集計対象フィールド（配列カーブ以外の全指標。
+ * scalar も { value } | null 等の nested-value も含む）がすべて MC 集計（McMetricKey）に
+ * 含まれることをビルド時に保証する。ScriptMetrics に新指標を追加して MC_METRIC_KEYS への
+ * 登録を忘れると、ScriptMetricAggregatableKey に未カバーキーが残って右辺が never になり、
+ * 本宣言が型エラーになる（= MC 集計からの漏れをビルド時に検出）。集計対象外にしたい新フィールドは
+ * 配列型（[]。カーブ/時系列）で表現するか、本網羅性チェックの設計を見直すこと。
  */
-export const MC_COVERS_ALL_SCRIPT_SCALARS: ScriptMetricScalarKey extends McMetricKey
+export const MC_COVERS_ALL_SCRIPT_METRICS: ScriptMetricAggregatableKey extends McMetricKey
   ? true
   : never = true
 
@@ -130,6 +138,9 @@ export function distributionStats(values: readonly (number | null)[]): Distribut
     return { n: 0, mean: null, median: null, sd: null, p10: null, p25: null, p75: null, p90: null }
   }
   const mean = samples.reduce((sum, v) => sum + v, 0) / n
+  // 母分散（÷n）を採用する。MC 結果は観測 run 群の記述統計として提示する用途で、母集団から
+  // 標本抽出した不偏推定（÷(n-1)）としては扱わない（統計的検定は行わない。docs/ui_design.md §4 /
+  // docs/ugs_analysis.md）。runs=1 を許容しており、÷(n-1) だと n=1 で sd=NaN になる点でも母分散が適切。
   const variance = samples.reduce((sum, v) => sum + (v - mean) ** 2, 0) / n
   const sorted = [...samples].sort((a, b) => a - b)
   return {
@@ -170,15 +181,16 @@ export interface MonteCarloResult {
   stats: Record<McMetricKey, DistributionStats>
 }
 
-/** config を一度だけ複製して完全分離する（I7・DV18） */
-function isolateCondition(condition: RunCondition): RunCondition {
-  return {
-    script: structuredClone(condition.script),
-    audiencePreset: structuredClone(condition.audiencePreset),
-    audienceSize: condition.audienceSize,
-    venuePreset: structuredClone(condition.venuePreset),
-    coeff: structuredClone(condition.coeff),
-  }
+/**
+ * config を丸ごと deep clone して呼び出し側と完全分離する（I7・DV18）。
+ * フィールドを手動列挙せず structuredClone(condition) をオブジェクト全体に適用することで、
+ * RunCondition に将来フィールド（必須 / optional 問わず）が追加されても複製漏れが起きない
+ * （手動列挙だと optional 追加時にコンパイルエラーにならず静かに undefined 化する取りこぼしが
+ * 生じうる。S8レビュー）。runMonteCarlo は MonteCarloInput（runs/baseSeed 込み）を渡すが、
+ * 余剰プロパティは runSimulation 側で無視されるため無害。
+ */
+function isolateCondition<T extends RunCondition>(condition: T): T {
+  return structuredClone(condition)
 }
 
 export function runMonteCarlo(input: MonteCarloInput): MonteCarloResult {

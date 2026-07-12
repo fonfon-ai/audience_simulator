@@ -230,3 +230,24 @@ worktree 隔離マルチエージェントレビューの確定指摘（5 件）
   （sqrt(sdA^2 + sdB^2)）としては計算しない。
 - **検証**: 事前に作った単発 SimulationResult と共有 config が、MC 実行後も
   deep equal かつ同一参照・非凍結であることをテストで確認（monteCarlo.test.ts）。
+
+## DV19. S8 レビュー確定指摘の修正（S8 レビュー、2026-07-12）
+
+worktree 隔離のマルチエージェントレビュー（4 観点）で指摘 7 件、敵対的検証で全 7 件確定
+（棄却 0）。paired difference 観点は指摘ゼロ（A/B 比較方式は要件どおり）。実行時バグは無く、
+確定はすべてテスト網羅性・型ガード・文書化の改善。
+
+- **型網羅性ガードの穴（major）**: 旧 `ScriptMetricScalarKey`（`extends number | null`）は
+  scalar 指標しか拾えず、`maximumLaughPeak: { value } | null` のような **nested-value 指標**は
+  網羅性チェックをすり抜けた。将来ネスト値指標を追加して MC 登録を忘れてもビルドが通る欠陥。
+  → `ScriptMetricAggregatableKey`（`extends readonly unknown[] ? never : K`＝配列カーブ以外の
+  全指標）に置換し `MC_COVERS_ALL_SCRIPT_METRICS` へ改名。scalar・nested-value 双方を対象化。
+  ネスト値指標を注入すると `tsc` が本宣言で TS2322 を出すことを実測で確認（負のテスト）。
+- **isolateCondition の手動列挙（minor）**: フィールドを手で列挙して clone していたため、
+  RunCondition に optional フィールドが追加されると静かに複製漏れ（isolated 側で undefined）。
+  → `structuredClone(condition)` をオブジェクト全体に適用する generic 実装へ変更。
+- **母分散（÷n）の根拠明記（nit）**: distributionStats の分母選択がテストのコメントにしか
+  無かったため、本体に「記述統計用途・検定しない・runs=1 で ÷(n-1) は NaN」の根拠を明記。
+- **テスト網羅性（minor×3）**: I7 テストに audiencePreset/venuePreset の不変性検証を追加、
+  compareConditions の非整数 runs 例外、distributionStats の n=1/n=2 境界・p25/p75、
+  extractRunMetrics の null 分岐（nested 値 null / eventMetrics 全 null）を追加（+6 件、計 238 件）。
