@@ -83,6 +83,29 @@ describe('Results 画面（F10/F11）', () => {
     expect(genderBtn).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('指標 ⓘ が 4 項目（意味/計算方法/前提/注意）を表示する（S11 完了条件）', () => {
+    renderResults()
+    // 台本構成指標カードの最初の ⓘ を開く
+    const infoButtons = screen.getAllByRole('button', { name: /の説明$/ })
+    expect(infoButtons.length).toBeGreaterThan(0)
+    const first = infoButtons[0]
+    if (first !== undefined) fireEvent.click(first)
+    const note = screen.getAllByRole('note')[0]
+    expect(note).toBeDefined()
+    if (note !== undefined) {
+      expect(within(note).getByText('意味')).toBeInTheDocument()
+      expect(within(note).getByText('計算方法')).toBeInTheDocument()
+      expect(within(note).getByText('前提')).toBeInTheDocument()
+      expect(within(note).getByText('注意')).toBeInTheDocument()
+    }
+  })
+
+  it('観客 0 人でも Results が破綻せず、観客層別が空メッセージを出す（A10）', () => {
+    renderResults(0)
+    expect(screen.getByRole('heading', { level: 2, name: 'Results' })).toBeInTheDocument()
+    expect(screen.getByText(/観客 0 人のため観客層別データはありません/)).toBeInTheDocument()
+  })
+
   it('設定エラー時は計算不可メッセージを出す', () => {
     const config = makeDefaultConfig()
     config.script.durationSeconds = 1 // 末尾イベントが総尺超過 → 検証エラー

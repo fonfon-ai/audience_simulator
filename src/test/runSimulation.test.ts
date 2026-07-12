@@ -118,14 +118,14 @@ describe('runSimulation: 傾向（validation_plan §3）', () => {
     // （callbackLift / setupEfficiency / escalationStrength は反応ベースで不変）。
     const sm = run(60).scriptMetrics
     expect(sm.timeToFirstLaugh).toBe(30.75)
-    expect(sm.laughDensity).toBeCloseTo(0.037735849, 9)
+    expect(sm.laughDensity).toBeCloseTo(0.038647343, 9)
     expect(sm.maximumLaughPeak).toEqual({ value: 0.31666666666666665, time: 104.75 })
     expect(sm.sustainedLaughterDuration).toBeCloseTo(0.75, 10)
     expect(sm.longestDrySpell).toEqual({ durationSeconds: 30.75, start: 0, end: 30.75 })
     expect(sm.callbackLift).toBeCloseTo(0.019908998, 9)
-    expect(sm.endingLift).toBeCloseTo(1.00952381, 9)
+    expect(sm.endingLift).toBeCloseTo(1.104, 9)
     expect(sm.setupEfficiency).toBeCloseTo(4.052677348, 9)
     expect(sm.escalationStrength).toBeCloseTo(0.035549836, 9)
-    expect(sm.pacingVariation).toBeCloseTo(0.035210795, 9)
+    expect(sm.pacingVariation).toBeCloseTo(0.035607066, 9)
   })
 })

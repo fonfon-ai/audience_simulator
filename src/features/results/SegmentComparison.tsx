@@ -1,6 +1,12 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import type { SegmentMetrics } from '../../simulation/models/types'
-import { pct, SEGMENT_AXIS_LABELS, SMALL_SEGMENT_THRESHOLD } from './resultsFormat'
+import {
+  pct,
+  SEGMENT_AXIS_LABELS,
+  SEGMENT_METRIC_INFO,
+  SMALL_SEGMENT_THRESHOLD,
+} from './resultsFormat'
+import { MetricInfoTip } from './MetricInfoTip'
 
 /** 観客層別比較（F10、docs/ui_design.md §3）。軸切替 + n併記 + n<5 参考値バッジ。 */
 export function SegmentComparison({
@@ -36,16 +42,26 @@ export function SegmentComparison({
           </button>
         ))}
       </div>
-      <table className="segment-table">
-        <thead>
-          <tr>
-            <th scope="col">セグメント（n）</th>
-            <th scope="col">理解</th>
-            <th scope="col">表出</th>
-            <th scope="col">平均強度</th>
-          </tr>
-        </thead>
-        <tbody>
+      <div className="table-scroll">
+        <table className="segment-table">
+          <thead>
+            <tr>
+              <th scope="col">セグメント（n）</th>
+              <th scope="col">
+                理解
+                <MetricInfoTip label="理解" info={SEGMENT_METRIC_INFO.comprehension} />
+              </th>
+              <th scope="col">
+                表出
+                <MetricInfoTip label="表出" info={SEGMENT_METRIC_INFO.expression} />
+              </th>
+              <th scope="col">
+                平均強度
+                <MetricInfoTip label="平均強度" info={SEGMENT_METRIC_INFO.intensity} />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
           {rows.map((s) => (
             <tr key={`${s.axis}-${s.segmentKey}`}>
               <td>
@@ -76,9 +92,10 @@ export function SegmentComparison({
               </td>
               <td className="metric-cell">{pct(s.meanIntensity)}</td>
             </tr>
-          ))}
-        </tbody>
-      </table>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

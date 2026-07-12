@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
-import { InfoTip } from '../../components/InfoTip'
 import type { ScriptMetrics } from '../../simulation/models/types'
-import { num, pct, sec, SCRIPT_METRIC_HINTS } from './resultsFormat'
+import { num, pct, sec, SCRIPT_METRIC_INFO } from './resultsFormat'
+import { MetricInfoTip } from './MetricInfoTip'
 
 interface Card {
   key: keyof ScriptMetrics
@@ -44,7 +44,7 @@ export function ScriptMetricsCards({ metrics }: { metrics: ScriptMetrics }): Rea
         <div key={c.key} className="metric-card">
           <span className="metric-card-label">
             {c.label}
-            <InfoTip label={c.label}>{SCRIPT_METRIC_HINTS[c.key]}</InfoTip>
+            <MetricInfoTip label={c.label} info={SCRIPT_METRIC_INFO[c.key]} />
           </span>
           <span className="metric-card-value">{c.value}</span>
         </div>

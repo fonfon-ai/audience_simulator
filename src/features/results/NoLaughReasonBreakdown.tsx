@@ -26,10 +26,13 @@ export function NoLaughReasonBreakdown({
   reactions,
   eventReactions,
   selectedEventId,
+  selectedEventLabel,
 }: {
   reactions: AudienceReaction[]
   eventReactions: Map<string, AudienceReaction> | undefined
   selectedEventId: string | null
+  /** 選択イベントの人間可読ラベル（未指定なら id を表示） */
+  selectedEventLabel?: string
 }): ReactElement {
   const counts = useMemo(
     () =>
@@ -43,8 +46,10 @@ export function NoLaughReasonBreakdown({
   return (
     <div className="reason-breakdown">
       <p className="reason-scope">
-        {selectedEventId !== null ? `選択イベント「${selectedEventId}」の内訳` : '公演全体の内訳'}（
-        非表出 {total} 件）
+        {selectedEventId !== null
+          ? `選択イベント「${selectedEventLabel ?? selectedEventId}」の内訳`
+          : '公演全体の内訳'}
+        （非表出 {total} 件）
       </p>
       {total === 0 ? (
         <p className="field-hint">笑わなかった反応がありません。</p>
@@ -68,7 +73,7 @@ export function NoLaughReasonBreakdown({
           </div>
           <ul className="reason-legend">
             {NO_LAUGH_REASONS.map((r) => (
-              <li key={r.key}>
+              <li key={r.key} title={r.hint}>
                 <span className="reason-swatch" style={{ background: r.color }} aria-hidden="true" />
                 {r.label}: {counts[r.key]} 件（{Math.round((counts[r.key] / total) * 100)}%）
               </li>

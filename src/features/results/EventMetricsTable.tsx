@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
-import { InfoTip } from '../../components/InfoTip'
 import type { EventMetrics, ScriptEvent } from '../../simulation/models/types'
 import { EVENT_METRIC_COLUMNS, pct } from './resultsFormat'
+import { MetricInfoTip } from './MetricInfoTip'
 
 const CONFUSION_HIGH = 0.4
 const OFFENSE_HIGH = 0.05
@@ -29,7 +29,7 @@ export function EventMetricsTable({
             {EVENT_METRIC_COLUMNS.map((col) => (
               <th key={col.key} scope="col">
                 {col.label}
-                <InfoTip label={col.label}>{col.hint}</InfoTip>
+                <MetricInfoTip label={col.label} info={col.info} />
               </th>
             ))}
           </tr>
@@ -47,6 +47,11 @@ export function EventMetricsTable({
                 className={`${flagged ? 'row-flagged' : ''}${selected ? ' row-selected' : ''}`}
               >
                 <td>
+                  {flagged ? (
+                    <span className="flag-marker" title="混乱／不快が高いイベント" aria-label="要注意">
+                      ⚠
+                    </span>
+                  ) : null}
                   <button
                     type="button"
                     className="linklike"

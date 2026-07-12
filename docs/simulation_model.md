@@ -187,7 +187,7 @@ attentionRate / comprehensionRate / amusementRate（amusement≥θの比率）/ 
 
 | 指標 | 定義 |
 | --- | --- |
-| timeToFirstLaugh | 会場笑い量が閾値C.metric.roomLaughThresholdを初めて超えた時刻（超えなければnull） |
+| timeToFirstLaugh | 表出者比率（laughersFraction）が閾値C.metric.laughThresholdFractionを初めて超えた時刻（超えなければnull）<!-- fixed: DV17 表出者比率ベースへ --> |
 | laughDensity | 閾値超え時間比率 |
 | maximumLaughPeak | 会場笑い量の最大値と時刻 |
 | sustainedLaughterDuration | 閾値超えの最長連続時間 |
@@ -225,7 +225,11 @@ const defaultCoefficients: ModelCoefficients = {
   state: { fatiguePerEvent: 0.015, /* 各EMA時定数… */ },
   venue: { laughHalfLife: 2.0, warmthTau: 20, permissionTau: 10 },
   performer: { feedbackWindow: 3, maxDeliveryShift: 0.15 },
-  metric: { amusedThreshold: 0.35, roomLaughThreshold: 0.15 },
+  metric: { amusedThreshold: 0.35, laughThresholdFraction: 0.10 }, <!-- fixed: DV17 平均表出強度→表出者比率・0.10 -->
+```
+（注: metric.laughThresholdFraction は「笑いが起きている」とみなす**表出者比率**の閾値。
+S7 で roomLaughThreshold 0.15→0.02、S11/DV17 で表出者比率ベースへ改名・再較正 0.10。docs/deviations.md DV17）
+```yaml
 };
 ```
 

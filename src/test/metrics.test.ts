@@ -104,12 +104,16 @@ describe('computeScriptMetrics', () => {
   const tickSeconds = 0.25
   const threshold = 0.15
 
-  /** laughersFraction（表出者比率）の列から timeline を作る（DV17 で判定軸を比率へ変更） */
+  /**
+   * laughersFraction（表出者比率）の列から timeline を作る（DV17 で判定軸を比率へ変更）。
+   * roomLaughterLevel には**異なるダミー値**（0.999）を入れ、computeScriptMetrics が
+   * 誤って roomLaughterLevel を読む退行を単体テストでも検出できるようにする（S11レビュー）。
+   */
   function timelineOf(levels: number[]): TimelinePoint[] {
     return levels.map((level, i) => ({
       tick: i,
       time: i * tickSeconds,
-      roomLaughterLevel: level,
+      roomLaughterLevel: 0.999,
       laughersFraction: level,
       roomWarmth: 0.5,
       collectiveAttention: 0.7,
@@ -148,7 +152,7 @@ describe('computeScriptMetrics', () => {
     const m = computeScriptMetrics(baseInput([0, 0, 0.1, 0])) // 0.1 < 閾値 0.15
     expect(m.timeToFirstLaugh).toBeNull()
     expect(m.laughDensity).toBe(0)
-    // peak は閾値ではなく生の roomLaughterLevel の最大値（笑い自体は存在する）
+    // peak は閾値ではなく生の laughersFraction の最大値（笑い自体は存在する）
     expect(m.maximumLaughPeak).toEqual({ value: 0.1, time: 2 * tickSeconds })
   })
 

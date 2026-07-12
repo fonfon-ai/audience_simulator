@@ -47,14 +47,18 @@ describe('Results export', () => {
     expect(lines.length).toBe(result.segmentMetrics.length + 1)
   })
 
-  it('null 指標は CSV で空欄になる', () => {
-    const result = buildResult()
-    // timeToFirstLaugh 等が null になる保証はないので、CSV に「,,」（空セル連続）か
-    // 数値のいずれかが入り、少なくとも行分割が壊れないことを確認
-    const csv = eventMetricsCsv(result)
-    for (const line of csv.split('\n')) {
-      expect(line.split(',').length).toBe(9)
-    }
+  it('null 指標は CSV で空欄になる（観客 0 人は全指標 null）', () => {
+    const config = makeDefaultConfig()
+    config.audienceSpec.size = 0 // 観客 0 人 → eventMetrics は全て null
+    const res = buildPlaybackModelFromConfig(config)
+    if (!res.ok || res.model === undefined) throw new Error('build failed')
+    const csv = eventMetricsCsv(res.model.result)
+    const dataRow = csv.split('\n')[1] ?? ''
+    const cells = dataRow.split(',')
+    expect(cells).toHaveLength(9)
+    expect(cells[0]).not.toBe('') // eventId は入る
+    // 8 指標セルはすべて空欄
+    for (const c of cells.slice(1)) expect(c).toBe('')
   })
 
   it('resultFileName は scriptId と seed を含む', () => {

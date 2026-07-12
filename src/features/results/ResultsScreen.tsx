@@ -26,6 +26,15 @@ export function ResultsScreen(): ReactElement {
   const model = build?.ok === true ? (build.model ?? null) : null
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
 
+  const selectedEvent =
+    model !== null && selectedEventId !== null
+      ? model.events.find((e) => e.id === selectedEventId)
+      : undefined
+  const selectedEventLabel =
+    selectedEvent !== undefined
+      ? `${selectedEvent.eventType}『${selectedEvent.text.slice(0, 16) || '無言'}』`
+      : undefined
+
   return (
     <section className="screen results-screen" aria-labelledby="results-heading">
       <h2 id="results-heading">Results</h2>
@@ -75,7 +84,10 @@ export function ResultsScreen(): ReactElement {
 
           <section className="results-block" aria-labelledby="rb-ce">
             <h3 id="rb-ce">理解率と表出笑い率の差</h3>
-            <ComprehensionExpressionChart eventMetrics={model.result.eventMetrics} />
+            <ComprehensionExpressionChart
+              eventMetrics={model.result.eventMetrics}
+              events={model.events}
+            />
           </section>
 
           <section className="results-block" aria-labelledby="rb-segment">
@@ -93,6 +105,7 @@ export function ResultsScreen(): ReactElement {
                   : undefined
               }
               selectedEventId={selectedEventId}
+              selectedEventLabel={selectedEventLabel}
             />
           </section>
         </>

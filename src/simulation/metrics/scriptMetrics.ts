@@ -59,13 +59,18 @@ export function computeScriptMetrics(input: ScriptMetricsInput): ScriptMetrics {
   const {
     events,
     reactions,
-    timeline,
+    timeline: fullTimeline,
     stateCurves,
     callbackCounterfactuals,
     tickSeconds,
     durationSeconds,
     laughThresholdFraction,
   } = input
+
+  // ScriptMetrics は台本尺 [0, durationSeconds] を対象にする。engine の timeline は公演後の
+  // afterglow（余韻）tick を含むため、longestDrySpell（中だるみ）や endingLift が「公演終了後の
+  // 自然な無音」を拾わないよう台本尺内に限定する（S11レビュー確定指摘）。
+  const timeline = fullTimeline.filter((point) => point.time <= durationSeconds + 1e-9)
 
   // 会場笑い量 = 笑っている観客の割合（laughersFraction）。DV17 で平均表出強度から変更。
   const levels = timeline.map((point) => point.laughersFraction)

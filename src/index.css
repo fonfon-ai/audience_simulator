@@ -961,6 +961,26 @@ body {
   background: #fbeae8;
 }
 
+.event-metrics-table tbody tr.row-selected {
+  outline: 2px solid #d4a72c;
+}
+
+.flag-marker {
+  color: #b42318;
+  margin-right: 0.2rem;
+}
+
+.metric-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.metric-info-row b {
+  color: #9db4d6;
+  margin-right: 0.25rem;
+}
+
 .linklike {
   border: none;
   background: none;

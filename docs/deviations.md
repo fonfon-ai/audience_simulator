@@ -348,3 +348,39 @@ UX/堅牢性 2 件・テスト品質 6 件・文書 1 件。
 - **棄却 2 件**: (1) tickSeconds の二重管理でフレーム標本化がずれる（潜在）→ 実際は config と
   engine が同一 tickSeconds を共有する不変条件で解消済み。(2) 容量超過が未ガード → generateAudience に
   A20 ガードが実在し buildPlaybackModelFromConfig が握って error 表示する（未ガードの主張が誤り）。
+
+## DV22. S11 レビュー確定指摘の修正（S11 レビュー、2026-07-13）
+
+隔離コピー上のマルチエージェントレビュー（7 観点）で指摘 25 件。敵対的検証は途中でセッション
+上限に達し、確定 10 件・棄却 1 件・未検証（verify エラー）14 件。未検証分はオーナー方針に従い
+本体で自己検証し、実在する軽微指摘を採用した。実行時クラッシュは無し。
+
+- **ⓘ 辞書の 4 項目化（major）**: ui_design §0 は各指標に「意味 / 計算方法 / 前提となる仮定 /
+  解釈上の注意」の 4 項目を要求するが、実装は 1 文の平文で S11 完了条件「指標ⓘ辞書完備」に未達
+  だった。→ `MetricInfo`（4 項目）+ `MetricInfoTip` を新設し、イベント別 8 指標・台本構成 10 指標・
+  観客層別 3 指標に 4 項目 ⓘ を付与。笑わなかった理由 7 分類にも説明 hint を追加。
+- **ⓘ の計算方法の不正確（minor）**: pacingVariation を「イベント間隔と笑いカーブの分散」と
+  説明していたが実装は laughersFraction の標準偏差のみ（イベント間隔は不使用）。setupEfficiency の
+  「後続 joke 群」も実装は全 joke（前後不問）。→ 4 項目化に合わせて計算方法を実装どおりに修正。
+- **longestDrySpell / 中だるみ網掛けが公演後の余韻を拾う（correctness）**: computeScriptMetrics に
+  渡る timeline は afterglow tick を含むため、中だるみ（= 中盤のダレ）が「公演終了後の自然な無音」を
+  選ぶことがあった。→ ScriptMetrics を台本尺 [0, durationSeconds] に限定。ResultsLaughterChart も
+  同範囲に切り詰め、曲線・網掛け・イベント目盛を同一時間軸へ統一（TimelinePanel と一致）。golden 更新
+  （laughDensity 0.0377→0.0386、endingLift 1.010→1.104、pacingVariation 0.0352→0.0356。RUSUBAN は
+  冒頭ギャップが最長のため dry spell 自体は不変）。
+- **a11y**: 混乱/不快の高い行のハイライトが色のみ依存 → ⚠ マーカー（非色）を追加。Results の
+  選択行に視覚フィードバックが無かった → outline を CSS 追加。観客層別表を table-scroll で包む。
+  理解/表出チャートの role="img"（子を a11y ツリーから隠す）→ role="group"（値はイベント別表にもある）。
+- **可読ラベル**: 笑わなかった理由の内訳スコープ見出し・理解/表出チャートの tooltip が生 eventId を
+  露出していた → eventType+text 抜粋の可読ラベルへ。
+- **doc/実装ドリフト（nit）**: simulation_model.md §8/§9 が旧名 roomLaughThreshold(0.15) のまま
+  → laughThresholdFraction(0.10)・表出者比率へ更新し `<!-- fixed: DV17 -->` を付与。
+- **テスト品質**: metrics.test の timeline フィクスチャが roomLaughterLevel と laughersFraction を
+  同値にしていて DV17 の軸切替を単体で検証できなかった → roomLaughterLevel をダミー値 0.999 にして
+  比率読取を固定（stale コメントも修正）。CSV null 空欄化を観客 0 人で検証、Results の観客 0 人パス
+  と 4 項目 ⓘ の UI テスト、engine の [0,1] 不変条件に laughersFraction を追加（計 326 件）。
+- **棄却/繰延**: ResultsLaughterChart の afterglow 軸不一致（棄却されたが上記で併せて是正）。
+  未対応として記録: (1) 列ヘッダ ⓘ ポップオーバーが table-scroll の overflow で切れうる（正式には
+  portal 化が必要。nit）、(2) Simulation と Results がそれぞれ engine をフル実行し共有キャッシュが
+  無い（アクティブ画面のみ実行のため同時実行ではないが、タブ切替で再実行。実行状態の共有ストア化は
+  後続の最適化候補。minor/性能）。

@@ -653,6 +653,7 @@ describe('engine: 不変条件（I1〜I10）', () => {
     for (const point of result.timeline) {
       for (const value of [
         point.roomLaughterLevel,
+        point.laughersFraction,
         point.roomWarmth,
         point.collectiveAttention,
         point.collectiveTension,

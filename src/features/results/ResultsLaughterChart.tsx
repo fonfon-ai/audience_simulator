@@ -18,19 +18,20 @@ export function ResultsLaughterChart({
   longestDrySpell: ScriptMetrics['longestDrySpell']
   durationSeconds: number
 }): ReactElement {
-  const n = timeline.length
-  const maxTime = Math.max(tickSeconds, (n - 1) * tickSeconds)
+  // 台本尺 [0, durationSeconds] に限定（公演後の afterglow 余韻は描画しない。中だるみ網掛けが
+  // 公演後に出ないように。Simulation の TimelinePanel と同じ範囲）。
+  const scoped = timeline.filter((p) => p.time <= durationSeconds + 1e-9)
+  const maxTime = Math.max(tickSeconds, durationSeconds)
   const xForTime = (t: number): number => (Math.max(0, Math.min(maxTime, t)) / maxTime) * W
   const y = (v: number): number => H - Math.max(0, Math.min(1, v)) * H
 
+  // 曲線・網掛け・イベント目盛を同一の時間軸（xForTime）に統一
   const points =
-    n === 0
+    scoped.length === 0
       ? ''
-      : n === 1
-        ? `0,${y(timeline[0]?.laughersFraction ?? 0)} ${W},${y(timeline[0]?.laughersFraction ?? 0)}`
-        : timeline
-            .map((p, i) => `${((i / (n - 1)) * W).toFixed(2)},${y(p.laughersFraction).toFixed(2)}`)
-            .join(' ')
+      : scoped.length === 1
+        ? `0,${y(scoped[0]?.laughersFraction ?? 0)} ${W},${y(scoped[0]?.laughersFraction ?? 0)}`
+        : scoped.map((p) => `${xForTime(p.time).toFixed(2)},${y(p.laughersFraction).toFixed(2)}`).join(' ')
 
   return (
     <svg
