@@ -25,8 +25,11 @@
  * - 0.3.1: S6 レビューで検出した comprehensionLoad 蓄積のバグ修正
  *   （`+ cognitiveLoad × 0.5` → `+ cognitiveLoad`。設計どおりに是正。挙動が
  *   変わるため patch を上げる。docs/deviations.md DV16）
+ * - 0.3.2: S7 で metric.roomLaughThreshold を 0.15 → 0.02 に較正（会場笑い量の
+ *   実測スケールに対し閾値が過大で ScriptMetrics が退化していた。メトリクス専用
+ *   係数でシミュレーション動特性は不変。docs/deviations.md DV17）
  */
-export const MODEL_VERSION = 'cas-model-0.3.1'
+export const MODEL_VERSION = 'cas-model-0.3.2'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -278,7 +281,18 @@ export interface PerformerCoefficients {
 export interface MetricCoefficients {
   /** amusementRate の閾値 θ（amusement ≥ θ を「面白かった」とみなす）。恣意的な初期値 */
   amusedThreshold: number
-  /** 会場笑い量の閾値（timeToFirstLaugh / laughDensity 等の判定に使用）。恣意的な初期値 */
+  /**
+   * 会場笑い量（timeline.roomLaughterLevel）の閾値。timeToFirstLaugh / laughDensity /
+   * sustainedLaughterDuration / longestDrySpell の判定に使う（メトリクス専用。
+   * シミュレーション動特性には不使用）。
+   * 調整履歴: 初期値 0.15。S7 で標準シナリオの roomLaughterLevel を実測したところ
+   * ピークが約 0.06（≒ 15% が同時に強く笑う量）で 0.15 を一度も超えず、room 笑い量
+   * ベースの ScriptMetrics が全退化（timeToFirstLaugh=null / laughDensity=0）した。
+   * currentLaughLevel = 全観客の平均表出強度というスケール（0=無音, 1=全員最大）に対し
+   * 0.15 は過大。ピークの約 1/3・murmur(中央値≈0.008)と強い瞬間(0.03〜0.06)の間の
+   * 0.02 へ較正（複数プリセット×人数で density が 0.02〜0.04 の非退化域に入る）。
+   * 恣意的初期値であることは変わらず、Phase 3 感度分析の対象（design_review R10）。
+   */
   roomLaughThreshold: number
 }
 
@@ -383,5 +397,5 @@ export const defaultCoefficients: ModelCoefficients = {
     confidenceCouple: 0.2,
     instabilityJitter: 0.05,
   },
-  metric: { amusedThreshold: 0.35, roomLaughThreshold: 0.15 },
+  metric: { amusedThreshold: 0.35, roomLaughThreshold: 0.02 },
 }

@@ -6,7 +6,7 @@ Hypothesis-driven audience reaction simulation
 
 ## 現在の状態
 
-**MVP 実装中です（S1「リポジトリ雛形」〜 S6「社会的伝播・会場更新・演者フィードバック・engine」完了）。**
+**MVP 実装中です（S1「リポジトリ雛形」〜 S7「三層指標（EventMetrics / ScriptMetrics / SegmentMetrics）」完了）。**
 画面は 5 タブ（Setup / Simulation / Results / Monte Carlo / About）の仮実装のみで、シミュレーション本体は未実装です。実装ステップの全体像は [docs/implementation_plan.md](docs/implementation_plan.md) を参照してください。
 
 ## 重要な注意（仮説モデルについて）
@@ -120,7 +120,7 @@ main ブランチへの push で GitHub Actions（[.github/workflows/pages.yml](
 - [x] S4: generate/ + presets（観客 8 種・会場 6 種、seed 付き生成・座席/近傍）
 - [x] S5: pipeline Stage1〜6 + Stage8（社会項なしの個人反応。単調性テスト green）
 - [x] S6: pipeline Stage7〜10 + engine + venue 更新 + 演者フィードバック（R9 退化チェック通過）
-- [ ] S7: metrics 三層 + callbackLift 反実仮想
+- [x] S7: metrics 三層（局所 8 / 台本構成 12 / 観客適合 6 軸）+ callbackLift 反実仮想 + runSimulation
 - [ ] S8: monteCarlo
 - [ ] S9〜S12: UI（Setup / Simulation / Results / Monte Carlo）
 - [ ] S13: About・プライバシー・README 整備、リリース v0.1.0

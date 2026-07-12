@@ -140,6 +140,44 @@ DV13 と同じ扱い（すべて恣意的初期値・変更時は modelVersion �
 | delivery 補正の導出 | 「tempoAdjustment を+側へ、pauseAfter をわずかに伸ばす」等 | tempo += tempoAdjustment + 揺らぎ（(1−timingStability)×instabilityJitter、performer ストリーム）、pauseAfter・emotionalIntensity += (momentum−0.5)×momentumCouple、confidence += (state.confidence−0.5)×confidenceCouple。すべて原値 ±maxDeliveryShift（I8） |
 | 演者状態の初期値 | 未規定 | createInitialPerformerState（confidence 0.6 / timingStability 0.7 / stress 0.2 / momentum 0.5。DV10 と同じ扱い） |
 
+## DV17. 三層指標の暫定定義と roomLaughThreshold 較正（S7、2026-07-12）
+
+### roomLaughThreshold の較正（0.15 → 0.02、modelVersion 0.3.2）
+
+S7 で標準シナリオ（一般劇場客×大ホール×サンプル台本、120/300 人ほか）の
+timeline.roomLaughterLevel を実測したところ、**ピークが約 0.06** で初期閾値 0.15 を
+一度も超えず、room 笑い量ベースの ScriptMetrics（timeToFirstLaugh / laughDensity /
+sustainedLaughterDuration / longestDrySpell）が全退化した。currentLaughLevel は
+「全観客の平均表出強度（0=無音, 1=全員最大）」というスケールで、0.15 は約 15% が
+同時に強く笑う量に相当し過大。ピークの約 1/3・murmur（中央値≈0.008）と強い瞬間
+（0.03〜0.06）の間の **0.02** へ較正した（複数プリセットで laughDensity が 0.02〜0.04 の
+非退化域に入る）。**メトリクス専用係数でシミュレーション動特性には不使用**（engine の
+反応・会場状態は不変。golden も反応側は不変）。恣意的初期値であることは変わらず
+Phase 3 感度分析の対象（R10）。R9/R11 の「土台を固めてから積む」原則の踏襲。
+
+### 指標の暫定定義（設計書 §8 が未規定・曖昧な項）
+
+| 指標 | 暫定定義 |
+| --- | --- |
+| socialContagionShare | 分母は**表出者数**（「表出者のうち contribution>0.5 の比率」の定義どおり。§8 の「分母は観客総数」の一般則の例外。averageLaughIntensity と同扱い） |
+| attentionRate | 1 −（noLaughReason='notAttending' または secondaryReasons に 'notAttending' を含む数）/ size。受動的伝播（notAttending だが表出）も「非注意」に数える |
+| confusionRate / offenseRate | noLaughReason が 'notUnderstood' / 'offended' の比率（reason 分類に一致） |
+| setupEfficiency | Σ(joke 系イベントの amusement) / Σ(setup 系イベントの duration)。joke 系 = joke/tsukkomi/callback/reveal/escalation/actOut、setup 系 = setup/premise/exposition。setup 総時間 0 は null |
+| escalationStrength | escalation イベント列（時刻順）の平均 laughIntensity の勾配 (last − first)/(n−1)。escalation が 2 件未満なら null |
+| pacingVariation | roomLaughterLevel の標準偏差（「laugh カーブの分散指標」）。timeline 空は null |
+| endingLift | 終盤 20%（time ≥ durationSeconds×0.8）の平均 roomLaughterLevel ÷ 全体平均。全体平均 0 は null |
+| cognitiveLoadCurve / audienceFatigueCurve | engine が tick ごとに算出する平均 comprehensionLoad / fatigue（EngineRunResult.stateCurves。engine に挙動中立な出力追加） |
+| segment: comedyExposure / performerFamiliarity 軸 | 母集団の三分位で low/mid/high に分割（3 人未満は 'all' 単一） |
+| segment: humorPreference / genrePreference 軸 | 各 agent の支配的（argmax）キー |
+| segment: disengagement | 終盤 20% イベントの非注意率 − 序盤 20% イベントの非注意率（A11 の「集中低下」の反応ベース観測プロキシ。engagement は state 更新されないため使用しない）。序盤/終盤に反応がなければ null |
+
+### 未解決（S8 以降で再検討）
+
+- engagement state は S6 engine で更新されていない（初期値固定）。disengagement を
+  上記プロキシで代替。engagement を動かすか指標定義を確定するかは Phase 2〜3。
+- setupEfficiency / escalationStrength / pacingVariation は「もっともらしい」定義で、
+  実測較正の対象（Phase 3）。
+
 ## DV16. S6 レビュー確定指摘の修正（S6 レビュー、2026-07-12）
 
 worktree 隔離マルチエージェントレビューの確定指摘（5 件）への対応。

@@ -71,9 +71,17 @@ export interface CallbackCounterfactual {
   amusementWithoutCallback: number
 }
 
+/** tick ごとの平均 agent state（ScriptMetrics の cognitiveLoad/fatigue カーブ用） */
+export interface StateCurvePoint {
+  meanComprehensionLoad: number
+  meanFatigue: number
+}
+
 export interface EngineRunResult {
   reactions: AudienceReaction[]
   timeline: TimelinePoint[]
+  /** timeline と同じ長さ・同じ順序の平均 agent state 系列 */
+  stateCurves: StateCurvePoint[]
   /** tick ごとの演者状態のスナップショット */
   performerTrace: PerformerState[][]
   eventOutcomes: EventOutcome[]
@@ -125,6 +133,7 @@ export function runEngine(input: EngineInput): EngineRunResult {
 
   const reactions: AudienceReaction[] = []
   const timeline: TimelinePoint[] = []
+  const stateCurves: StateCurvePoint[] = []
   const performerTrace: PerformerState[][] = []
   const eventOutcomes: EventOutcome[] = []
   const callbackCounterfactuals: CallbackCounterfactual[] = []
@@ -295,7 +304,7 @@ export function runEngine(input: EngineInput): EngineRunResult {
       })
     }
 
-    // 6) トレース記録
+    // 6) トレース記録（tick 減衰後の状態）
     timeline.push({
       tick,
       time,
@@ -305,6 +314,17 @@ export function runEngine(input: EngineInput): EngineRunResult {
       collectiveTension: venueState.collectiveTension,
       roomFatigue: venueState.roomFatigue,
     })
+    if (size > 0) {
+      let loadSum = 0
+      let fatigueSum = 0
+      for (const agent of agents) {
+        loadSum += agent.state.comprehensionLoad
+        fatigueSum += agent.state.fatigue
+      }
+      stateCurves.push({ meanComprehensionLoad: loadSum / size, meanFatigue: fatigueSum / size })
+    } else {
+      stateCurves.push({ meanComprehensionLoad: 0, meanFatigue: 0 })
+    }
     performerTrace.push(
       script.performers.map((performer) => {
         const state = performerStates.get(performer.id)
@@ -328,6 +348,7 @@ export function runEngine(input: EngineInput): EngineRunResult {
   return {
     reactions,
     timeline,
+    stateCurves,
     performerTrace,
     eventOutcomes,
     callbackCounterfactuals,
