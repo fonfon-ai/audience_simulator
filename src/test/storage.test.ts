@@ -94,4 +94,13 @@ describe('localStorage スロット管理', () => {
     const store = new MemoryStorage()
     expect(loadSlotRaw('missing', store)).toBeUndefined()
   })
+
+  it('壊れた JSON のスロットは loadSlotRaw=undefined・listSlots の savedAt=null（S9レビュー #13）', () => {
+    const store = new MemoryStorage()
+    store.setItem('cas:slot:broken', '{ これは JSON ではない')
+    expect(loadSlotRaw('broken', store)).toBeUndefined()
+    const slot = listSlots(store).find((s) => s.name === 'broken')
+    expect(slot).toBeDefined()
+    expect(slot?.savedAt).toBeNull()
+  })
 })

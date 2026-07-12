@@ -81,6 +81,7 @@ export function ScriptEditorPanel(): ReactElement {
           <table className="event-table">
             <thead>
               <tr>
+                <th scope="col">選択</th>
                 <th scope="col">開始(s)</th>
                 <th scope="col">長さ(s)</th>
                 <th scope="col">performer</th>
@@ -93,11 +94,18 @@ export function ScriptEditorPanel(): ReactElement {
             </thead>
             <tbody>
               {script.events.map((e) => (
-                <tr
-                  key={e.id}
-                  className={e.id === selectedId ? 'row-selected' : undefined}
-                  onClick={() => setSelectedId(e.id)}
-                >
+                <tr key={e.id} className={e.id === selectedId ? 'row-selected' : undefined}>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn btn-small"
+                      aria-pressed={e.id === selectedId}
+                      aria-label={`イベント ${e.id} を選択して詳細を編集`}
+                      onClick={() => setSelectedId(e.id)}
+                    >
+                      {e.id === selectedId ? '選択中' : '選択'}
+                    </button>
+                  </td>
                   <td>
                     <input
                       type="number"

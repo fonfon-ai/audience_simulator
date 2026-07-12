@@ -55,6 +55,17 @@ function withScript(state: ConfigState, events: ScriptEvent[]): ConfigState {
   return { config: { ...state.config, script: { ...state.config.script, events } } }
 }
 
+/**
+ * events を差し替え、必要なら durationSeconds を末尾イベント終了時刻まで自動延長する
+ * （add / duplicate 用）。満尺の台本にイベントを足しても整合性ルール 3 で即エラーに
+ * ならないようにする。既存の durationSeconds は縮めない。
+ */
+function withScriptFitted(state: ConfigState, events: ScriptEvent[]): ConfigState {
+  const maxEnd = events.reduce((max, e) => Math.max(max, e.startTime + e.duration), 0)
+  const durationSeconds = Math.max(state.config.script.durationSeconds, maxEnd)
+  return { config: { ...state.config, script: { ...state.config.script, events, durationSeconds } } }
+}
+
 export function configReducer(state: ConfigState, action: ConfigAction): ConfigState {
   const { config } = state
   const { script } = config
@@ -88,7 +99,7 @@ export function configReducer(state: ConfigState, action: ConfigAction): ConfigS
     }
     case 'addEvent': {
       const performerId = script.performers[0]?.id ?? null
-      return withScript(state, [...script.events, makeBlankEvent(script.events, performerId)])
+      return withScriptFitted(state, [...script.events, makeBlankEvent(script.events, performerId)])
     }
     case 'duplicateEvent': {
       const source = script.events.find((e) => e.id === action.id)
@@ -99,7 +110,7 @@ export function configReducer(state: ConfigState, action: ConfigAction): ConfigS
       const index = script.events.findIndex((e) => e.id === action.id)
       const events = [...script.events]
       events.splice(index + 1, 0, copy)
-      return withScript(state, events)
+      return withScriptFitted(state, events)
     }
     case 'deleteEvent':
       return withScript(

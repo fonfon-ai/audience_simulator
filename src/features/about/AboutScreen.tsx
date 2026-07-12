@@ -60,10 +60,14 @@ export function AboutScreen(): ReactElement {
         同梱のサンプル台本はすべて完全オリジナルです。
       </p>
 
-      <h3>モデルバージョン</h3>
-      <p>
-        現在の modelVersion: <code>{MODEL_VERSION}</code>
-      </p>
+      <h3>モデルバージョン履歴</h3>
+      <ul>
+        <li>
+          <code>{MODEL_VERSION}</code>（現行）— 反応パイプライン・三層指標・Monte Carlo を含む
+          MVP モデル。係数変更のたびに modelVersion を更新します。
+        </li>
+      </ul>
+      <p className="field-hint">過去版ごとの詳細な変更履歴は今後（S13）拡充します。</p>
 
       <h3>免責</h3>
       <p>

@@ -50,6 +50,20 @@ export function RunConditionsPanel(): ReactElement {
       </label>
 
       <label className="field">
+        <span className="field-label">台本の総尺（秒）</span>
+        <input
+          type="number"
+          min={1}
+          step={1}
+          value={script.durationSeconds}
+          aria-label="台本の総尺（秒）"
+          onChange={(e) =>
+            dispatch({ type: 'setDurationSeconds', durationSeconds: Number(e.target.value) })
+          }
+        />
+      </label>
+
+      <div className="field">
         <span className="field-label">
           観客人数
           <InfoTip label="観客人数">0〜300 人。0 はテスト・デモ用（集計指標は null / 空になります）</InfoTip>
@@ -60,9 +74,10 @@ export function RunConditionsPanel(): ReactElement {
           max={MAX_AUDIENCE}
           step={1}
           value={audienceSpec.size}
+          aria-label="観客人数"
           onChange={(e) => dispatch({ type: 'setAudienceSize', size: Number(e.target.value) })}
         />
-      </label>
+      </div>
       {audienceSpec.size === 0 ? (
         <p className="field-warning" role="note">
           観客 0 人はテスト・デモ用です。集計指標は null / 空になります（A10）
@@ -76,6 +91,7 @@ export function RunConditionsPanel(): ReactElement {
             type="number"
             step={1}
             value={seed}
+            aria-label="Seed"
             onChange={(e) => dispatch({ type: 'setSeed', seed: Number(e.target.value) })}
           />
           <button

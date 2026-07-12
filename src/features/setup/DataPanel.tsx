@@ -47,6 +47,7 @@ export function DataPanel(): ReactElement {
   const [importResult, setImportResult] = useState<ValidationResult<SimulationConfig> | null>(null)
   const [slotName, setSlotName] = useState('')
   const [slots, setSlots] = useState<SlotInfo[]>([])
+  const [slotResult, setSlotResult] = useState<ValidationResult<SimulationConfig> | null>(null)
   const [storageMessage, setStorageMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(
     null,
   )
@@ -103,13 +104,14 @@ export function DataPanel(): ReactElement {
     }
     const result = validateSimulationConfig(raw)
     if (!result.ok) {
-      setImportResult(result)
+      setSlotResult(result)
       setStorageMessage({
         tone: 'error',
-        text: `スロット「${name}」の内容が検証に失敗しました（下の検証結果参照）`,
+        text: `スロット「${name}」の内容が検証に失敗しました（このスロット欄の下に詳細を表示）`,
       })
       return
     }
+    setSlotResult(null)
     if (!confirmDanger(`現在の設定を破棄してスロット「${name}」を読み込みます。よろしいですか？`)) return
     dispatch({ type: 'replaceConfig', config: result.data })
     setStorageMessage({ tone: 'ok', text: `スロット「${name}」を読み込みました` })
@@ -174,10 +176,23 @@ export function DataPanel(): ReactElement {
           onChange={(e) => {
             const file = e.target.files?.[0]
             if (file === undefined) return
-            void file.text().then((text) => {
-              setImportText(text)
-              setImportResult(importConfigJson(text))
-            })
+            void file
+              .text()
+              .then((text) => {
+                setImportText(text)
+                setImportResult(importConfigJson(text))
+              })
+              .catch((err: unknown) => {
+                setImportResult({
+                  ok: false,
+                  errors: [
+                    {
+                      path: '(file)',
+                      message: `ファイルを読み取れませんでした: ${err instanceof Error ? err.message : String(err)}`,
+                    },
+                  ],
+                })
+              })
           }}
         />
         <textarea
@@ -252,6 +267,9 @@ export function DataPanel(): ReactElement {
             ))}
           </ul>
         )}
+        {slotResult !== null && !slotResult.ok ? (
+          <ValidationSummary errors={slotResult.errors} warnings={[]} />
+        ) : null}
       </section>
     </div>
   )

@@ -82,6 +82,39 @@ describe('Setup 画面（F1〜F4）', () => {
     expect(view.value).toContain('"seed": 24680')
   })
 
+  it('イベント追加後も整合性ルール3エラーが出ない（総尺自動延長・S9レビュー #1）', () => {
+    renderSetup()
+    fireEvent.click(screen.getByRole('button', { name: '＋ イベント追加' }))
+    // 満尺台本にイベントを足しても「…秒を超えています」エラーにならない
+    expect(screen.queryByText(/秒を超えています/)).not.toBeInTheDocument()
+  })
+
+  it('数値入力（観客人数 / Seed / 総尺）がアクセシブルネームを持つ（S9レビュー #8/#9）', () => {
+    renderSetup()
+    expect(screen.getByRole('spinbutton', { name: '観客人数' })).toBeInTheDocument()
+    expect(screen.getByRole('spinbutton', { name: 'Seed' })).toBeInTheDocument()
+    expect(screen.getByRole('spinbutton', { name: '台本の総尺（秒）' })).toBeInTheDocument()
+  })
+
+  it('featureVector スライダーがアクセシブルネームを持つ（S9レビュー #6）', () => {
+    renderSetup()
+    // FEATURE_LABELS.incongruity='不調和', DELIVERY_LABELS.tempo='テンポ'
+    expect(screen.getByRole('slider', { name: '不調和' })).toBeInTheDocument()
+    expect(screen.getByRole('slider', { name: 'テンポ' })).toBeInTheDocument()
+  })
+
+  it('台本テーブルの行を選択ボタン（キーボード可能）で選べる（S9レビュー #7）', () => {
+    renderSetup()
+    const selectButtons = screen.getAllByRole('button', { name: /を選択して詳細を編集/ })
+    expect(selectButtons.length).toBeGreaterThan(1)
+    const second = selectButtons[1]
+    expect(second).toBeDefined()
+    if (second !== undefined) {
+      fireEvent.click(second)
+      expect(second).toHaveAttribute('aria-pressed', 'true')
+    }
+  })
+
   it('localStorage スロットへ保存 → 一覧に出て、読込・削除できる', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderSetup()

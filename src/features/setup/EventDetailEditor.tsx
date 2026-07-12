@@ -32,7 +32,7 @@ function Slider({
   onChange: (v: number) => void
 }): ReactElement {
   return (
-    <label className="slider-row">
+    <div className="slider-row">
       <span className="slider-label">
         {label}
         <InfoTip label={label}>{hint}</InfoTip>
@@ -43,10 +43,11 @@ function Slider({
         max={1}
         step={0.01}
         value={value}
+        aria-label={label}
         onChange={(e) => onChange(Number(e.target.value))}
       />
       <output className="slider-value">{value.toFixed(2)}</output>
-    </label>
+    </div>
   )
 }
 

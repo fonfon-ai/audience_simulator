@@ -251,3 +251,37 @@ worktree 隔離のマルチエージェントレビュー（4 観点）で指摘
 - **テスト網羅性（minor×3）**: I7 テストに audiencePreset/venuePreset の不変性検証を追加、
   compareConditions の非整数 runs 例外、distributionStats の n=1/n=2 境界・p25/p75、
   extractRunMetrics の null 分岐（nested 値 null / eventMetrics 全 null）を追加（+6 件、計 238 件）。
+
+## DV20. S9 レビュー確定指摘の修正（S9 レビュー、2026-07-12）
+
+隔離コピー上のマルチエージェントレビュー（6 観点）で指摘 16 件、敵対的検証で確定 14 件・
+棄却 2 件。実行時クラッシュは無く、確定は UX トラップ 1 件・アクセシビリティ 4 件・
+UX/堅牢性 2 件・テスト品質 6 件・文書 1 件。
+
+- **満尺台本へのイベント追加トラップ（minor→修正）**: 既定 RUSUBAN は末尾イベントが
+  durationSeconds を使い切っており、F2 の中核操作「イベント追加」を押すと整合性ルール 3
+  違反で即実行不可になった（総尺編集 UI が無く `setDurationSeconds` は未配線のデッドコード）。
+  → addEvent / duplicateEvent で末尾イベント終了時刻まで durationSeconds を**自動延長**し、
+  さらに RunConditionsPanel に総尺入力欄を追加して `setDurationSeconds` を配線。
+- **アクセシビリティ（major×2 + minor×2）**: (a) featureVector/delivery の 25 スライダーと
+  観客人数入力が、`<label>` 内の InfoTip `<button>` に暗黙関連付けを奪われ無名だった
+  → range/number 入力へ明示 `aria-label` を付与、Slider は `<label>` を `<div>` 化。
+  (b) Seed 入力にラベル関連付けが無かった → `aria-label="Seed"`。
+  (c) 台本テーブルの行選択が非対話 `<tr>` の onClick のみでキーボード不可だった
+  → 各行に選択ボタン（`aria-pressed`）を追加し、onClick を撤去。
+- **スロット読込エラーの誤誘導（minor）**: 検証失敗詳細を「JSON インポート」欄の
+  ValidationSummary に流用し「下の検証結果参照」と誤った方向を案内していた
+  → スロット欄専用の検証表示（slotResult）を新設し文言も修正。
+- **ファイル import の reject 未処理（nit）**: `file.text()` に `.catch` が無かった
+  → 読み取り失敗を (file) エラーとして UI 表示。
+- **About のバージョン履歴（nit）**: ui_design §5 の「モデルバージョン履歴」項目が
+  現行 1 行のみだった → 最小の履歴節を追加（詳細は S13）。
+- **テスト品質（confirmed×6）**: deep-clone 非汚染テストが恒真だった（clone を外しても pass）
+  → 実際に in-place mutation して独立性を検証する形へ。loadScriptPreset の既知プリセット
+  差し替え分岐、setTitle/setFormat/setDurationSeconds（負値クランプ）、duplicateEvent の
+  ID 一意性・startTime、storage の壊れ JSON 分岐、addEvent 自動延長後の検証 OK を追加
+  （計 274 件）。
+- **棄却 2 件**: (1) importConfigJson の参照整合性テスト欠落 → 委譲ラッパで整合性は
+  schemas 側でテスト済みのため不採用。(2) 台本サンプル 1 本のみ（ui_design §1 は 3 本以上を
+  要求）→ コード欠陥でなく**未著作のコンテンツ課題**。オーナー判断待ち（漫才/コント/落語調
+  各 1 の完全オリジナル作成。S6 の「デモ向け密テンポ台本」メモとあわせて別タスク候補）。
