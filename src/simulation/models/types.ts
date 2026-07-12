@@ -405,7 +405,10 @@ export interface TimelinePoint {
   tick: number
   /** 秒 */
   time: number
+  /** 全観客の平均表出強度（0=無音, 1=全員最大）。社会項・会場更新の内部ドライバ */
   roomLaughterLevel: number
+  /** 笑っている（表出強度 > 0）観客の割合（0〜1）。ScriptMetrics の閾値判定と表示に使う */
+  laughersFraction: number
   roomWarmth: number
   collectiveAttention: number
   collectiveTension: number

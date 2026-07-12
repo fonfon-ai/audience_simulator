@@ -1,8 +1,9 @@
 /**
  * 台本構成（ScriptMetrics。docs/simulation_model.md §8）。
  *
- * 会場笑い量カーブ（timeline.roomLaughterLevel）と閾値 roomLaughThreshold を軸に、
- * 台本全体の構成指標を算出する。未規定な指標の暫定定義は docs/deviations.md DV17。
+ * 会場の**表出者比率**カーブ（timeline.laughersFraction = 笑っている観客の割合）と
+ * 閾値 laughThresholdFraction を軸に、台本全体の構成指標を算出する（S11/DV17 で
+ * 平均表出強度スケールから比率ベースへ変更）。未規定な指標の暫定定義は docs/deviations.md DV17。
  * callbackLift は engine のインライン反実仮想（callbackCounterfactuals、DV14）を集計する。
  */
 import type {
@@ -24,7 +25,8 @@ export interface ScriptMetricsInput {
   callbackCounterfactuals: readonly CallbackCounterfactual[]
   tickSeconds: number
   durationSeconds: number
-  roomLaughThreshold: number
+  /** 「笑いが起きている」とみなす表出者比率の閾値（laughersFraction に対して） */
+  laughThresholdFraction: number
 }
 
 /** 閾値超えの連続 run のうち最長の長さ（tick 数）を返す */
@@ -62,11 +64,12 @@ export function computeScriptMetrics(input: ScriptMetricsInput): ScriptMetrics {
     callbackCounterfactuals,
     tickSeconds,
     durationSeconds,
-    roomLaughThreshold,
+    laughThresholdFraction,
   } = input
 
-  const levels = timeline.map((point) => point.roomLaughterLevel)
-  const aboveFlags = levels.map((level) => level > roomLaughThreshold)
+  // 会場笑い量 = 笑っている観客の割合（laughersFraction）。DV17 で平均表出強度から変更。
+  const levels = timeline.map((point) => point.laughersFraction)
+  const aboveFlags = levels.map((level) => level > laughThresholdFraction)
 
   // timeToFirstLaugh
   const firstAboveIndex = aboveFlags.indexOf(true)
@@ -170,7 +173,7 @@ export function computeScriptMetrics(input: ScriptMetricsInput): ScriptMetrics {
       const endingStartTime = durationSeconds * 0.8
       const endingLevels = timeline
         .filter((point) => point.time >= endingStartTime)
-        .map((point) => point.roomLaughterLevel)
+        .map((point) => point.laughersFraction)
       endingLift = endingLevels.length > 0 ? mean(endingLevels) / overallMean : null
     }
   }

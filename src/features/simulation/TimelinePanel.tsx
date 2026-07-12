@@ -61,7 +61,8 @@ export function TimelinePanel({
     const tension: number[] = []
     const fatigue: number[] = []
     for (const p of points) {
-      laughter.push(p.roomLaughterLevel)
+      // 会場の笑い量 = 笑っている観客の割合（DV17）
+      laughter.push(p.laughersFraction)
       warmth.push(p.roomWarmth)
       attention.push(p.collectiveAttention)
       tension.push(p.collectiveTension)
@@ -86,7 +87,7 @@ export function TimelinePanel({
       <h3 id="timeline-heading">時系列</h3>
 
       <div className="laughter-chart">
-        <span className="sparkline-label">会場の笑い量</span>
+        <span className="sparkline-label">会場の笑い量（笑っている観客の割合）</span>
         <svg
           className="laughter-svg"
           viewBox={`0 0 ${W} ${MAIN_H}`}

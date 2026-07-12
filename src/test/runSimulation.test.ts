@@ -111,18 +111,21 @@ describe('runSimulation: 傾向（validation_plan §3）', () => {
   })
 
   it('golden: 標準シナリオの ScriptMetrics 指紋が既知解と一致する', () => {
-    // 指標定義・engine 出力・閾値較正(0.02)の変更を一括検出する。
+    // 指標定義・engine 出力・閾値較正の変更を一括検出する。
     // 意図的変更時は modelVersion を上げ期待値を更新すること。
+    // modelVersion 0.4.0（DV17）: 判定軸を平均表出強度から表出者比率（laughersFraction）へ
+    // 変更し閾値 laughThresholdFraction=0.10 に較正。timeline 閾値ベースの指標のみ更新
+    // （callbackLift / setupEfficiency / escalationStrength は反応ベースで不変）。
     const sm = run(60).scriptMetrics
-    expect(sm.timeToFirstLaugh).toBe(54.75)
-    expect(sm.laughDensity).toBeCloseTo(0.022012579, 9)
-    expect(sm.maximumLaughPeak).toEqual({ value: 0.05280861455859256, time: 140.75 })
+    expect(sm.timeToFirstLaugh).toBe(30.75)
+    expect(sm.laughDensity).toBeCloseTo(0.037735849, 9)
+    expect(sm.maximumLaughPeak).toEqual({ value: 0.31666666666666665, time: 104.75 })
     expect(sm.sustainedLaughterDuration).toBeCloseTo(0.75, 10)
-    expect(sm.longestDrySpell).toEqual({ durationSeconds: 54.75, start: 0, end: 54.75 })
+    expect(sm.longestDrySpell).toEqual({ durationSeconds: 30.75, start: 0, end: 30.75 })
     expect(sm.callbackLift).toBeCloseTo(0.019908998, 9)
-    expect(sm.endingLift).toBeCloseTo(1.261681982, 9)
+    expect(sm.endingLift).toBeCloseTo(1.00952381, 9)
     expect(sm.setupEfficiency).toBeCloseTo(4.052677348, 9)
     expect(sm.escalationStrength).toBeCloseTo(0.035549836, 9)
-    expect(sm.pacingVariation).toBeCloseTo(0.005479607, 9)
+    expect(sm.pacingVariation).toBeCloseTo(0.035210795, 9)
   })
 })

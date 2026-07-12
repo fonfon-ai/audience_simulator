@@ -188,6 +188,35 @@ Phase 3 感度分析の対象（R10）。R9/R11 の「土台を固めてから�
   再較正が必要。ⓘ を書く段で「説明できない」ことが露呈するタイプの問題のため、
   S11 で必ず一度立ち止まる（S8/S9 を止めないよう今はリファクタしない）。
 
+### 【S11 での決定・2026-07-12】表出者比率ベースへ変更（modelVersion 0.4.0）
+
+- **判断: 変更する**。ⓘ の説明可能性が決め手。平均表出強度スケール（0.02）は
+  「平均強度が 0.02」としか書けず日本語で意味を成さないが、表出者比率なら
+  「観客の 10% 以上が同時に笑っている状態」と一文で説明できる（product_spec §3
+  「各スコアに意味・計算方法・仮定を表示」の原則に適合）。
+- **実装**: engine が既に持つ `laughersFraction`（= 笑っている観客の割合。従来は
+  venueUpdate の socialPermissionToLaugh EMA が使う内部量）を TimelinePoint に追加保存し、
+  ScriptMetrics の判定軸を `roomLaughterLevel`（平均表出強度）から `laughersFraction` へ変更。
+  対象: timeToFirstLaugh / laughDensity / sustainedLaughterDuration / longestDrySpell /
+  maximumLaughPeak / pacingVariation / endingLift。閾値係数を
+  `metric.roomLaughThreshold`(0.02) → `metric.laughThresholdFraction`(0.10) に改名・較正。
+  callbackLift / setupEfficiency / escalationStrength は反応（amusement / laughIntensity）
+  ベースで不変。Simulation / Results の「会場の笑い量」曲線も laughersFraction 表示に統一。
+- **シミュレーション動特性は不変**: laughersFraction は従来と同一の計算で、venueUpdate へ
+  渡る値も不変。変わったのは「メトリクスがどの量を閾値判定するか」だけ。ただし result の
+  scriptMetrics 値が変わるため modelVersion を 0.4.0 へ（golden 指紋テストを更新）。
+- **再較正の実測（3 台本 × 観客 3 プリセット × 人数 20/40/100、ven_large_hall）**:
+  laughersFraction のピークは 0.20〜0.45、中央値 ≈ 0（笑いは短いバースト）。候補閾値での
+  laughDensity は @0.05→0.05〜0.08 / **@0.10→0.02〜0.05** / @0.15→0.01〜0.03 /
+  @0.20→0.00〜0.01（一部退化）。**0.10** が全条件で非退化（S7 の目標域 0.02〜0.05）かつ
+  ピークを常に下回らず、「10% が笑う」という説明も自然なため採用。
+- **golden 更新（標準シナリオ n=60・seed 42）**: timeToFirstLaugh 54.75s→30.75s、
+  laughDensity 0.0220→0.0377、maximumLaughPeak 0.0528→0.3167（値は laughersFraction）、
+  longestDrySpell 54.75s→30.75s、endingLift 1.262→1.010、pacingVariation 0.0055→0.0352。
+  callbackLift / setupEfficiency / escalationStrength は不変（反応ベース）。
+  metrics.test.ts の値レベルテストは同一ロジック（閾値判定）を新フィールドへ再ポイントし、
+  期待値は不変（synthetic level 値を laughersFraction として解釈）。
+
 ## DV16. S6 レビュー確定指摘の修正（S6 レビュー、2026-07-12）
 
 worktree 隔離マルチエージェントレビューの確定指摘（5 件）への対応。

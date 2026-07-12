@@ -28,8 +28,15 @@
  * - 0.3.2: S7 で metric.roomLaughThreshold を 0.15 → 0.02 に較正（会場笑い量の
  *   実測スケールに対し閾値が過大で ScriptMetrics が退化していた。メトリクス専用
  *   係数でシミュレーション動特性は不変。docs/deviations.md DV17）
+ * - 0.4.0: S11 で ScriptMetrics の閾値定義を「平均表出強度」から「表出者比率
+ *   （laughersFraction = 笑っている観客の割合）」へ変更し metric.laughThresholdFraction
+ *   = 0.10 に較正（利用者に「観客の10%以上が笑っている状態」と直感的に説明できるように）。
+ *   timeToFirstLaugh / laughDensity / sustainedLaughterDuration / longestDrySpell /
+ *   maximumLaughPeak / pacingVariation / endingLift が比率ベースに。laughersFraction は
+ *   従来 venueUpdate が使う内部量で、シミュレーション動特性は不変（メトリクス定義のみ変更）。
+ *   docs/deviations.md DV17 追記）
  */
-export const MODEL_VERSION = 'cas-model-0.3.2'
+export const MODEL_VERSION = 'cas-model-0.4.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -282,18 +289,17 @@ export interface MetricCoefficients {
   /** amusementRate の閾値 θ（amusement ≥ θ を「面白かった」とみなす）。恣意的な初期値 */
   amusedThreshold: number
   /**
-   * 会場笑い量（timeline.roomLaughterLevel）の閾値。timeToFirstLaugh / laughDensity /
-   * sustainedLaughterDuration / longestDrySpell の判定に使う（メトリクス専用。
-   * シミュレーション動特性には不使用）。
-   * 調整履歴: 初期値 0.15。S7 で標準シナリオの roomLaughterLevel を実測したところ
-   * ピークが約 0.06（≒ 15% が同時に強く笑う量）で 0.15 を一度も超えず、room 笑い量
-   * ベースの ScriptMetrics が全退化（timeToFirstLaugh=null / laughDensity=0）した。
-   * currentLaughLevel = 全観客の平均表出強度というスケール（0=無音, 1=全員最大）に対し
-   * 0.15 は過大。ピークの約 1/3・murmur(中央値≈0.008)と強い瞬間(0.03〜0.06)の間の
-   * 0.02 へ較正（複数プリセット×人数で density が 0.02〜0.04 の非退化域に入る）。
-   * 恣意的初期値であることは変わらず、Phase 3 感度分析の対象（design_review R10）。
+   * 「笑いが起きている」とみなす**表出者比率**の閾値（timeline.laughersFraction に対して）。
+   * timeToFirstLaugh / laughDensity / sustainedLaughterDuration / longestDrySpell 等の
+   * ScriptMetrics 判定に使う（メトリクス専用。シミュレーション動特性には不使用）。
+   * 直感的意味: 「観客の (この値×100)% 以上が同時に笑っている状態」。
+   * 調整履歴: S11（DV17）で従来の平均表出強度スケール（roomLaughThreshold=0.02、
+   * 「平均強度0.02」が日本語で説明しにくかった）から比率ベースへ変更。標準シナリオ
+   * （3 台本 × 観客 3 プリセット × 人数 20/40/100）で laughersFraction のピークは
+   * 0.20〜0.45、この閾値 0.10 で laughDensity が 0.02〜0.05 の非退化域に入ることを実測。
+   * 恣意的較正値であることは変わらず Phase 3 感度分析の対象（design_review R10）。
    */
-  roomLaughThreshold: number
+  laughThresholdFraction: number
 }
 
 /** CAS の全モデル係数 */
@@ -397,5 +403,5 @@ export const defaultCoefficients: ModelCoefficients = {
     confidenceCouple: 0.2,
     instabilityJitter: 0.05,
   },
-  metric: { amusedThreshold: 0.35, roomLaughThreshold: 0.02 },
+  metric: { amusedThreshold: 0.35, laughThresholdFraction: 0.1 },
 }

@@ -1,0 +1,81 @@
+import { useMemo, type ReactElement } from 'react'
+import type { AudienceReaction, NoLaughReason } from '../../simulation/models/types'
+import { NO_LAUGH_REASONS } from './resultsFormat'
+
+function countReasons(reactions: Iterable<AudienceReaction>): Record<NoLaughReason, number> {
+  const counts: Record<NoLaughReason, number> = {
+    notAttending: 0,
+    notPerceived: 0,
+    notUnderstood: 0,
+    understoodNotAmused: 0,
+    offended: 0,
+    suppressed: 0,
+    fatigued: 0,
+  }
+  for (const r of reactions) {
+    if (!r.laughed && r.noLaughReason !== undefined) counts[r.noLaughReason] += 1
+  }
+  return counts
+}
+
+/**
+ * 笑わなかった理由の内訳（F10、docs/ui_design.md §3）。
+ * NoLaughReason 7 分類の積み上げ（全体、またはイベント選択時はそのイベント）。
+ */
+export function NoLaughReasonBreakdown({
+  reactions,
+  eventReactions,
+  selectedEventId,
+}: {
+  reactions: AudienceReaction[]
+  eventReactions: Map<string, AudienceReaction> | undefined
+  selectedEventId: string | null
+}): ReactElement {
+  const counts = useMemo(
+    () =>
+      selectedEventId !== null && eventReactions !== undefined
+        ? countReasons(eventReactions.values())
+        : countReasons(reactions),
+    [reactions, eventReactions, selectedEventId],
+  )
+  const total = NO_LAUGH_REASONS.reduce((sum, r) => sum + counts[r.key], 0)
+
+  return (
+    <div className="reason-breakdown">
+      <p className="reason-scope">
+        {selectedEventId !== null ? `選択イベント「${selectedEventId}」の内訳` : '公演全体の内訳'}（
+        非表出 {total} 件）
+      </p>
+      {total === 0 ? (
+        <p className="field-hint">笑わなかった反応がありません。</p>
+      ) : (
+        <>
+          <div
+            className="reason-stack"
+            role="img"
+            aria-label="笑わなかった理由の内訳（積み上げ）"
+          >
+            {NO_LAUGH_REASONS.map((r) =>
+              counts[r.key] > 0 ? (
+                <span
+                  key={r.key}
+                  className="reason-seg"
+                  style={{ width: `${(counts[r.key] / total) * 100}%`, background: r.color }}
+                  title={`${r.label}: ${counts[r.key]} 件`}
+                />
+              ) : null,
+            )}
+          </div>
+          <ul className="reason-legend">
+            {NO_LAUGH_REASONS.map((r) => (
+              <li key={r.key}>
+                <span className="reason-swatch" style={{ background: r.color }} aria-hidden="true" />
+                {r.label}: {counts[r.key]} 件（{Math.round((counts[r.key] / total) * 100)}%）
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}

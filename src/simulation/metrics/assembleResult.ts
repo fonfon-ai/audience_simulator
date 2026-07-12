@@ -69,7 +69,7 @@ export function assembleResult(
     callbackCounterfactuals: engineResult.callbackCounterfactuals,
     tickSeconds: context.coeff.time.tickSeconds,
     durationSeconds: context.durationSeconds,
-    roomLaughThreshold: context.coeff.metric.roomLaughThreshold,
+    laughThresholdFraction: context.coeff.metric.laughThresholdFraction,
   })
   const segmentMetrics = computeSegmentMetrics(
     context.agents,

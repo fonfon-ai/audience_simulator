@@ -104,12 +104,13 @@ describe('computeScriptMetrics', () => {
   const tickSeconds = 0.25
   const threshold = 0.15
 
-  /** roomLaughterLevel の列から timeline を作る */
+  /** laughersFraction（表出者比率）の列から timeline を作る（DV17 で判定軸を比率へ変更） */
   function timelineOf(levels: number[]): TimelinePoint[] {
     return levels.map((level, i) => ({
       tick: i,
       time: i * tickSeconds,
       roomLaughterLevel: level,
+      laughersFraction: level,
       roomWarmth: 0.5,
       collectiveAttention: 0.7,
       collectiveTension: 0.1,
@@ -126,7 +127,7 @@ describe('computeScriptMetrics', () => {
       callbackCounterfactuals: [],
       tickSeconds,
       durationSeconds: levels.length * tickSeconds,
-      roomLaughThreshold: threshold,
+      laughThresholdFraction: threshold,
     }
   }
 

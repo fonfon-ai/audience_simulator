@@ -309,6 +309,7 @@ export function runEngine(input: EngineInput): EngineRunResult {
       tick,
       time,
       roomLaughterLevel: laughs.currentLaughLevel,
+      laughersFraction: laughs.laughersFraction,
       roomWarmth: venueState.roomWarmth,
       collectiveAttention: venueState.collectiveAttention,
       collectiveTension: venueState.collectiveTension,
