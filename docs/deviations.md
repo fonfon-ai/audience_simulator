@@ -139,3 +139,29 @@ DV13 と同じ扱い（すべて恣意的初期値・変更時は modelVersion �
 | 演者の反応スコア | 「直近3イベントの会場反応スコア」 | 直近 feedbackWindow イベントの expressedLaughRate 平均。ウケ ≥ ukeThreshold / スベり ≤ flopThreshold |
 | delivery 補正の導出 | 「tempoAdjustment を+側へ、pauseAfter をわずかに伸ばす」等 | tempo += tempoAdjustment + 揺らぎ（(1−timingStability)×instabilityJitter、performer ストリーム）、pauseAfter・emotionalIntensity += (momentum−0.5)×momentumCouple、confidence += (state.confidence−0.5)×confidenceCouple。すべて原値 ±maxDeliveryShift（I8） |
 | 演者状態の初期値 | 未規定 | createInitialPerformerState（confidence 0.6 / timingStability 0.7 / stress 0.2 / momentum 0.5。DV10 と同じ扱い） |
+
+## DV16. S6 レビュー確定指摘の修正（S6 レビュー、2026-07-12）
+
+worktree 隔離マルチエージェントレビューの確定指摘（5 件）への対応。
+
+- **【実バグ・修正済み】comprehensionLoad 蓄積の係数誤り**: stateUpdate.ts が
+  `comprehensionLoad += cognitiveLoad × 0.5` としていたが、simulation_model.md §3
+  Stage 10 は係数なし（`+F.cognitiveLoad`）で、コード自身のコメントとも矛盾していた
+  （直上の fatigue 行の `×0.5` の混入と推定）。DV15 表にも該当行はなく、正当な暫定確定
+  ではない。`×0.5` を除去して設計どおりに是正。挙動が変わるため modelVersion を
+  0.3.1 へ（patch）。
+- **【テスト網羅・追加済み】** 残り 4 件はすべて「実装は正しいがテストが式の変更を
+  検出できない」穴。以下を追加/修正した:
+  - runEngine 出力の golden 指紋テスト（finalVenueState と反応の数値和を固定。Stage
+    7〜10 の式・EMA・係数の一括検出）
+  - venueUpdate / stateUpdate の方向性ユニットテスト（各式の符号・EMA 向きを固定）
+  - I8 delivery 補正テストを原値 0.5（中央）＋両符号に修正（clamp01 の床/天井による
+    超過隠蔽を排除）
+  - I5 近傍非依存テストを「密な台本＋近傍集合の張り替え」に修正し、soc≠0 での差分
+    （局所伝播が実際に発火）を assert する判別力担保テストを追加（従来は平均の順序
+    非依存性で空振りしていた）
+  - 同時刻イベント（同一 startTime）の I9 テストを追加（両方評価・入力順非依存）
+- 棄却 5 件（expectation EMA の大きさ・engine の flop 分岐・counterfactual の
+  partialFactor clamp・Stage 7 globalTerm 係数の未固定・callbackLift の within-agent
+  検証）はいずれも「恣意的初期値の大きさ」「DV15 裁定済み」「実害ゼロの no-op」等で
+  非確定。ただし Stage 7 globalTerm の係数未固定は golden 指紋テストで併せて塞がった。

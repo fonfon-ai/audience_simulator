@@ -40,8 +40,8 @@ export function applyEventStateUpdate(input: {
       coeff.fatiguePerEvent * traits.fatigueSensitivity * (f.cognitiveLoad + reaction.laughIntensity * 0.5),
   )
 
-  // comprehensionLoad: += cognitiveLoad（減衰は tick 側）
-  state.comprehensionLoad = clamp01(state.comprehensionLoad + f.cognitiveLoad * 0.5)
+  // comprehensionLoad: += cognitiveLoad（減衰は tick 側。simulation_model.md §3 Stage 10）
+  state.comprehensionLoad = clamp01(state.comprehensionLoad + f.cognitiveLoad)
 
   // mood: amusement で上昇、offense で低下（EMA。DV15: target = 0.5 + amusement − offense）
   const moodTarget = clamp01(0.5 + reaction.amusement - reaction.offense)

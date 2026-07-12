@@ -22,8 +22,11 @@
  *   docs/deviations.md DV13）
  * - 0.3.0: S6 で Stage 7〜10・engine・演者フィードバック実装に伴う係数追加
  *   （soc / venue / state / performer の各追加フィールド。docs/deviations.md DV15）
+ * - 0.3.1: S6 レビューで検出した comprehensionLoad 蓄積のバグ修正
+ *   （`+ cognitiveLoad × 0.5` → `+ cognitiveLoad`。設計どおりに是正。挙動が
+ *   変わるため patch を上げる。docs/deviations.md DV16）
  */
-export const MODEL_VERSION = 'cas-model-0.3.0'
+export const MODEL_VERSION = 'cas-model-0.3.1'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
