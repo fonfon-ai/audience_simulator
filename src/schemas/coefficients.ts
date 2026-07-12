@@ -63,6 +63,9 @@ export const socialCoefficientsSchema = z.strictObject({
   globalWeight: z.number(),
   trustWeight: z.number(),
   contagionCeiling: z.number(),
+  saturationBias: z.number().positive(),
+  contagionIntensityBase: z.number(),
+  contagionIntensityScale: z.number(),
 })
 
 export const expressionCoefficientsSchema = z.strictObject({
@@ -80,18 +83,46 @@ export const expressionCoefficientsSchema = z.strictObject({
 
 export const stateCoefficientsSchema = z.strictObject({
   fatiguePerEvent: z.number(),
+  tensionGain: z.number(),
+  reliefDrop: z.number(),
+  loadHalfLife: z.number().positive(),
+  moodAlpha: unitInterval,
+  expectationAlpha: unitInterval,
+  readinessBoost: z.number(),
+  readinessHalfLife: z.number().positive(),
+  memoryHalfLife: z.number().positive(),
+  memoryMinStrength: unitInterval,
+  trustGain: z.number(),
+  trustLoss: z.number(),
+  attentionRecover: z.number(),
+  attentionDrop: z.number(),
 })
 
 export const venueCoefficientsSchema = z.strictObject({
   laughHalfLife: z.number().positive(),
   warmthTau: z.number().positive(),
   permissionTau: z.number().positive(),
+  attentionTau: z.number().positive(),
+  fatigueTimeRate: z.number().min(0),
+  fatigueLaughRate: z.number().min(0),
+  tensionGain: z.number(),
+  tensionRelease: z.number(),
 })
 
 export const performerCoefficientsSchema = z.strictObject({
   feedbackWindow: z.number().int().positive(),
   /** delivery 補正の clamp 幅（不変条件 I8 の上限になるため 0〜1 に制約） */
   maxDeliveryShift: unitInterval,
+  ukeThreshold: unitInterval,
+  flopThreshold: unitInterval,
+  confidenceStep: z.number(),
+  stressStep: z.number(),
+  momentumStep: z.number(),
+  tempoStep: z.number(),
+  timingStep: z.number(),
+  momentumCouple: z.number(),
+  confidenceCouple: z.number(),
+  instabilityJitter: z.number().min(0),
 })
 
 export const metricCoefficientsSchema = z.strictObject({

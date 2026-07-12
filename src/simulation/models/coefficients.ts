@@ -20,8 +20,10 @@
  * - 0.2.0: S5 で pipeline 実装に伴う係数追加（perc.backRowFactor /
  *   amu.gateBias / amu.noveltyWeight / expr.durationBase / expr.delayJitter。
  *   docs/deviations.md DV13）
+ * - 0.3.0: S6 で Stage 7〜10・engine・演者フィードバック実装に伴う係数追加
+ *   （soc / venue / state / performer の各追加フィールド。docs/deviations.md DV15）
  */
-export const MODEL_VERSION = 'cas-model-0.2.0'
+export const MODEL_VERSION = 'cas-model-0.3.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -129,6 +131,12 @@ export interface SocialCoefficients {
   trustWeight: number
   /** 社会項単独で表出確率を押し上げられる上限。恣意的な初期値。妥当域 0〜0.5 */
   contagionCeiling: number
+  /** 会場項の飽和関数 sat(x)=x/(x+saturationBias) の半飽和点（DV15）。恣意的な初期値 */
+  saturationBias: number
+  /** つられ笑い強度上限の切片: maxContagionIntensity = base + scale×amusement（simulation_model.md §3 Stage 7 の規定値） */
+  contagionIntensityBase: number
+  /** つられ笑い強度上限の傾き（同上） */
+  contagionIntensityScale: number
 }
 
 /**
@@ -138,9 +146,18 @@ export interface SocialCoefficients {
  * 調整履歴は本ファイルのコメントに残すこと。
  */
 export interface ExpressionCoefficients {
-  /** シグモイドの傾き。恣意的な初期値（調整履歴: 初期値 3.0 のみ） */
+  /**
+   * シグモイドの傾き。恣意的な初期値。
+   * 調整履歴: 初期値 3.0。S6 R9 退化チェック（一般劇場客×大ホール×サンプル台本、
+   * 静的 venue 近似）で overall expressedLaughRate=0.232 と範囲内のため無調整
+   */
   gain: number
-  /** シグモイドのバイアス。恣意的な初期値（調整履歴: 初期値 1.4 のみ） */
+  /**
+   * シグモイドのバイアス。恣意的な初期値。
+   * 調整履歴: 初期値 1.4。S6 R9 で無調整。観察: amusement=0 でも表出確率が
+   * 約 0.18 残る床があり、silence でも rate≈0.17（強度はほぼ 0）。範囲内のため
+   * 保留したが、S13 の水準確認で bias 引き上げ（例 2.0 前後）を検討する候補
+   */
   bias: number
   /** 笑いやすさ（laughterReadiness）の重み。恣意的な初期値 */
   wReadiness: number
@@ -168,17 +185,41 @@ export interface ExpressionCoefficients {
 
 /**
  * Stage 10: 個人状態更新（docs/simulation_model.md §3 Stage 10）。
- * 注: mood / expectation / laughterReadiness などの EMA 時定数は
- * S5〜S6（pipeline 実装）で本インターフェースに追加し、その際に
- * modelVersion を上げる（docs/simulation_model.md §9 は fatiguePerEvent
- * 以外を省略している）。
+ * fatiguePerEvent 以外は simulation_model.md §9 で省略されていた EMA 時定数等を
+ * S6 で追加したもの（DV4 / DV15）。すべて恣意的な初期値。
  */
 export interface StateCoefficients {
   /** イベントごとの疲労蓄積の基準量。恣意的な初期値 */
   fatiguePerEvent: number
+  /** tensionBuild による個人 tension の加算率。恣意的な初期値 */
+  tensionGain: number
+  /** 笑い（relief）による個人 tension の減算率。恣意的な初期値 */
+  reliefDrop: number
+  /** comprehensionLoad の指数減衰半減期（秒）。恣意的な初期値 */
+  loadHalfLife: number
+  /** mood の EMA 重み（イベントごと）。恣意的な初期値 */
+  moodAlpha: number
+  /** expectation の EMA 重み（tick ごと、会場笑い量に向かう）。恣意的な初期値 */
+  expectationAlpha: number
+  /** 笑った直後の laughterReadiness 上昇量（×強度）。恣意的な初期値 */
+  readinessBoost: number
+  /** laughterReadiness の指数減衰半減期（秒）。恣意的な初期値 */
+  readinessHalfLife: number
+  /** memory トレースの指数減衰半減期（秒）。恣意的な初期値 */
+  memoryHalfLife: number
+  /** これ未満に減衰した memory トレースは破棄する。恣意的な初期値 */
+  memoryMinStrength: number
+  /** 笑えたイベントでの performerTrust の微増量。恣意的な初期値 */
+  trustGain: number
+  /** スベり（会場全体が低反応）に立ち会ったときの performerTrust の微減量。恣意的な初期値 */
+  trustLoss: number
+  /** silence / transition イベントでの attention 回復量。恣意的な初期値 */
+  attentionRecover: number
+  /** exposition イベントでの attention 低下量。恣意的な初期値 */
+  attentionDrop: number
 }
 
-/** 会場状態の更新時定数（docs/simulation_model.md §6） */
+/** 会場状態の更新時定数（docs/simulation_model.md §6。追加分は DV15） */
 export interface VenueCoefficients {
   /** 会場笑い量（recentLaughterLevel）の指数減衰半減期（秒）。恣意的な初期値 */
   laughHalfLife: number
@@ -186,14 +227,48 @@ export interface VenueCoefficients {
   warmthTau: number
   /** socialPermissionToLaugh の EMA 時定数（秒）。恣意的な初期値 */
   permissionTau: number
+  /** collectiveAttention（個人 attention 平均の EMA）の時定数（秒）。恣意的な初期値 */
+  attentionTau: number
+  /** roomFatigue の経過時間による増加率（毎秒）。恣意的な初期値 */
+  fatigueTimeRate: number
+  /** roomFatigue の笑い量による増加率（毎秒 × 笑い量）。恣意的な初期値 */
+  fatigueLaughRate: number
+  /** collectiveTension のイベント tensionBuild による加算率。恣意的な初期値 */
+  tensionGain: number
+  /** collectiveTension の笑いによる解放率（毎秒 × 笑い量）。恣意的な初期値 */
+  tensionRelease: number
 }
 
-/** 演者フィードバック（docs/simulation_model.md §7、docs/assumptions.md A8） */
+/**
+ * 演者フィードバック（docs/simulation_model.md §7、docs/assumptions.md A8。
+ * 補正対象は tempo / pauseAfter / confidence / emotionalIntensity — DV9 裁定。
+ * 追加分は MVP 簡易版の具体化で DV15。すべて恣意的な初期値
+ */
 export interface PerformerCoefficients {
   /** 反応スコアを計算する直近イベント数 */
   feedbackWindow: number
   /** delivery 補正の上限（原値 ±maxDeliveryShift に clamp、不変条件 I8） */
   maxDeliveryShift: number
+  /** ウケと判定する反応スコア（直近イベントの expressedLaughRate 平均）の下限 */
+  ukeThreshold: number
+  /** スベりと判定する反応スコアの上限 */
+  flopThreshold: number
+  /** ウケ/スベり 1 回あたりの confidence の増減量 */
+  confidenceStep: number
+  /** スベり 1 回あたりの stress の増加量（ウケで半分回復） */
+  stressStep: number
+  /** ウケ/スベり 1 回あたりの momentum の増減量 */
+  momentumStep: number
+  /** ウケ 1 回あたりの tempoAdjustment の変化量 */
+  tempoStep: number
+  /** スベり 1 回あたりの timingStability の低下量 */
+  timingStep: number
+  /** momentum から pauseAfter / emotionalIntensity 補正への結合係数 */
+  momentumCouple: number
+  /** confidence 状態から delivery.confidence 補正への結合係数 */
+  confidenceCouple: number
+  /** timingStability 低下による tempo 揺らぎの最大振幅（performer ストリームの rng） */
+  instabilityJitter: number
 }
 
 /** 指標の閾値（docs/simulation_model.md §8） */
@@ -244,7 +319,15 @@ export const defaultCoefficients: ModelCoefficients = {
     gateBias: 0.3,
     noveltyWeight: 0.2,
   },
-  soc: { localWeight: 0.25, globalWeight: 0.2, trustWeight: 0.1, contagionCeiling: 0.35 },
+  soc: {
+    localWeight: 0.25,
+    globalWeight: 0.2,
+    trustWeight: 0.1,
+    contagionCeiling: 0.35,
+    saturationBias: 0.3,
+    contagionIntensityBase: 0.3,
+    contagionIntensityScale: 0.5,
+  },
   expr: {
     gain: 3.0,
     bias: 1.4,
@@ -257,8 +340,45 @@ export const defaultCoefficients: ModelCoefficients = {
     durationBase: 1.5,
     delayJitter: 0.15,
   },
-  state: { fatiguePerEvent: 0.015 },
-  venue: { laughHalfLife: 2.0, warmthTau: 20, permissionTau: 10 },
-  performer: { feedbackWindow: 3, maxDeliveryShift: 0.15 },
+  state: {
+    fatiguePerEvent: 0.015,
+    tensionGain: 0.3,
+    reliefDrop: 0.5,
+    loadHalfLife: 4,
+    moodAlpha: 0.2,
+    expectationAlpha: 0.15,
+    readinessBoost: 0.4,
+    readinessHalfLife: 3,
+    memoryHalfLife: 90,
+    memoryMinStrength: 0.05,
+    trustGain: 0.02,
+    trustLoss: 0.01,
+    attentionRecover: 0.08,
+    attentionDrop: 0.04,
+  },
+  venue: {
+    laughHalfLife: 2.0,
+    warmthTau: 20,
+    permissionTau: 10,
+    attentionTau: 5,
+    fatigueTimeRate: 0.0003,
+    fatigueLaughRate: 0.01,
+    tensionGain: 0.15,
+    tensionRelease: 0.1,
+  },
+  performer: {
+    feedbackWindow: 3,
+    maxDeliveryShift: 0.15,
+    ukeThreshold: 0.35,
+    flopThreshold: 0.12,
+    confidenceStep: 0.05,
+    stressStep: 0.06,
+    momentumStep: 0.08,
+    tempoStep: 0.02,
+    timingStep: 0.05,
+    momentumCouple: 0.1,
+    confidenceCouple: 0.2,
+    instabilityJitter: 0.05,
+  },
   metric: { amusedThreshold: 0.35, roomLaughThreshold: 0.15 },
 }

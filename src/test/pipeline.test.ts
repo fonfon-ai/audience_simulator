@@ -35,6 +35,7 @@ function makeContext(
     format: 'manzai',
     venue: makeVenueState(),
     rowCount: 10,
+    social: { intimacy: 0.5, neighborMeanIntensity: 0 },
     coeff: C,
     ...overrides,
   }

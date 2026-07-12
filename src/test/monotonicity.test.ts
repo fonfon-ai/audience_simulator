@@ -50,7 +50,15 @@ function averageRate(
   for (const seed of SEEDS) {
     const reactions = agents.map((agent) =>
       evaluateReaction(
-        { agent, event, format: 'manzai', venue, rowCount: ROW_COUNT, coeff: defaultCoefficients },
+        {
+          agent,
+          event,
+          format: 'manzai',
+          venue,
+          rowCount: ROW_COUNT,
+          social: { intimacy: 0.5, neighborMeanIntensity: 0 },
+          coeff: defaultCoefficients,
+        },
         createRng(seed, RNG_STREAMS.agent(agent.id)),
       ),
     )

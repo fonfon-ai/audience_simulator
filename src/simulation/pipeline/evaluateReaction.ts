@@ -6,12 +6,21 @@
  * （implementation_plan.md §2: engine は合成のみ・式は pipeline 各段に置く、
  * の pipeline 内での相似形）。
  *
- * S5 の範囲: Stage 1〜6 + Stage 8（社会項なし: socialBoost=0、contagionPart=0。
- * docs/deviations.md DV12）。Stage 7（社会的影響）・Stage 9〜10（会場・状態更新）
- * と「notAttending でも受動的伝播にだけは進む」（R1）は S6 で配線する。
+ * S6 の範囲: Stage 1〜8（Stage 7 社会項を配線済み）。社会項の入力
+ * （neighborMeanIntensity / venue.recentLaughterLevel）は**前 tick の値**を
+ * engine が渡す（A3 アンチカスケード）。
+ *
+ * R1（design_review.md）: notAttending でも Stage 7 の受動的伝播判定にだけは
+ * 進む（ぼんやりしていても周囲の爆笑には気づく）。**社会項（socialBoost）が
+ * 0 より大きい場合のみ** amusement=0 のまま Stage 8 を評価する（周囲に笑いが
+ * なければ気づく対象がなく、表出確率の床による幻の笑いを避ける）。
+ * notPerceived にはこの例外はない（設計書どおり完全短絡）。
  *
  * 乱数は agent 別ストリーム（RNG_STREAMS.agent(id)）を呼び出し側が渡す。
- * 消費順序: Stage1 → Stage2 → Stage3 → Stage8（短絡時は以降を消費しない）。
+ * 消費順序: Stage1 → (Stage2 → Stage3) → Stage8（bernoulli → jitter）。
+ * 消費数: notAttending（社会項 0）= 1、notAttending（受動評価あり）= 3、
+ * notPerceived = 2、完走 = 5（消費数は結果依存。反実仮想は rng 非消費の
+ * Stage 4〜6 に限定するため衝突しない。DV14）。
  */
 import type { ModelCoefficients } from '../models/coefficients'
 import type {
@@ -30,6 +39,7 @@ import { evaluateComprehension } from './comprehension'
 import { evaluateExpectation } from './expectation'
 import { evaluateExpression } from './expression'
 import { evaluatePerception } from './perception'
+import { evaluateSocial } from './social'
 
 export interface ReactionContext {
   agent: AudienceAgent
@@ -38,10 +48,17 @@ export interface ReactionContext {
   venue: VenueState
   /** 会場の総行数（Stage 2 の seatFactor 正規化用） */
   rowCount: number
+  /** Stage 7 の社会項入力（前 tick の値。A3） */
+  social: {
+    /** 会場の intimacy（VenueTraits 由来） */
+    intimacy: number
+    /** 前 tick の近傍表出強度の平均 */
+    neighborMeanIntensity: number
+  }
   coeff: ModelCoefficients
 }
 
-/** Stage 1〜2 で短絡した場合の反応レコード（下流の値はすべて 0） */
+/** Stage 2 で短絡した場合の反応レコード（下流の値はすべて 0） */
 function shortCircuitReaction(
   context: ReactionContext,
   reason: Extract<NoLaughReason, 'notAttending' | 'notPerceived'>,
@@ -86,7 +103,7 @@ function classifyNoLaugh(input: {
 }
 
 export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceReaction {
-  const { agent, event, format, venue, rowCount, coeff } = context
+  const { agent, event, format, venue, rowCount, social, coeff } = context
   const { traits, state } = agent
 
   // Stage 1: 注意
@@ -94,7 +111,55 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
     { state, venue, featureVector: event.featureVector, delivery: event.delivery, coeff: coeff.attn },
     rng,
   )
-  if (!attention.attended) return shortCircuitReaction(context, 'notAttending')
+
+  // R1: 注意していなくても受動的伝播（Stage 7 → 8、amusement=0）にだけは進む。
+  // 社会項が 0 なら気づく対象がないため評価せず短絡する（乱数も消費しない）
+  if (!attention.attended) {
+    const socialResult = evaluateSocial({
+      traits,
+      state,
+      venue,
+      intimacy: social.intimacy,
+      neighborMeanIntensity: social.neighborMeanIntensity,
+      performerId: event.performerId,
+      amusement: 0,
+      coeff: coeff.soc,
+    })
+    if (socialResult.socialBoost <= 0) return shortCircuitReaction(context, 'notAttending')
+    const expression = evaluateExpression(
+      {
+        traits,
+        state,
+        venue,
+        featureVector: event.featureVector,
+        amusement: 0,
+        socialBoost: socialResult.socialBoost,
+        contagionPart: socialResult.contagionPart,
+        coeff: coeff.expr,
+      },
+      rng,
+    )
+    if (!expression.laughed) return shortCircuitReaction(context, 'notAttending')
+    return {
+      agentId: agent.id,
+      eventId: event.id,
+      understood: false,
+      comprehensionConfidence: 0,
+      appraisal: 0,
+      amusement: 0,
+      offense: 0,
+      surprise: 0,
+      empathy: 0,
+      laughProbability: expression.laughProbability,
+      laughed: true,
+      laughIntensity: expression.laughIntensity,
+      laughDuration: expression.laughDuration,
+      reactionDelay: expression.reactionDelay,
+      socialContagionContribution: expression.socialContagionContribution,
+      primaryReason: 'socialContagion',
+      secondaryReasons: ['notAttending'],
+    }
+  }
 
   // Stage 2: 知覚
   const perception = evaluatePerception(
@@ -142,7 +207,19 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
     coeff: coeff.amu,
   })
 
-  // Stage 8: 表出（S5 は社会項なし。Stage 7 の配線は S6）
+  // Stage 7: 社会的影響（前 tick の表出のみ参照。A3）
+  const socialResult = evaluateSocial({
+    traits,
+    state,
+    venue,
+    intimacy: social.intimacy,
+    neighborMeanIntensity: social.neighborMeanIntensity,
+    performerId: event.performerId,
+    amusement: amusement.amusement,
+    coeff: coeff.soc,
+  })
+
+  // Stage 8: 表出
   const expression = evaluateExpression(
     {
       traits,
@@ -150,8 +227,8 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
       venue,
       featureVector: event.featureVector,
       amusement: amusement.amusement,
-      socialBoost: 0,
-      contagionPart: 0,
+      socialBoost: socialResult.socialBoost,
+      contagionPart: socialResult.contagionPart,
       coeff: coeff.expr,
     },
     rng,
@@ -166,6 +243,13 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
         offense: appraisal.offense,
         amusedThreshold: coeff.metric.amusedThreshold,
       })
+
+  // 4 つの区別: つられ笑い = laughed かつ社会項の寄与 > 0.5（simulation_model.md §4）
+  const primaryReason = expression.laughed
+    ? expression.socialContagionContribution > 0.5
+      ? 'socialContagion'
+      : 'amused'
+    : (noLaughReason as string)
 
   const reaction: AudienceReaction = {
     agentId: agent.id,
@@ -183,7 +267,7 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
     laughDuration: expression.laughDuration,
     reactionDelay: expression.reactionDelay,
     socialContagionContribution: expression.socialContagionContribution,
-    primaryReason: expression.laughed ? 'amused' : (noLaughReason as string),
+    primaryReason,
     secondaryReasons:
       expression.laughed && appraisal.offense > amusement.amusement ? ['offended'] : [],
   }

@@ -78,6 +78,7 @@
 - **設計書**: domain_model.md §2〜§3 は状態フィールドの定義のみで、開演時の初期値を規定していない。simulation_model.md §5 は初期 performerTrust を「f(basePopularity × performerFamiliarity)」とするが f は未規定。
 - **実装**: src/simulation/generate/initialState.ts に**名前付き定数**として暫定初期値を集約（mood 0.5 中立は設計書どおり。他は恣意的な暫定値と JSDoc に明記）。f は恒等（積を clamp(0,1)）を暫定採用。
 - **影響**: S5〜S6（pipeline / engine 実装）で挙動を見て確定し、必要なら ModelCoefficients への集約と modelVersion 更新を行う（DV4 と同じ扱い）。確定時に本ログへ追記する。
+- **確定（S6、2026-07-12）**: R9 退化チェック（expressedLaughRate 0.232、範囲内）を初期値のまま通過したため、現行値を **MVP の確定値**とする。ModelCoefficients への集約は係数の肥大を避けて見送り（named constants のまま）。演者の初期状態（createInitialPerformerState）も同じ扱い。Phase 3 の校正で再検討。
 
 ## DV11. audienceSpec.size と会場 capacity の突き合わせ検証の所在（S4、2026-07-11）
 
@@ -113,4 +114,28 @@
 
 - **設計書**: simulation_model.md §8 の「同一seed・同一乱数ストリームで該当イベントのみ再評価する決定的計算」（A13 も同旨）は、Stage 1〜8 の全段再評価とも読める。しかし実装のストリーム消費数はイベント結果に依存する（notAttending=1 / notPerceived=2 / 完走=5）ため、イベント時点のストリームオフセットは run 全体の再生なしに再構成できず、全段再評価の解釈は実装不能。
 - **確定**: 反実仮想は implementation_plan.md の記述どおり **rng を消費しない Stage 4〜6（expectation / appraisal / amusement）のみの純関数再評価に限定**する（callbackBonus=0 として再計算）。Stage 4〜6 が Rng を受け取らない純関数であることは S5 実装で構造的に保証済み。simulation_model.md §8 に注記を追記した（fixed: DV14）。
-- **影響**: S7（metrics）実装時、Stage 6 再評価に必要な state（tension / fatigue 等）のイベント時点値は AudienceReaction に保存されないため、engine 側でのスナップショット保持またはイベント評価時の同時二重評価が必要。S6〜S7 設計時に方式を決める。
+- **裁定（2026-07-12）**: これは当初定義からの逸脱ではない。§8 の callbackLift 定義「同一特徴量で callbackBonus=0 とした反実仮想再計算」はまさに Stage 4〜6 の範囲であり、本発見は元定義が Stage 4〜6 限定を意図していたことの**追認**。design_review R7 で懸念していた「単純比較への降格」は不要だった。
+- **方式決定（S6）**: 状態スナップショットは保存せず、engine がイベント評価直後（Stage 10 の状態更新前）に **インラインで二重評価**する（pipeline/counterfactual.ts、rng 非消費・決定的）。結果は EngineRunResult.callbackCounterfactuals に記録し S7 の callbackLift 算出に使う。
+
+## DV15. Stage 7〜10・会場更新・演者フィードバックの未規定な関数形の暫定確定（S6、2026-07-12）
+
+DV13 と同じ扱い（すべて恣意的初期値・変更時は modelVersion 更新）。係数は 0.3.0 で追加。
+
+| 項 | 設計書の記述 | 暫定確定（実装） |
+| --- | --- | --- |
+| sat(x)（会場項の飽和） | 「飽和関数を通す」 | x / (x + C.soc.saturationBias(0.3)) |
+| contagionPart | maxContagionIntensity = 0.3 + 0.5×amusement | min(socialBoost, base + scale×amusement)。base/scale は係数化 |
+| 笑いの持続 | 「表出が持続・減衰」 | laughDuration にわたり強度が線形減衰（laughSchedule.ts） |
+| roomWarmth | 「笑い量のEMAで上昇、無反応区間で低下」 | target = baselineWarmth + (1−baselineWarmth)×sat(笑い量) への EMA（baselineWarmth が床） |
+| socialPermissionToLaugh | 「表出者比率のEMA」 | 記述どおり（表出者比率へ EMA、permissionTau） |
+| collectiveTension | 「tensionBuildで上昇、笑いで解放」 | +venue.tensionGain×ΣtensionBuild −venue.tensionRelease×笑い量×dt |
+| roomFatigue | 「経過時間と累積笑い量で単調増加」 | +(fatigueTimeRate + fatigueLaughRate×笑い量)×dt |
+| mood 更新 | 「amusementで上昇、offenseで低下（EMA）」 | target = clamp01(0.5 + amusement − offense) への EMA（moodAlpha） |
+| expectation 更新 | 「直近の笑い密度から更新」 | venue.recentLaughterLevel への EMA（expectationAlpha、tick ごと） |
+| tension（個人） | 「tensionBuildで加算、reliefで減算」 | +state.tensionGain×tensionBuild −reliefDrop×reliefPotential×laughIntensity |
+| laughterReadiness | 「笑った直後に上昇、数秒で減衰」 | +readinessBoost×intensity、半減期 readinessHalfLife の指数減衰 |
+| memory 減衰 | 「時間減衰」 | 半減期 memoryHalfLife、memoryMinStrength 未満で破棄 |
+| attention 回復/低下 | 「silence/transitionで回復、長いexpositionで低下」 | イベント単位で ±（attentionRecover / attentionDrop）。「長い」の持続時間比例は S7 以降で再検討 |
+| 演者の反応スコア | 「直近3イベントの会場反応スコア」 | 直近 feedbackWindow イベントの expressedLaughRate 平均。ウケ ≥ ukeThreshold / スベり ≤ flopThreshold |
+| delivery 補正の導出 | 「tempoAdjustment を+側へ、pauseAfter をわずかに伸ばす」等 | tempo += tempoAdjustment + 揺らぎ（(1−timingStability)×instabilityJitter、performer ストリーム）、pauseAfter・emotionalIntensity += (momentum−0.5)×momentumCouple、confidence += (state.confidence−0.5)×confidenceCouple。すべて原値 ±maxDeliveryShift（I8） |
+| 演者状態の初期値 | 未規定 | createInitialPerformerState（confidence 0.6 / timingStability 0.7 / stress 0.2 / momentum 0.5。DV10 と同じ扱い） |

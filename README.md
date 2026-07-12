@@ -6,7 +6,7 @@ Hypothesis-driven audience reaction simulation
 
 ## 現在の状態
 
-**MVP 実装中です（S1「リポジトリ雛形」〜 S5「反応パイプライン（社会項なしの個人反応）」完了）。**
+**MVP 実装中です（S1「リポジトリ雛形」〜 S6「社会的伝播・会場更新・演者フィードバック・engine」完了）。**
 画面は 5 タブ（Setup / Simulation / Results / Monte Carlo / About）の仮実装のみで、シミュレーション本体は未実装です。実装ステップの全体像は [docs/implementation_plan.md](docs/implementation_plan.md) を参照してください。
 
 ## 重要な注意（仮説モデルについて）
@@ -68,6 +68,9 @@ npm run test
   座席充填と近傍の決定性 / プリセット 8+6 種のスキーマ適合と JSON 往復）
 - 反応パイプラインのテスト（各 Stage の式・不変条件 I1〜I4・「笑わなかった理由」の分類・
   単調性テスト: comprehensibility→理解率 / inhibition→表出率・suppressed 比率、32 固定 seed 平均）
+- engine のテスト（決定性 I2 / 評価順不変 I9 / traits 凍結 I10 / 会場笑い量 I6 /
+  伝播 0・最大の非退化 / 演者フィードバックの clamp I8 / callback 反実仮想 /
+  R9 退化チェック: 標準プリセット×サンプル台本で expressedLaughRate 0.05〜0.8）
 
 ## ビルド
 
@@ -116,7 +119,7 @@ main ブランチへの push で GitHub Actions（[.github/workflows/pages.yml](
 - [x] S3: schemas/（zod スキーマ・整合性ルール 8 項目・パス付きエラー列挙）
 - [x] S4: generate/ + presets（観客 8 種・会場 6 種、seed 付き生成・座席/近傍）
 - [x] S5: pipeline Stage1〜6 + Stage8（社会項なしの個人反応。単調性テスト green）
-- [ ] S6: pipeline Stage7〜10 + engine + venue 更新
+- [x] S6: pipeline Stage7〜10 + engine + venue 更新 + 演者フィードバック（R9 退化チェック通過）
 - [ ] S7: metrics 三層 + callbackLift 反実仮想
 - [ ] S8: monteCarlo
 - [ ] S9〜S12: UI（Setup / Simulation / Results / Monte Carlo）
