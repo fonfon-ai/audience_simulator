@@ -8,8 +8,9 @@ import type {
 } from '../simulation/models/types'
 import { computeEventMetrics } from '../simulation/metrics/eventMetrics'
 import { computeScriptMetrics } from '../simulation/metrics/scriptMetrics'
+import { computeSegmentMetrics } from '../simulation/metrics/segmentMetrics'
 import { hashCoefficients } from '../simulation/metrics/assembleResult'
-import { makeEvent } from './helpers/pipelineFixtures'
+import { makeAgent, makeEvent } from './helpers/pipelineFixtures'
 
 const C = defaultCoefficients
 
@@ -198,6 +199,73 @@ describe('computeScriptMetrics', () => {
     const m = computeScriptMetrics(baseInput([0.1, 0.2, 0.3]))
     expect(m.cognitiveLoadCurve.length).toBe(3)
     expect(m.audienceFatigueCurve).toEqual([0.2, 0.2, 0.2])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// SegmentMetrics（値レベル。手計算フィクスチャで 4 フィールドと disengagement 方向を固定）
+// ---------------------------------------------------------------------------
+
+describe('computeSegmentMetrics', () => {
+  // 2 agent（ともに既定 traits = ageBand '30s'）× 5 event。
+  // 序盤窓 = [e0]（先頭 20%）、終盤窓 = [e4]（末尾 20%）。
+  const events = ['e0', 'e1', 'e2', 'e3', 'e4'].map((id, i) =>
+    makeEvent({ id, startTime: i * 10 }),
+  )
+  const agents = [makeAgent({}, {}, 'agt_a'), makeAgent({}, {}, 'agt_b')]
+
+  const r = (
+    agentId: string,
+    eventId: string,
+    overrides: Partial<AudienceReaction>,
+  ): AudienceReaction => reaction({ agentId, eventId, ...overrides })
+
+  const reactions: AudienceReaction[] = [
+    // agt_a
+    r('agt_a', 'e0', { understood: true, laughed: false }), // 序盤: 注意あり
+    r('agt_a', 'e1', { understood: true, laughed: true, laughIntensity: 0.2, noLaughReason: undefined }),
+    r('agt_a', 'e2', { understood: true, laughed: false }),
+    r('agt_a', 'e3', { understood: true, laughed: true, laughIntensity: 0.4, noLaughReason: undefined }),
+    r('agt_a', 'e4', { understood: false, laughed: false, noLaughReason: 'notAttending' }), // 終盤: 離脱
+    // agt_b
+    r('agt_b', 'e0', { understood: true, laughed: false }), // 序盤: 注意あり
+    r('agt_b', 'e1', { understood: true, laughed: false }),
+    r('agt_b', 'e2', { understood: true, laughed: true, laughIntensity: 0.6, noLaughReason: undefined }),
+    r('agt_b', 'e3', { understood: false, laughed: false, noLaughReason: 'notUnderstood' }),
+    r('agt_b', 'e4', { understood: false, laughed: false, noLaughReason: 'notAttending' }), // 終盤: 離脱
+  ]
+
+  function ageSegment() {
+    const segs = computeSegmentMetrics(agents, reactions, events)
+    const seg = segs.find((s) => s.axis === 'ageBand' && s.segmentKey === '30s')
+    if (seg === undefined) throw new Error('ageBand/30s segment missing')
+    return seg
+  }
+
+  it('comprehensionRate / expressedLaughRate / meanIntensity が値どおり', () => {
+    const seg = ageSegment()
+    expect(seg.n).toBe(2)
+    expect(seg.comprehensionRate).toBeCloseTo(7 / 10, 10) // 理解 7/10
+    expect(seg.expressedLaughRate).toBeCloseTo(3 / 10, 10) // 表出 3/10
+    expect(seg.meanIntensity).toBeCloseTo((0.2 + 0.4 + 0.6) / 3, 10) // 表出者平均
+  })
+
+  it('disengagement は「終盤の非注意率 − 序盤の非注意率」（符号方向を固定）', () => {
+    // 序盤 e0: 非注意 0/2、終盤 e4: 非注意 2/2 → disengagement = 1 − 0 = +1
+    expect(ageSegment().disengagement).toBeCloseTo(1, 10)
+  })
+
+  it('6 軸すべてが算出され、各軸で n の合計が観客数に一致する', () => {
+    const segs = computeSegmentMetrics(agents, reactions, events)
+    const axes = [...new Set(segs.map((s) => s.axis))]
+    expect(axes).toHaveLength(6)
+    for (const axis of axes) {
+      expect(segs.filter((s) => s.axis === axis).reduce((sum, s) => sum + s.n, 0)).toBe(2)
+    }
+  })
+
+  it('観客 0 人なら空配列', () => {
+    expect(computeSegmentMetrics([], [], events)).toEqual([])
   })
 })
 
