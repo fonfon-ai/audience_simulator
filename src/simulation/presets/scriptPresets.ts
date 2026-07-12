@@ -7,8 +7,8 @@
  * featureVector / delivery の値は係数と同様 **恣意的な初期値**（作者の主観入力の
  * 見本であり、正解値ではない。A6: featureVector は利用者の手動入力が原則）。
  *
- * S6 時点では R9 退化チェックと engine テストに使う漫才 1 本のみ。
- * 残り（コント / 落語調）は S9〜S13 で追加する。
+ * 現在は漫才 2 本（「留守番のプロ」「猫舌」）。コント / 落語調は今後追加して
+ * ui_design §1 の「3 本以上」を満たす。
  */
 import type { Delivery, FeatureVector, ScriptEvent, ScriptPreset } from '../models/types'
 
@@ -51,6 +51,9 @@ function dl(overrides: Partial<Delivery>): Delivery {
 
 const BOKE = 'prf_rusuban_boke'
 const TSUKKOMI = 'prf_rusuban_tsukkomi'
+
+const NEKO_BOKE = 'prf_nekojita_boke'
+const NEKO_TSU = 'prf_nekojita_tsukkomi'
 
 function ev(
   id: string,
@@ -286,8 +289,311 @@ export const SCRIPT_PRESET_RUSUBAN: ScriptPreset = {
   },
 }
 
-/** サンプル台本一覧（S9〜S13 で 3 本以上へ拡充する） */
-export const SCRIPT_PRESETS: readonly ScriptPreset[] = [SCRIPT_PRESET_RUSUBAN]
+/**
+ * 漫才「猫舌」（約 178 秒、完全オリジナル）。
+ * 語順反転の言葉遊び（猫舌↔舌猫 / 猫背↔背猫）と、それを起点にした失礼ボケの積み上げ。
+ * 実在の芸人のネタ・台詞は一切含まない（docs/product_spec.md §7）。
+ */
+export const SCRIPT_PRESET_NEKOJITA: ScriptPreset = {
+  id: 'scrp_nekojita',
+  name: '漫才「猫舌」',
+  script: {
+    schemaVersion: 1,
+    id: 'scr_nekojita',
+    title: '猫舌',
+    format: 'manzai',
+    durationSeconds: 178,
+    performers: [
+      { id: NEKO_BOKE, name: 'せき', role: 'boke', basePopularity: 0.4 },
+      { id: NEKO_TSU, name: 'やまと', role: 'tsukkomi', basePopularity: 0.4 },
+    ],
+    events: [
+      ev('evt_n01', 0, 8, NEKO_TSU, 'setup', 'どうもー、ハーフムーンです。お願いします。あの、僕、実は猫舌でして。', {
+        comprehensibility: 1,
+        relatability: 0.5,
+      }),
+      ev('evt_n02', 8, 8, NEKO_TSU, 'exposition', '熱いものが本当にダメで。ラーメンなんか、湯気を見ただけで一回ためらうんですよ。', {
+        comprehensibility: 1,
+        relatability: 0.7,
+        cognitiveLoad: 0.15,
+      }),
+      ev('evt_n03', 16, 3, NEKO_BOKE, 'premise', '猫舌。', {
+        incongruity: 0.3,
+        comprehensibility: 1,
+        wordplay: 0.3,
+        predictability: 0.2,
+      }),
+      ev('evt_n04', 19, 3, NEKO_TSU, 'exposition', 'そう、猫舌。', {
+        comprehensibility: 1,
+        cognitiveLoad: 0.1,
+      }),
+      ev(
+        'evt_n05',
+        22,
+        5,
+        NEKO_BOKE,
+        'joke',
+        'それ、舌猫じゃなくて？',
+        { incongruity: 0.6, surprise: 0.6, comprehensibility: 0.9, wordplay: 0.75, absurdity: 0.4, novelty: 0.5 },
+        { emotionalIntensity: 0.6, pauseAfter: 0.6 },
+      ),
+      ev(
+        'evt_n06',
+        27,
+        5,
+        NEKO_TSU,
+        'tsukkomi',
+        '舌猫じゃない、猫舌！舌猫って何やねん。',
+        { incongruity: 0.55, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.55, wordplay: 0.4 },
+        { volume: 0.9, emotionalIntensity: 0.8, pauseAfter: 0.55 },
+        ['evt_n05'],
+      ),
+      ev(
+        'evt_n07',
+        32,
+        6,
+        NEKO_BOKE,
+        'joke',
+        '舌猫は、長ーい舌の先っぽに猫がぶら下がってるやつ。',
+        { incongruity: 0.7, surprise: 0.55, comprehensibility: 0.9, wordplay: 0.6, absurdity: 0.7, physicality: 0.4 },
+        { gesture: 0.7, facialExpression: 0.7, emotionalIntensity: 0.65 },
+        ['evt_n05'],
+      ),
+      ev(
+        'evt_n08',
+        38,
+        5,
+        NEKO_TSU,
+        'tsukkomi',
+        'ぶら下がってへんわ！猫かわいそうやろ。',
+        { incongruity: 0.6, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.6 },
+        { volume: 0.9, emotionalIntensity: 0.85, pauseAfter: 0.6 },
+        ['evt_n07'],
+      ),
+      ev('evt_n09', 43, 6, NEKO_BOKE, 'premise', 'でもさ、猫舌ってさ、大人が胸張って言う言葉じゃなくない？', {
+        incongruity: 0.55,
+        surprise: 0.45,
+        comprehensibility: 1,
+        aggression: 0.2,
+        embarrassment: 0.25,
+        tensionBuild: 0.25,
+      }),
+      ev('evt_n10', 49, 2, NEKO_TSU, 'exposition', '何が。', { comprehensibility: 1, cognitiveLoad: 0.05 }),
+      ev(
+        'evt_n11',
+        51,
+        9,
+        NEKO_BOKE,
+        'joke',
+        '熱いもの食べられないって、それただの子どもでしょ。31 歳が「猫舌なんで」って、ちょっと恥ずかしくない？',
+        { incongruity: 0.6, surprise: 0.5, comprehensibility: 0.95, aggression: 0.3, embarrassment: 0.35, relatability: 0.4 },
+        { tempo: 0.5, emotionalIntensity: 0.6, pauseAfter: 0.6 },
+      ),
+      ev(
+        'evt_n12',
+        60,
+        6,
+        NEKO_TSU,
+        'tsukkomi',
+        '体質やねん！鍛えて直るもんちゃうわ！',
+        { incongruity: 0.6, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.65 },
+        { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.6 },
+        ['evt_n11'],
+      ),
+      ev('evt_n13', 66, 6, NEKO_BOKE, 'premise', 'じゃあ逆に聞くけど、猫舌の反対って何なの？', {
+        incongruity: 0.5,
+        surprise: 0.4,
+        comprehensibility: 1,
+        wordplay: 0.3,
+        tensionBuild: 0.3,
+      }),
+      ev('evt_n14', 72, 4, NEKO_TSU, 'exposition', '反対…犬舌とか？', {
+        incongruity: 0.5,
+        surprise: 0.5,
+        comprehensibility: 0.95,
+        wordplay: 0.4,
+      }),
+      ev(
+        'evt_n15',
+        76,
+        6,
+        NEKO_BOKE,
+        'joke',
+        '犬舌？犬みたいに熱々のものハフハフいける人ってこと？',
+        { incongruity: 0.65, surprise: 0.55, comprehensibility: 0.9, wordplay: 0.55, absurdity: 0.5, physicality: 0.4 },
+        { facialExpression: 0.7, gesture: 0.5, emotionalIntensity: 0.6 },
+        ['evt_n14'],
+      ),
+      ev('evt_n16', 82, 4, NEKO_TSU, 'exposition', 'まあ、そういうことになるな。', {
+        comprehensibility: 1,
+        reliefPotential: 0.2,
+      }),
+      ev(
+        'evt_n17',
+        86,
+        8,
+        NEKO_BOKE,
+        'escalation',
+        'え、じゃあお前、犬舌の人の前で「猫舌なんで」って言える？角立たへん？',
+        { incongruity: 0.7, surprise: 0.6, comprehensibility: 0.9, aggression: 0.3, absurdity: 0.6, tensionBuild: 0.3 },
+        { tempo: 0.5, emotionalIntensity: 0.65, pauseAfter: 0.6 },
+        ['evt_n11'],
+      ),
+      ev(
+        'evt_n18',
+        94,
+        7,
+        NEKO_TSU,
+        'tsukkomi',
+        '犬舌の人おらんのよ！なんでそんな肩身狭い思いせなあかんねん。',
+        { incongruity: 0.65, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.7 },
+        { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.65 },
+        ['evt_n17'],
+      ),
+      ev('evt_n19', 101, 2, null, 'silence', '（間）', {
+        incongruity: 0,
+        surprise: 0,
+        comprehensibility: 1,
+        cognitiveLoad: 0,
+      }),
+      ev('evt_n20', 103, 8, NEKO_TSU, 'premise', 'でな、この前、猫舌すぎて、健康診断で引っかかってん。', {
+        incongruity: 0.6,
+        surprise: 0.55,
+        comprehensibility: 0.95,
+        absurdity: 0.4,
+        tensionBuild: 0.25,
+      }),
+      ev('evt_n21', 111, 3, NEKO_BOKE, 'exposition', '猫舌で健康診断？', {
+        incongruity: 0.45,
+        surprise: 0.4,
+        comprehensibility: 1,
+      }),
+      ev(
+        'evt_n22',
+        114,
+        6,
+        NEKO_BOKE,
+        'callback',
+        'それ診断した先生のカルテ、「舌猫」って書いてへん？',
+        {
+          incongruity: 0.75,
+          surprise: 0.7,
+          comprehensibility: 0.9,
+          wordplay: 0.7,
+          callbackStrength: 0.7,
+          absurdity: 0.5,
+        },
+        { emotionalIntensity: 0.65, pauseAfter: 0.65 },
+        ['evt_n05'],
+      ),
+      ev(
+        'evt_n23',
+        120,
+        5,
+        NEKO_TSU,
+        'tsukkomi',
+        '書いてへんわ！それただの医療ミスや！',
+        { incongruity: 0.65, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.6 },
+        { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.6 },
+        ['evt_n22'],
+      ),
+      ev('evt_n24', 125, 7, NEKO_BOKE, 'premise', 'あとさ、猫舌の人ってさ、だいたい猫背でもあるでしょ？', {
+        incongruity: 0.55,
+        surprise: 0.5,
+        comprehensibility: 1,
+        wordplay: 0.35,
+        tensionBuild: 0.25,
+      }),
+      ev('evt_n25', 132, 3, NEKO_TSU, 'exposition', 'え、それ関係ある？', {
+        comprehensibility: 1,
+        cognitiveLoad: 0.1,
+      }),
+      ev(
+        'evt_n26',
+        135,
+        5,
+        NEKO_BOKE,
+        'joke',
+        '猫背。……背猫じゃなくて？',
+        { incongruity: 0.6, surprise: 0.65, comprehensibility: 0.9, wordplay: 0.8, absurdity: 0.5, predictability: 0.35 },
+        { tempo: 0.45, pauseBefore: 0.5, pauseAfter: 0.6, emotionalIntensity: 0.6 },
+        ['evt_n05'],
+      ),
+      ev(
+        'evt_n27',
+        140,
+        5,
+        NEKO_TSU,
+        'tsukkomi',
+        'また始まった！背猫って何やねん！',
+        { incongruity: 0.6, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.6, wordplay: 0.35 },
+        { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.55 },
+        ['evt_n26'],
+      ),
+      ev(
+        'evt_n28',
+        145,
+        6,
+        NEKO_BOKE,
+        'joke',
+        '背猫は、背中に猫がきれいに正座してるやつ。',
+        { incongruity: 0.7, surprise: 0.55, comprehensibility: 0.9, wordplay: 0.6, absurdity: 0.7, physicality: 0.4 },
+        { gesture: 0.6, facialExpression: 0.7, emotionalIntensity: 0.65 },
+        ['evt_n26'],
+      ),
+      ev(
+        'evt_n29',
+        151,
+        5,
+        NEKO_TSU,
+        'tsukkomi',
+        '猫は正座せえへんのよ！',
+        { incongruity: 0.6, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.6 },
+        { volume: 0.9, emotionalIntensity: 0.85, pauseAfter: 0.55 },
+        ['evt_n28'],
+      ),
+      ev(
+        'evt_n30',
+        156,
+        8,
+        NEKO_BOKE,
+        'callback',
+        'つまりや、猫舌で猫背のお前は、もう半分猫やねんから、今日からは鳴いて生活して。',
+        {
+          incongruity: 0.8,
+          surprise: 0.7,
+          comprehensibility: 0.9,
+          callbackStrength: 0.8,
+          absurdity: 0.7,
+          novelty: 0.5,
+          reliefPotential: 0.5,
+        },
+        { tempo: 0.5, pauseBefore: 0.4, pauseAfter: 0.75, emotionalIntensity: 0.7 },
+        ['evt_n03', 'evt_n24'],
+      ),
+      ev(
+        'evt_n31',
+        164,
+        7,
+        NEKO_TSU,
+        'reveal',
+        '鳴くかい！こっちは人間やっちゅうねん！もうええわ。',
+        { incongruity: 0.7, surprise: 0.5, comprehensibility: 1, reliefPotential: 0.75 },
+        { volume: 1, emotionalIntensity: 0.95, pauseAfter: 0.7 },
+        ['evt_n30'],
+      ),
+      ev('evt_n32', 171, 7, NEKO_TSU, 'ending', 'どうもありがとうございましたー。', {
+        incongruity: 0.1,
+        surprise: 0.1,
+        comprehensibility: 1,
+        reliefPotential: 0.3,
+      }),
+    ],
+  },
+}
+
+/** サンプル台本一覧（漫才 2 本。コント / 落語調は今後追加し 3 本以上へ拡充する） */
+export const SCRIPT_PRESETS: readonly ScriptPreset[] = [SCRIPT_PRESET_RUSUBAN, SCRIPT_PRESET_NEKOJITA]
 
 export function findScriptPreset(id: string): ScriptPreset | undefined {
   return SCRIPT_PRESETS.find((preset) => preset.id === id)
