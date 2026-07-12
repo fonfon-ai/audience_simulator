@@ -285,3 +285,37 @@ UX/堅牢性 2 件・テスト品質 6 件・文書 1 件。
   schemas 側でテスト済みのため不採用。(2) 台本サンプル 1 本のみ（ui_design §1 は 3 本以上を
   要求）→ コード欠陥でなく**未著作のコンテンツ課題**。オーナー判断待ち（漫才/コント/落語調
   各 1 の完全オリジナル作成。S6 の「デモ向け密テンポ台本」メモとあわせて別タスク候補）。
+
+## DV21. S10 レビュー確定指摘の修正（S10 レビュー、2026-07-12）
+
+隔離コピー上のマルチエージェントレビュー（7 観点）で指摘 21 件、敵対的検証で確定 19 件・
+棄却 2 件。重複を除くと固有の確定は約 11 件（TimelinePanel の軸ずれは 4 観点が独立に検出、
+つられ笑い閾値は 2 観点）。実行時クラッシュは無く、確定は整合性 3・a11y 4・仕様/データ 1・
+テスト品質 6 系統。
+
+- **つられ笑い閾値（minor）**: classifyReaction が `socialContagionContribution >= 0.5` で
+  contagionLaugh 判定していたが、simulation_model.md §4 と eventMetrics.socialContagionShare は
+  厳密 `> 0.5`。→ `>` に統一（Simulation の分類と Results の割合が境界で食い違わない）。
+- **時系列の横軸ずれ（minor・4 観点が検出）**: 笑い折れ線/カーソルは timeline 配列長
+  （engine が afterglow 分を含めて生成）で x を割り当てる一方、イベント目盛は durationSeconds
+  基準で、afterglow 分だけ食い違い、進捗バー（totalTicks 基準）とも不整合だった。→ TimelinePanel で
+  timeline を再生範囲 [0, totalTicks] に切り詰め、折れ線・カーソル・目盛・進捗バーを同一軸へ統一。
+- **EventLog の現在行（nit）**: duration 窓内のみ強調で、末尾フレームやイベント間ギャップで
+  VenueView/Inspector の currentEventAt（最後に開始したイベント）と食い違った。→ currentEventAt に統一。
+- **a11y（minor×3 + nit）**: (a) 座席 SVG が role="img" のまま操作可能な子要素を内包（子孫が
+  a11y ツリーから外れる矛盾）→ role="group"。(b) notPerceived を「理解できない（？）」トグルに
+  畳み込みつつインスペクタでは ×/「聞き取れなかった」で不整合、かつ notAttending と同じ × マーカー
+  → トグルは notUnderstood のみに限定し、notPerceived のマーカーを '◌' へ分離。(c) 強度の非色
+  チャネル（半径）が 6→10px と狭く判読困難 → BASE_R を 3 に下げレンジを 3→10px に拡大。
+  (d) 座席 aria-label が静的 → フォーカス中の席の笑い強度/反応クラスを反映。
+- **インスペクタの state バー（major）**: ui_design §2 必須要素「state 各値のバー」が未実装
+  だった（reaction 由来値で代替）。→ runEngine 完了後の agents[].state（**最終状態**）を
+  PlaybackAgent.finalState として公開し、インスペクタに 8 状態のバーを追加。engine は per-tick の
+  per-agent 状態を保持しないため、再生カーソル追従ではなく**公演終了時点の最終状態**を表示する
+  （UI に明記）。per-tick の個人状態追従は engine 出力の拡張が必要で、S10 では最終状態表示に留める。
+- **テスト品質（confirmed×6）**: usePlayback（rAF モックで速度換算・4tick 間引き・自動停止・
+  fullPrecision 遷移）、display.ts（8 段階量子化・mm:ss・マーカー分離）、EventLog フィルタの実挙動、
+  観客 0 人の再生経路、golden ループ境界を totalTicks に、VenueView トグルのマーカー描画を追加（計 307 件）。
+- **棄却 2 件**: (1) tickSeconds の二重管理でフレーム標本化がずれる（潜在）→ 実際は config と
+  engine が同一 tickSeconds を共有する不変条件で解消済み。(2) 容量超過が未ガード → generateAudience に
+  A20 ガードが実在し buildPlaybackModelFromConfig が握って error 表示する（未ガードの主張が誤り）。

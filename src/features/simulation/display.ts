@@ -50,7 +50,7 @@ export const REACTION_CLASS_MARKER: Record<ReactionClass, string> = {
   understoodNotAmused: '・',
   suppressed: '▷',
   notAttending: '×',
-  notPerceived: '×',
+  notPerceived: '◌',
   offended: '▲',
   fatigued: '～',
   none: '·',

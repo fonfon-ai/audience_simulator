@@ -2,7 +2,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ConfigProvider } from '../app/store/configStore'
 import { SimulationScreen } from '../features/simulation/SimulationScreen'
+import { VenueView } from '../features/simulation/VenueView'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
+import { buildPlaybackModelFromConfig, classifyReaction, frameAt } from '../simulation/playback'
 
 function renderSim(size = 20) {
   const config = makeDefaultConfig()
@@ -27,7 +29,7 @@ describe('Simulation 画面（F5〜F9）', () => {
 
   it('会場ビュー・時系列・イベントログ・インスペクターが揃う（F6〜F9）', () => {
     renderSim()
-    expect(screen.getByRole('img', { name: /会場の座席ビュー/ })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /会場の座席ビュー/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: '時系列' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: '会場の笑い量の時系列' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: 'イベントログ' })).toBeInTheDocument()
@@ -54,26 +56,84 @@ describe('Simulation 画面（F5〜F9）', () => {
     renderSim()
     // 選択前はヒント
     expect(screen.getByText(/座席をクリック/)).toBeInTheDocument()
-    const seats = screen.getAllByRole('button', { name: /座席.*を選択/ })
+    const seats = screen.getAllByRole('button', { name: /座席.*選択/ })
     expect(seats.length).toBeGreaterThan(0)
     const firstSeat = seats[0]
     if (firstSeat !== undefined) fireEvent.click(firstSeat)
-    // 選択後は traits 要約が出る
+    // 選択後は traits 要約と state 各値バーが出る（F9・S10レビュー #9）
     expect(screen.getByRole('heading', { level: 4, name: 'traits 要約' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 4, name: 'state 各値（最終状態）' })).toBeInTheDocument()
     expect(screen.queryByText(/座席をクリック/)).not.toBeInTheDocument()
   })
 
-  it('イベントログのフィルタボタンが機能する（F8）', () => {
+  it('イベントログのフィルタが適用され、全てで戻る（F8）', () => {
     renderSim()
-    const logHeading = screen.getByRole('heading', { level: 3, name: 'イベントログ' })
-    const logPanel = logHeading.closest('.event-log') as HTMLElement
-    expect(logPanel).not.toBeNull()
-    // 全て表示ではイベントが 1 件以上
-    expect(within(logPanel).getAllByRole('listitem').length).toBeGreaterThan(0)
-    // フィルタボタン一式
-    for (const label of ['全て', '笑い発生', '理解低下', '不快', '演者状態変化']) {
-      expect(within(logPanel).getByRole('button', { name: label })).toBeInTheDocument()
+    const logPanel = screen
+      .getByRole('heading', { level: 3, name: 'イベントログ' })
+      .closest('.event-log') as HTMLElement
+    const allCount = within(logPanel).getAllByRole('listitem').length
+    expect(allCount).toBeGreaterThan(0)
+
+    // '笑い発生' で絞る → 件数は全件以下（フィルタが実際に適用される）
+    fireEvent.click(within(logPanel).getByRole('button', { name: '笑い発生' }))
+    expect(within(logPanel).getByRole('button', { name: '笑い発生' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(within(logPanel).queryAllByRole('listitem').length).toBeLessThanOrEqual(allCount)
+
+    // '全て' に戻すと件数が戻る
+    fireEvent.click(within(logPanel).getByRole('button', { name: '全て' }))
+    expect(within(logPanel).getAllByRole('listitem').length).toBe(allCount)
+  })
+})
+
+describe('VenueView: トグルのマーカー描画（F6 冗長表示・S10レビュー #19）', () => {
+  const MARKER: Record<'notUnderstood' | 'offended' | 'notAttending', string> = {
+    notUnderstood: '？',
+    offended: '▲',
+    notAttending: '×',
+  }
+
+  it('反応クラスに一致するトグル ON でマーカーが描画される', () => {
+    const config = makeDefaultConfig()
+    config.audienceSpec.size = 40
+    const res = buildPlaybackModelFromConfig(config)
+    const model = res.model
+    if (model === undefined) throw new Error('build failed')
+
+    // notUnderstood / offended / notAttending のいずれかが現れる (event, class) を探す
+    let found: { tick: number; cls: 'notUnderstood' | 'offended' | 'notAttending' } | null = null
+    for (const ev of model.events) {
+      const byAgent = model.reactionsByEvent.get(ev.id)
+      if (byAgent === undefined) continue
+      for (const r of byAgent.values()) {
+        const c = classifyReaction(r)
+        if (c === 'notUnderstood' || c === 'offended' || c === 'notAttending') {
+          found = { tick: Math.round(ev.startTime / model.tickSeconds), cls: c }
+          break
+        }
+      }
+      if (found !== null) break
     }
+    if (found === null) throw new Error('前提: 非表出クラスの観客が少なくとも1人いる')
+
+    const toggles = {
+      showNotUnderstood: found.cls === 'notUnderstood',
+      showOffended: found.cls === 'offended',
+      showNotAttending: found.cls === 'notAttending',
+    }
+    render(
+      <VenueView
+        model={model}
+        frame={frameAt(model, found.tick)}
+        fullPrecision={false}
+        toggles={toggles}
+        selectedId={null}
+        onSelect={() => {}}
+      />,
+    )
+    expect(screen.getAllByText(MARKER[found.cls]).length).toBeGreaterThan(0)
   })
 })
 

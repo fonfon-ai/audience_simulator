@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import type { EventMetrics, ScriptEvent } from '../../simulation/models/types'
-import type { PlaybackModel } from '../../simulation/playback'
+import { currentEventAt, type PlaybackModel } from '../../simulation/playback'
 import { formatMmSs } from './display'
 
 type LogFilter = 'all' | 'laughed' | 'lowComprehension' | 'offended' | 'performerChange'
@@ -83,6 +83,8 @@ export function EventLog({
   const entries = useMemo(() => buildEntries(model), [model])
   const shown = entries.filter((e) => matchesFilter(e, filter))
   const currentTime = displayTick * model.tickSeconds
+  // VenueView/Inspector と同じ「time 以下で最後に開始したイベント」を現在行とする（S10レビュー #8）
+  const currentEventId = currentEventAt(model.events, currentTime)?.id ?? null
 
   return (
     <div className="setup-panel event-log" aria-labelledby="event-log-heading">
@@ -106,8 +108,7 @@ export function EventLog({
         <ul className="log-list">
           {shown.map((entry) => {
             const { event, metrics } = entry
-            const isCurrent =
-              event.startTime <= currentTime && currentTime < event.startTime + event.duration
+            const isCurrent = event.id === currentEventId
             return (
               <li key={event.id} className={`log-item${isCurrent ? ' log-item--current' : ''}`}>
                 <span className="log-time">[{formatMmSs(event.startTime)}]</span>{' '}

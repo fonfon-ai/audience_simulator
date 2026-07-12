@@ -38,11 +38,29 @@ export interface PlaybackAgentTraits {
   attentionStability: number
 }
 
+/**
+ * インスペクタの「state 各値のバー」用の最終状態（公演終了時点、docs/ui_design.md §2）。
+ * engine は per-tick の per-agent 状態を保持しないため、再生カーソル追従ではなく
+ * runEngine 完了後の最終状態を表示する（DV 記録）。scalar 状態のみ抽出。
+ */
+export interface PlaybackAgentState {
+  attention: number
+  fatigue: number
+  mood: number
+  tension: number
+  engagement: number
+  expectation: number
+  comprehensionLoad: number
+  laughterReadiness: number
+}
+
 export interface PlaybackAgent {
   id: string
   index: number
   seat: SeatPosition
   traits: PlaybackAgentTraits
+  /** 公演終了時点の状態（最終状態） */
+  finalState: PlaybackAgentState
 }
 
 export interface PlaybackModel {
@@ -78,12 +96,15 @@ export type ReactionClass =
   | 'fatigued' // 疲労・飽和
   | 'none'
 
-/** つられ笑い判定閾値（社会項の寄与割合） */
+/**
+ * つられ笑い判定閾値（社会項の寄与割合）。厳密不等号 `> 0.5`。
+ * docs/simulation_model.md §4 の定義および eventMetrics.socialContagionShare（> 0.5）と一致させる。
+ */
 const CONTAGION_THRESHOLD = 0.5
 
 export function classifyReaction(reaction: AudienceReaction): ReactionClass {
   if (reaction.laughed) {
-    return reaction.socialContagionContribution >= CONTAGION_THRESHOLD
+    return reaction.socialContagionContribution > CONTAGION_THRESHOLD
       ? 'contagionLaugh'
       : 'spontaneousLaugh'
   }
@@ -177,6 +198,16 @@ export function buildPlaybackModel(input: BuildPlaybackInput): PlaybackModel {
       offenseSensitivity: agent.traits.offenseSensitivity,
       fatigueSensitivity: agent.traits.fatigueSensitivity,
       attentionStability: agent.traits.attentionStability,
+    },
+    finalState: {
+      attention: agent.state.attention,
+      fatigue: agent.state.fatigue,
+      mood: agent.state.mood,
+      tension: agent.state.tension,
+      engagement: agent.state.engagement,
+      expectation: agent.state.expectation,
+      comprehensionLoad: agent.state.comprehensionLoad,
+      laughterReadiness: agent.state.laughterReadiness,
     },
   }))
 

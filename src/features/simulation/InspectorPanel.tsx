@@ -77,6 +77,21 @@ export function InspectorPanel({
         <TraitBar label="注意安定性" value={t.attentionStability} />
       </div>
 
+      <h4>state 各値（最終状態）</h4>
+      <div className="trait-bars">
+        <TraitBar label="注意 attention" value={agent.finalState.attention} />
+        <TraitBar label="疲労 fatigue" value={agent.finalState.fatigue} />
+        <TraitBar label="気分 mood" value={agent.finalState.mood} />
+        <TraitBar label="緊張 tension" value={agent.finalState.tension} />
+        <TraitBar label="engagement" value={agent.finalState.engagement} />
+        <TraitBar label="expectation" value={agent.finalState.expectation} />
+        <TraitBar label="処理負荷 load" value={agent.finalState.comprehensionLoad} />
+        <TraitBar label="笑いやすさ" value={agent.finalState.laughterReadiness} />
+      </div>
+      <p className="field-hint">
+        state は公演終了時点の最終状態です（engine は per-tick 状態を保持しないため。DV21）。
+      </p>
+
       <h4>現在のイベントへの反応</h4>
       {reaction === undefined ? (
         <p className="field-hint">このイベントに対する反応データがありません（開始前など）。</p>

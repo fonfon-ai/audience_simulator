@@ -74,12 +74,21 @@ describe('buildPlaybackModelFromConfig', () => {
 describe('frameAt: 再構成が timeline と一致する（golden 整合）', () => {
   it('各 tick で再構成した per-agent 笑いの集計が timeline.roomLaughterLevel と一致', () => {
     const model = buildModel(40)
-    for (let tick = 0; tick < model.timeline.length; tick++) {
+    // 再生範囲 [0, totalTicks] を検証（frameAt は totalTicks に clamp する）
+    for (let tick = 0; tick <= model.totalTicks; tick++) {
       const frame = frameAt(model, tick)
       const sum = frame.agentIntensity.reduce((s, v) => s + v, 0)
       const reconstructed = model.audienceSize > 0 ? Math.min(1, sum / model.audienceSize) : 0
       expect(reconstructed).toBeCloseTo(frame.room.laughterLevel, 9)
     }
+  })
+
+  it('観客 0 人でもモデル構築・フレーム再構成が破綻しない（A10 デモ用）', () => {
+    const model = buildModel(0)
+    expect(model.agents).toHaveLength(0)
+    const frame = frameAt(model, 0)
+    expect(frame.agentIntensity).toHaveLength(0)
+    expect(frame.room.laughterLevel).toBe(0)
   })
 
   it('少なくとも 1 tick で笑いが発生する（RUSUBAN サンプル）', () => {
@@ -104,13 +113,20 @@ describe('frameAt: 再構成が timeline と一致する（golden 整合）', ()
 })
 
 describe('classifyReaction: 4 区別', () => {
-  it('自発笑い / つられ笑いを社会項寄与で分ける', () => {
+  it('自発笑い / つられ笑いを社会項寄与で分ける（厳密 > 0.5）', () => {
     expect(classifyReaction(reaction({ laughed: true, socialContagionContribution: 0.1 }))).toBe(
       'spontaneousLaugh',
     )
     expect(classifyReaction(reaction({ laughed: true, socialContagionContribution: 0.8 }))).toBe(
       'contagionLaugh',
     )
+    // 境界: ちょうど 0.5 は spontaneous（§4 と eventMetrics.socialContagionShare の > 0.5 に一致）
+    expect(classifyReaction(reaction({ laughed: true, socialContagionContribution: 0.5 }))).toBe(
+      'spontaneousLaugh',
+    )
+    expect(
+      classifyReaction(reaction({ laughed: true, socialContagionContribution: 0.5001 })),
+    ).toBe('contagionLaugh')
   })
 
   it('noLaughReason を 4 区別へマッピングする', () => {

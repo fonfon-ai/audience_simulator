@@ -50,13 +50,17 @@ export function TimelinePanel({
   model: PlaybackModel
   displayTick: number
 }): ReactElement {
+  // 再生軸に合わせて timeline を [0, totalTicks] に切り詰める（afterglow の余韻 tick は
+  // 再生カーソルが到達しない範囲なので描画しない）。これで折れ線・カーソル・イベント目盛・
+  // ControlBar の進捗バーが同一の時間軸に揃う（S10レビュー #2/#7/#11/#13）。
   const series = useMemo(() => {
+    const points = model.timeline.slice(0, model.totalTicks + 1)
     const laughter: number[] = []
     const warmth: number[] = []
     const attention: number[] = []
     const tension: number[] = []
     const fatigue: number[] = []
-    for (const p of model.timeline) {
+    for (const p of points) {
       laughter.push(p.roomLaughterLevel)
       warmth.push(p.roomWarmth)
       attention.push(p.collectiveAttention)
@@ -64,10 +68,11 @@ export function TimelinePanel({
       fatigue.push(p.roomFatigue)
     }
     return { laughter, warmth, attention, tension, fatigue }
-  }, [model.timeline])
+  }, [model.timeline, model.totalTicks])
 
-  const n = model.timeline.length
-  const cursorX = n > 1 ? (Math.min(displayTick, n - 1) / (n - 1)) * W : 0
+  const n = series.laughter.length
+  const axisMax = Math.max(1, n - 1) // = totalTicks（イベント目盛 startTime/durationSeconds と一致）
+  const cursorX = (Math.min(displayTick, axisMax) / axisMax) * W
   const eventMarks = useMemo(
     () =>
       model.durationSeconds > 0
