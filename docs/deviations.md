@@ -177,6 +177,16 @@ Phase 3 感度分析の対象（R10）。R9/R11 の「土台を固めてから�
   上記プロキシで代替。engagement を動かすか指標定義を確定するかは Phase 2〜3。
 - setupEfficiency / escalationStrength / pacingVariation は「もっともらしい」定義で、
   実測較正の対象（Phase 3）。
+- **【S11 で再検討・オーナー指摘 2026-07-12】roomLaughThreshold は「全観客の平均表出
+  強度」スケールに対する閾値であり、値の直感的解釈が困難**（0.02 = 平均強度 0.02、
+  laughDensity 2.2% 等が日本語で説明しにくい）。これは係数較正ではなく**指標定義**の
+  問題。S11（Results 画面）の ⓘ 実装時に、指標定義を「**表出者比率ベース**」
+  （例: 閾値 0.2 =「5 人に 1 人以上が笑っている状態」と直接説明できる）へ変更するか
+  再検討する。product_spec §3「各スコアに意味・計算方法・仮定を表示」の原則からは
+  比率ベースの方が筋が良い。変更する場合は ScriptMetrics（timeToFirstLaugh /
+  laughDensity / sustainedLaughterDuration / longestDrySpell / maximumLaughPeak）の
+  再較正が必要。ⓘ を書く段で「説明できない」ことが露呈するタイプの問題のため、
+  S11 で必ず一度立ち止まる（S8/S9 を止めないよう今はリファクタしない）。
 
 ## DV16. S6 レビュー確定指摘の修正（S6 レビュー、2026-07-12）
 
@@ -203,3 +213,20 @@ worktree 隔離マルチエージェントレビューの確定指摘（5 件）
   partialFactor clamp・Stage 7 globalTerm 係数の未固定・callbackLift の within-agent
   検証）はいずれも「恣意的初期値の大きさ」「DV15 裁定済み」「実害ゼロの no-op」等で
   非確定。ただし Stage 7 globalTerm の係数未固定は golden 指紋テストで併せて塞がった。
+
+## DV18. Monte Carlo の状態分離方式（I7、S8、2026-07-12）
+
+- **要件（I7）**: MC 実行の前後で単発シミュレーションの状態オブジェクトが
+  **参照・値ともに不変**であること。MC が config を共有して mutate すると、
+  UI の単発シミュレーション状態が汚染される。
+- **選択（structuredClone による完全分離）**: runSimulation は既に入力純粋だが、
+  防御として MC は入力 config を **structuredClone で一度だけ複製**し、全 run を
+  クローンに対して実行する。deepFreeze 案（呼び出し側オブジェクトの isFrozen を
+  書き換える副作用がある）ではなく、呼び出し側を一切触らない structuredClone を
+  選択。複製は MC / 比較の入口で 1 回のみ（run ごとではない）。
+- **A/B 比較（paired difference）**: A run i と B run i が同一 seed
+  = deriveRunSeed(baseSeed, i) を使う。差分統計（SD / p10-p90）は run 別の
+  ペア差分（B_i − A_i）配列から直接算出する（分散減少法）。独立サンプルの差
+  （sqrt(sdA^2 + sdB^2)）としては計算しない。
+- **検証**: 事前に作った単発 SimulationResult と共有 config が、MC 実行後も
+  deep equal かつ同一参照・非凍結であることをテストで確認（monteCarlo.test.ts）。
