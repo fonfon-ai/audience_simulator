@@ -7,8 +7,8 @@
  * featureVector / delivery の値は係数と同様 **恣意的な初期値**（作者の主観入力の
  * 見本であり、正解値ではない。A6: featureVector は利用者の手動入力が原則）。
  *
- * 現在は漫才 2 本（「留守番のプロ」「猫舌」）。コント / 落語調は今後追加して
- * ui_design §1 の「3 本以上」を満たす。
+ * 現在は漫才 2 本（「留守番のプロ」「猫舌」）+ コント 1 本（「新人ウェイター」）の
+ * 計 3 本で ui_design §1 の「3 本以上」を満たす。落語調は今後追加する。
  */
 import type { Delivery, FeatureVector, ScriptEvent, ScriptPreset } from '../models/types'
 
@@ -54,6 +54,9 @@ const TSUKKOMI = 'prf_rusuban_tsukkomi'
 
 const NEKO_BOKE = 'prf_nekojita_boke'
 const NEKO_TSU = 'prf_nekojita_tsukkomi'
+
+const CONTE_SHIN = 'prf_waiter_shinjin'
+const CONTE_TEN = 'prf_waiter_tencho'
 
 function ev(
   id: string,
@@ -592,8 +595,270 @@ export const SCRIPT_PRESET_NEKOJITA: ScriptPreset = {
   },
 }
 
-/** サンプル台本一覧（漫才 2 本。コント / 落語調は今後追加し 3 本以上へ拡充する） */
-export const SCRIPT_PRESETS: readonly ScriptPreset[] = [SCRIPT_PRESET_RUSUBAN, SCRIPT_PRESET_NEKOJITA]
+/**
+ * コント「新人ウェイター」（約 168 秒、完全オリジナル）。
+ * 高級レストランの研修で、店長の指示を新人がすべて字義どおりに受け取って暴走する。
+ * 動き（actOut）主体のシチュエーションコント。実在の作品・台詞は一切含まない（§7）。
+ */
+export const SCRIPT_PRESET_WAITER: ScriptPreset = {
+  id: 'scrp_waiter',
+  name: 'コント「新人ウェイター」',
+  script: {
+    schemaVersion: 1,
+    id: 'scr_waiter',
+    title: '新人ウェイター',
+    format: 'conte',
+    durationSeconds: 168,
+    performers: [
+      { id: CONTE_SHIN, name: '新人', role: 'boke', basePopularity: 0.4 },
+      { id: CONTE_TEN, name: '店長', role: 'tsukkomi', basePopularity: 0.4 },
+    ],
+    events: [
+      ev('evt_c01', 0, 8, CONTE_TEN, 'setup', '（レストランの設定）はい、今日から研修や。うちは高級店やから、心構えが大事やで。', {
+        comprehensibility: 1,
+        relatability: 0.4,
+      }),
+      ev('evt_c02', 8, 7, CONTE_TEN, 'premise', 'まず基本な。「お客様は神様です」。これだけは絶対忘れんように。', {
+        comprehensibility: 1,
+        relatability: 0.5,
+        tensionBuild: 0.2,
+      }),
+      ev(
+        'evt_c03',
+        15,
+        5,
+        CONTE_SHIN,
+        'actOut',
+        '（両手を合わせて深々と拝む）……信じます。',
+        { incongruity: 0.7, surprise: 0.6, comprehensibility: 0.95, physicality: 0.75, absurdity: 0.5 },
+        { gesture: 0.85, facialExpression: 0.75, emotionalIntensity: 0.6, pauseAfter: 0.6 },
+      ),
+      ev(
+        'evt_c04',
+        20,
+        5,
+        CONTE_TEN,
+        'tsukkomi',
+        '拝まんでええねん！気持ちの話や！',
+        { incongruity: 0.6, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.6 },
+        { volume: 0.9, emotionalIntensity: 0.85, pauseAfter: 0.55 },
+        ['evt_c03'],
+      ),
+      ev('evt_c05', 25, 7, CONTE_TEN, 'exposition', '次、料理を運ぶときは「お待たせしました」って、笑顔でな。', {
+        comprehensibility: 1,
+        cognitiveLoad: 0.15,
+      }),
+      ev(
+        'evt_c06',
+        32,
+        6,
+        CONTE_SHIN,
+        'actOut',
+        '（満面の作り笑いのまま固まって無言で何度もお辞儀）',
+        { incongruity: 0.65, surprise: 0.5, comprehensibility: 0.9, physicality: 0.8, absurdity: 0.55 },
+        { facialExpression: 0.9, gesture: 0.7, emotionalIntensity: 0.55 },
+      ),
+      ev(
+        'evt_c07',
+        38,
+        5,
+        CONTE_TEN,
+        'tsukkomi',
+        '喋れや！笑顔で固まるな、怖いわ！',
+        { incongruity: 0.6, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.6 },
+        { volume: 0.9, emotionalIntensity: 0.85, pauseAfter: 0.6 },
+        ['evt_c06'],
+      ),
+      ev('evt_c08', 43, 7, CONTE_TEN, 'exposition', 'お客様に呼ばれたら「ただいま参ります」やで。', {
+        comprehensibility: 1,
+        cognitiveLoad: 0.1,
+      }),
+      ev(
+        'evt_c09',
+        50,
+        6,
+        CONTE_SHIN,
+        'joke',
+        '（どこにいても即ダッシュで客の顔の 5cm 前まで詰める）ただいま参りました。',
+        { incongruity: 0.75, surprise: 0.65, comprehensibility: 0.9, physicality: 0.8, absurdity: 0.6, novelty: 0.5 },
+        { gesture: 0.8, emotionalIntensity: 0.7, pauseAfter: 0.6 },
+      ),
+      ev(
+        'evt_c10',
+        56,
+        5,
+        CONTE_TEN,
+        'tsukkomi',
+        '近い！近いねん！適切な距離を保て！',
+        { incongruity: 0.65, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.65 },
+        { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.6 },
+        ['evt_c09'],
+      ),
+      ev('evt_c11', 61, 7, CONTE_TEN, 'exposition', 'ワインは「お注ぎしましょうか」と一言添えてからやで。', {
+        comprehensibility: 1,
+        cognitiveLoad: 0.15,
+      }),
+      ev(
+        'evt_c12',
+        68,
+        6,
+        CONTE_SHIN,
+        'joke',
+        '（客のグラスに水をなみなみ注ぎ続けてあふれさせながら）お注ぎしましょうか。',
+        { incongruity: 0.75, surprise: 0.6, comprehensibility: 0.9, physicality: 0.75, absurdity: 0.6 },
+        { gesture: 0.75, emotionalIntensity: 0.65, pauseAfter: 0.6 },
+      ),
+      ev(
+        'evt_c13',
+        74,
+        5,
+        CONTE_TEN,
+        'tsukkomi',
+        '聞いてから注げ！もうあふれてるやんけ！',
+        { incongruity: 0.65, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.65 },
+        { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.6 },
+        ['evt_c12'],
+      ),
+      ev('evt_c14', 79, 6, CONTE_TEN, 'escalation', 'おすすめを聞かれたら、自信を持って一品を薦めるんや。', {
+        comprehensibility: 1,
+        tensionBuild: 0.3,
+        cognitiveLoad: 0.15,
+      }),
+      ev(
+        'evt_c15',
+        85,
+        6,
+        CONTE_SHIN,
+        'joke',
+        '（メニュー全部を一度に指さして）全部です。全部に自信あります。',
+        { incongruity: 0.7, surprise: 0.55, comprehensibility: 0.95, physicality: 0.6, absurdity: 0.55 },
+        { gesture: 0.7, facialExpression: 0.7, emotionalIntensity: 0.65 },
+      ),
+      ev(
+        'evt_c16',
+        91,
+        5,
+        CONTE_TEN,
+        'tsukkomi',
+        '一個に絞れ！おすすめの意味なくなるやろ！',
+        { incongruity: 0.65, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.6 },
+        { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.6 },
+        ['evt_c15'],
+      ),
+      ev('evt_c17', 96, 2, null, 'silence', '（間）', {
+        incongruity: 0,
+        surprise: 0,
+        comprehensibility: 1,
+        cognitiveLoad: 0,
+      }),
+      ev('evt_c18', 98, 7, CONTE_TEN, 'escalation', 'ええか、さっきの「お客様は神様」、あれは比喩やぞ。拝むなよ、絶対。', {
+        incongruity: 0.5,
+        surprise: 0.4,
+        comprehensibility: 1,
+        tensionBuild: 0.3,
+        predictability: 0.3,
+      }),
+      ev(
+        'evt_c19',
+        105,
+        5,
+        CONTE_SHIN,
+        'actOut',
+        '（言われた先からもう手を合わせて拝んでいる）',
+        { incongruity: 0.75, surprise: 0.65, comprehensibility: 0.9, physicality: 0.75, absurdity: 0.6, callbackStrength: 0.6 },
+        { gesture: 0.85, facialExpression: 0.7, emotionalIntensity: 0.6 },
+        ['evt_c03'],
+      ),
+      ev(
+        'evt_c20',
+        110,
+        5,
+        CONTE_TEN,
+        'callback',
+        'もう拝んでるやん！今の話聞いてた！？',
+        { incongruity: 0.7, surprise: 0.55, comprehensibility: 1, reliefPotential: 0.7, callbackStrength: 0.6 },
+        { volume: 1, emotionalIntensity: 0.95, pauseAfter: 0.65 },
+        ['evt_c02', 'evt_c03'],
+      ),
+      ev('evt_c21', 115, 7, CONTE_TEN, 'exposition', 'お会計のあとは「またお越しくださいませ」で気持ちよく見送るんや。', {
+        comprehensibility: 1,
+        cognitiveLoad: 0.15,
+      }),
+      ev(
+        'evt_c22',
+        122,
+        7,
+        CONTE_SHIN,
+        'joke',
+        '（帰る客を出口までダッシュで先回りし、ドアの外で仁王立ちして待ち構える）またお越しくださいませ。',
+        { incongruity: 0.75, surprise: 0.65, comprehensibility: 0.9, physicality: 0.8, absurdity: 0.65, novelty: 0.5 },
+        { gesture: 0.8, emotionalIntensity: 0.7, pauseAfter: 0.6 },
+      ),
+      ev(
+        'evt_c23',
+        129,
+        5,
+        CONTE_TEN,
+        'tsukkomi',
+        '追い出すな！先回りするな！怖いて！',
+        { incongruity: 0.65, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.65 },
+        { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.6 },
+        ['evt_c22'],
+      ),
+      ev('evt_c24', 134, 7, CONTE_TEN, 'premise', 'よし、じゃあ実際にお客様が来はった体でやってみよか。本番やで。', {
+        comprehensibility: 1,
+        tensionBuild: 0.35,
+      }),
+      ev('evt_c25', 141, 5, CONTE_TEN, 'exposition', '（客のふりで入店する）……「いらっしゃいませ」。', {
+        comprehensibility: 1,
+        cognitiveLoad: 0.1,
+      }),
+      ev(
+        'evt_c26',
+        146,
+        7,
+        CONTE_SHIN,
+        'reveal',
+        '（深々と拝みながら）いらっしゃいませ、神様。',
+        {
+          incongruity: 0.8,
+          surprise: 0.75,
+          comprehensibility: 0.95,
+          physicality: 0.7,
+          absurdity: 0.65,
+          callbackStrength: 0.8,
+          reliefPotential: 0.5,
+        },
+        { gesture: 0.85, facialExpression: 0.8, emotionalIntensity: 0.75, pauseBefore: 0.4, pauseAfter: 0.75 },
+        ['evt_c02'],
+      ),
+      ev(
+        'evt_c27',
+        153,
+        8,
+        CONTE_TEN,
+        'reveal',
+        '俺は店長や！神様やないわ！……まあ、その全力さは買うたるわ。採用！',
+        { incongruity: 0.7, surprise: 0.55, comprehensibility: 1, reliefPotential: 0.75 },
+        { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.7 },
+        ['evt_c26'],
+      ),
+      ev('evt_c28', 161, 7, CONTE_TEN, 'ending', 'どうもありがとうございましたー。', {
+        incongruity: 0.1,
+        surprise: 0.1,
+        comprehensibility: 1,
+        reliefPotential: 0.3,
+      }),
+    ],
+  },
+}
+
+/** サンプル台本一覧（漫才 2 本 + コント 1 本。落語調は今後追加する） */
+export const SCRIPT_PRESETS: readonly ScriptPreset[] = [
+  SCRIPT_PRESET_RUSUBAN,
+  SCRIPT_PRESET_NEKOJITA,
+  SCRIPT_PRESET_WAITER,
+]
 
 export function findScriptPreset(id: string): ScriptPreset | undefined {
   return SCRIPT_PRESETS.find((preset) => preset.id === id)

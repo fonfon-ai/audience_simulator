@@ -22,13 +22,16 @@ describe('同梱サンプル台本プリセット', () => {
     expect(new Set(scriptIds).size).toBe(scriptIds.length)
   })
 
-  it('漫才「猫舌」が存在し、シミュレーションで笑いが発生する', () => {
-    const neko = findScriptPreset('scrp_nekojita')
-    expect(neko).toBeDefined()
-    if (neko === undefined) return
+  it.each([
+    ['scrp_nekojita', '漫才「猫舌」'],
+    ['scrp_waiter', 'コント「新人ウェイター」'],
+  ])('%s (%s) が存在し、シミュレーションで笑いが発生する', (id) => {
+    const preset = findScriptPreset(id)
+    expect(preset).toBeDefined()
+    if (preset === undefined) return
 
     const config = makeDefaultConfig()
-    config.script = structuredClone(neko.script)
+    config.script = structuredClone(preset.script)
     config.audienceSpec.size = 30
     const res = buildPlaybackModelFromConfig(config)
     expect(res.ok).toBe(true)
@@ -40,5 +43,12 @@ describe('同梱サンプル台本プリセット', () => {
       peak = Math.max(peak, frameAt(model, tick).room.laughterLevel)
     }
     expect(peak).toBeGreaterThan(0)
+  })
+
+  it('3 本以上（漫才 / コント）が同梱されている（ui_design §1）', () => {
+    expect(SCRIPT_PRESETS.length).toBeGreaterThanOrEqual(3)
+    const formats = new Set(SCRIPT_PRESETS.map((p) => p.script.format))
+    expect(formats.has('manzai')).toBe(true)
+    expect(formats.has('conte')).toBe(true)
   })
 })
