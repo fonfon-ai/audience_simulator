@@ -546,6 +546,289 @@ body {
   margin-bottom: 0.3rem;
 }
 
+/* --- Simulation 画面 (S10) --- */
+.sim-controlbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #d0d7de;
+  margin-bottom: 0.75rem;
+}
+
+.sim-controls,
+.sim-speed {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.sim-time {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  min-width: 220px;
+  flex: 1;
+}
+
+.sim-time-text {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.sim-progress {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  background: #eef1f4;
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 80px;
+}
+
+.sim-progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #1f6feb;
+}
+
+.sim-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+  margin-bottom: 0.75rem;
+}
+
+.sim-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.sim-columns {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 900px) {
+  .sim-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.venue-view {
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  background: #fff;
+  min-width: 0;
+}
+
+.stage-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem;
+  background: #1f2328;
+  color: #fff;
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.stage-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: #9aa4af;
+}
+
+.stage-performer {
+  font-weight: 600;
+}
+
+.stage-text {
+  color: #d7dde3;
+}
+
+.event-badge {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border-radius: 4px;
+  background: #eaeef2;
+  color: #414852;
+  font-size: 0.72rem;
+  font-family: ui-monospace, monospace;
+}
+
+.venue-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.venue-svg {
+  max-width: 100%;
+  height: auto;
+  background: #f6f8fa;
+  border-radius: 6px;
+}
+
+.seat-overlay {
+  font-size: 11px;
+  fill: #1f2328;
+  pointer-events: none;
+}
+
+.venue-legend {
+  font-size: 0.74rem;
+  color: #6e7781;
+  margin: 0.4rem 0 0;
+}
+
+.timeline-panel .laughter-chart {
+  margin-bottom: 0.5rem;
+}
+
+.laughter-svg {
+  display: block;
+  width: 100%;
+  height: 70px;
+  background: #f6f8fa;
+  border-radius: 4px;
+}
+
+.sparkline-row {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.2rem 0;
+}
+
+.sparkline-label {
+  font-size: 0.75rem;
+  color: #57606a;
+}
+
+.sparkline-svg {
+  width: 100%;
+  height: 24px;
+  background: #f6f8fa;
+  border-radius: 4px;
+}
+
+.event-log .log-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 0.8rem;
+}
+
+.log-item {
+  padding: 0.25rem 0.3rem;
+  border-bottom: 1px solid #eef1f4;
+}
+
+.log-item--current {
+  background: #fff8c5;
+}
+
+.log-time {
+  font-family: ui-monospace, monospace;
+  color: #57606a;
+}
+
+.log-metrics {
+  display: block;
+  color: #57606a;
+  font-size: 0.76rem;
+}
+
+.inspector-id {
+  font-size: 0.82rem;
+  color: #414852;
+  margin: 0.2rem 0 0.5rem;
+}
+
+.inspector-panel h4 {
+  margin: 0.6rem 0 0.3rem;
+  font-size: 0.9rem;
+}
+
+.trait-bar {
+  display: grid;
+  grid-template-columns: 7rem 1fr 2.4rem;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.15rem 0;
+}
+
+.trait-label {
+  font-size: 0.76rem;
+}
+
+.trait-track {
+  height: 8px;
+  background: #eef1f4;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.trait-fill {
+  display: block;
+  height: 100%;
+  background: #1f6feb;
+}
+
+.trait-value {
+  font-family: ui-monospace, monospace;
+  font-size: 0.74rem;
+  text-align: right;
+  color: #57606a;
+}
+
+.reaction-class {
+  font-weight: 600;
+  margin: 0.3rem 0;
+}
+
+.reaction-marker {
+  font-size: 1.1rem;
+}
+
+.reaction-flow {
+  margin: 0.2rem 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+}
+
+.why-not-laugh {
+  font-size: 0.82rem;
+  color: #9a3412;
+  background: #fff4e5;
+  border-radius: 5px;
+  padding: 0.3rem 0.45rem;
+  margin: 0.3rem 0 0;
+}
+
 /* --- About 画面 (S9 最小版) --- */
 .about-screen h3 {
   margin: 1rem 0 0.35rem;

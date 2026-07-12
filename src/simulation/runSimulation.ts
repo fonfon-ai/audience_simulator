@@ -10,7 +10,13 @@ import { runEngine } from './engine/engine'
 import { generateAudience } from './generate/generateAudience'
 import { instantiateVenue } from './generate/instantiateVenue'
 import { MODEL_VERSION, type ModelCoefficients } from './models/coefficients'
-import type { AudiencePreset, Script, SimulationResult, VenuePreset } from './models/types'
+import type {
+  AudienceAgent,
+  AudiencePreset,
+  Script,
+  SimulationResult,
+  VenuePreset,
+} from './models/types'
 import { assembleResult } from './metrics/assembleResult'
 
 export interface RunSimulationInput {
@@ -22,7 +28,18 @@ export interface RunSimulationInput {
   coeff: ModelCoefficients
 }
 
-export function runSimulation(input: RunSimulationInput): SimulationResult {
+/** 結果に加えて生成した agents（座席・traits）も返す（S10 Simulation 画面の再生に使用）。 */
+export interface RunSimulationOutput {
+  result: SimulationResult
+  agents: AudienceAgent[]
+}
+
+/**
+ * generate → engine → metrics を実行し、result と agents の両方を返す内部関数。
+ * runSimulation は result のみを返す薄いラッパ、buildPlaybackModel（playback.ts）は
+ * 座席・traits が要るため本関数を使う。
+ */
+export function runSimulationInternal(input: RunSimulationInput): RunSimulationOutput {
   const { seed, script, audiencePreset, audienceSize, venuePreset, coeff } = input
   const venue = instantiateVenue(venuePreset)
   const agents = generateAudience({
@@ -40,7 +57,7 @@ export function runSimulation(input: RunSimulationInput): SimulationResult {
     seed,
     coeff,
   })
-  return assembleResult(engineResult, {
+  const result = assembleResult(engineResult, {
     seed,
     scriptId: script.id,
     events: script.events,
@@ -52,4 +69,9 @@ export function runSimulation(input: RunSimulationInput): SimulationResult {
     modelVersion: MODEL_VERSION,
     coeff,
   })
+  return { result, agents }
+}
+
+export function runSimulation(input: RunSimulationInput): SimulationResult {
+  return runSimulationInternal(input).result
 }

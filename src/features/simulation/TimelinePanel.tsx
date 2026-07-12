@@ -1,0 +1,111 @@
+import { useMemo, type ReactElement } from 'react'
+import type { PlaybackModel } from '../../simulation/playback'
+
+const W = 100
+const H = 28
+const MAIN_H = 44
+
+/** 0..1 の系列を viewBox 0..W × 0..height の polyline points 文字列にする（y 反転・上下クランプ） */
+function toPoints(values: readonly number[], height: number): string {
+  const y = (v: number): string => (height - Math.max(0, Math.min(1, v)) * height).toFixed(2)
+  if (values.length === 0) return ''
+  if (values.length === 1) return `0,${y(values[0] ?? 0)} ${W},${y(values[0] ?? 0)}`
+  const step = W / (values.length - 1)
+  return values.map((v, i) => `${(i * step).toFixed(2)},${y(v)}`).join(' ')
+}
+
+function Sparkline({
+  label,
+  values,
+  cursorX,
+  color,
+}: {
+  label: string
+  values: readonly number[]
+  cursorX: number
+  color: string
+}): ReactElement {
+  return (
+    <div className="sparkline-row">
+      <span className="sparkline-label">{label}</span>
+      <svg
+        className="sparkline-svg"
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={`${label} の時系列`}
+      >
+        <polyline points={toPoints(values, H)} fill="none" stroke={color} strokeWidth={1.2} />
+        <line x1={cursorX} y1={0} x2={cursorX} y2={H} stroke="#1f6feb" strokeWidth={0.8} />
+      </svg>
+    </div>
+  )
+}
+
+/** Simulation 時系列パネル（F7、docs/ui_design.md §2） */
+export function TimelinePanel({
+  model,
+  displayTick,
+}: {
+  model: PlaybackModel
+  displayTick: number
+}): ReactElement {
+  const series = useMemo(() => {
+    const laughter: number[] = []
+    const warmth: number[] = []
+    const attention: number[] = []
+    const tension: number[] = []
+    const fatigue: number[] = []
+    for (const p of model.timeline) {
+      laughter.push(p.roomLaughterLevel)
+      warmth.push(p.roomWarmth)
+      attention.push(p.collectiveAttention)
+      tension.push(p.collectiveTension)
+      fatigue.push(p.roomFatigue)
+    }
+    return { laughter, warmth, attention, tension, fatigue }
+  }, [model.timeline])
+
+  const n = model.timeline.length
+  const cursorX = n > 1 ? (Math.min(displayTick, n - 1) / (n - 1)) * W : 0
+  const eventMarks = useMemo(
+    () =>
+      model.durationSeconds > 0
+        ? model.events.map((e) => ({ id: e.id, x: (e.startTime / model.durationSeconds) * W }))
+        : [],
+    [model.events, model.durationSeconds],
+  )
+
+  return (
+    <div className="setup-panel timeline-panel" aria-labelledby="timeline-heading">
+      <h3 id="timeline-heading">時系列</h3>
+
+      <div className="laughter-chart">
+        <span className="sparkline-label">会場の笑い量</span>
+        <svg
+          className="laughter-svg"
+          viewBox={`0 0 ${W} ${MAIN_H}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label="会場の笑い量の時系列"
+        >
+          {eventMarks.map((m) => (
+            <line key={m.id} x1={m.x} y1={0} x2={m.x} y2={MAIN_H} stroke="#e1e6ea" strokeWidth={0.6} />
+          ))}
+          <polyline
+            points={toPoints(series.laughter, MAIN_H)}
+            fill="none"
+            stroke="#dc2626"
+            strokeWidth={1.4}
+          />
+          <line x1={cursorX} y1={0} x2={cursorX} y2={MAIN_H} stroke="#1f6feb" strokeWidth={1} />
+        </svg>
+      </div>
+
+      <Sparkline label="roomWarmth" values={series.warmth} cursorX={cursorX} color="#ea580c" />
+      <Sparkline label="collectiveAttention" values={series.attention} cursorX={cursorX} color="#1a7f37" />
+      <Sparkline label="collectiveTension" values={series.tension} cursorX={cursorX} color="#8250df" />
+      <Sparkline label="roomFatigue" values={series.fatigue} cursorX={cursorX} color="#57606a" />
+    </div>
+  )
+}
