@@ -1,0 +1,59 @@
+import type { ReactElement } from 'react'
+import type { McMetricKey, MonteCarloResult } from '../../simulation/monteCarlo'
+import { MC_METRIC_BY_KEY } from './monteCarloFormat'
+
+/** 個別 run 一覧に出す代表指標（seed の再現に十分な少数） */
+const PREVIEW_KEYS: McMetricKey[] = ['meanExpressedLaughRate', 'laughDensity', 'maximumLaughPeak']
+
+/**
+ * 個別 run 一覧（docs/ui_design.md §4）。seed をクリックすると config へ転送して Setup へ遷移し、
+ * その seed の単発シミュレーションを再現できる（分布のどの run を掘り下げるかの導線）。
+ */
+export function McRunList({
+  result,
+  onTransferSeed,
+}: {
+  result: MonteCarloResult
+  onTransferSeed: (seed: number) => void
+}): ReactElement {
+  return (
+    <div className="table-scroll mc-run-list-scroll">
+      <table className="data-table mc-run-list">
+        <caption className="visually-hidden">個別 run 一覧（seed クリックで Setup へ転送）</caption>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">seed</th>
+            {PREVIEW_KEYS.map((key) => (
+              <th key={key} scope="col">
+                {MC_METRIC_BY_KEY[key].label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {result.seeds.map((seed, i) => (
+            <tr key={seed}>
+              <td className="mono">{i + 1}</td>
+              <td>
+                <button
+                  type="button"
+                  className="linklike mc-seed-button mono"
+                  aria-label={`seed ${seed} を Setup に転送して単発再現`}
+                  onClick={() => onTransferSeed(seed)}
+                >
+                  {seed}
+                </button>
+              </td>
+              {PREVIEW_KEYS.map((key) => (
+                <td key={key} className="mono">
+                  {MC_METRIC_BY_KEY[key].format(result.perRun[key][i])}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

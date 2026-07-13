@@ -384,3 +384,34 @@ UX/堅牢性 2 件・テスト品質 6 件・文書 1 件。
   portal 化が必要。nit）、(2) Simulation と Results がそれぞれ engine をフル実行し共有キャッシュが
   無い（アクティブ画面のみ実行のため同時実行ではないが、タブ切替で再実行。実行状態の共有ストア化は
   後続の最適化候補。minor/性能）。
+
+## DV23. Monte Carlo 画面（S12）の UI 設計判断（S12、2026-07-13）
+
+product_spec F12/F13・ui_design §4 を UI 層で実装するにあたり、設計書に明記のない実装判断を確定した。
+
+- **進捗・中断のためのインクリメンタル再構成**: ui_design §4 は「進捗バー（run 単位、中断可）」を
+  要求するが、S8 の `runMonteCarlo` / `compareConditions` は全 run を**一括同期実行**するため UI を
+  ブロックし進捗・中断を出せない。そこで S8 の exported プリミティブ（`deriveRunSeed` /
+  `runSimulation` / `extractRunMetrics` / `distributionStats`）を run 単位で駆動し、run ごとに
+  `setTimeout(0)` でイベントループへ譲る薄いドライバ `monteCarloRun.ts` を feature 層に置いた。
+  統計・ペア差分ロジックは S8 を流用（再実装しない）。**忠実性は等価テストで担保**: 中断せず完走した
+  結果は `runMonteCarlo` / `compareConditions` と deepEqual（`monteCarloRun.test.ts`）。
+  中断時は完了分だけで集計し「M / N run で停止」と明示する（silent truncation を避ける）。
+- **MC 状態の永続化ストア**: App は「アクティブな 1 画面のみ」描画し他画面はアンマウントするため、
+  MC 状態をコンポーネント state に置くとタブ切替で失われる。特に A/B 比較は「A を凍結 → Setup で B を
+  定義 → 戻って比較」とタブをまたぐ。凍結条件 A・直近結果・入力値（実行回数 / base seed）を App 直下の
+  `MonteCarloProvider`（useReducer + Context、configStore と同型）に保持する。この保持がないと
+  「条件変更バナー」も別画面で編集して戻った際に機能しない。
+- **画面間プログラム遷移**: 「個別 run の seed をクリックして Setup へ転送し単発再現」のため、
+  タブ以外の遷移経路が必要。App が `setActiveScreen` を値に持つ軽量 `NavigationProvider` を追加し、
+  `useNavigate()` で任意コンポーネントから遷移できるようにした。
+- **条件指紋（conditionDigest）は UI 層専用**: 「現在の条件と異なる結果です」判定のため、条件
+  （script / 観客プリセット・人数 / 会場 / 係数）を FNV-1a hex で指紋化する。base seed・実行回数は
+  「条件」でなく実行パラメータのため指紋に含めない（それらの変更は別途 stale 判定に含める）。この
+  指紋はモデル成果物ではなく変更検知専用（result に載る coefficientsHash とは別物）。
+- **「成功率」語の不使用**: ui_design §4 に従い「成功率」という語を UI・ドキュメントで使わず、分布
+  （平均 / 中央値 / SD / p10-p90 + ヒストグラム）として提示する（テストで語の不在を機械検査）。
+- **性能（実測）**: MC の計算コストは S8 の `runSimulation`（S12 で不変）に支配される。ven_large_hall・
+  RUSUBAN・200 run で size=60→約 5.6s（27.8ms/run）、size=200→約 18.7s（93.7ms/run）、
+  size=300→約 28.6s（142.9ms/run）。大規模×最大回数は数十秒だが、進捗バー＋中断で明示的操作として
+  許容範囲（既定の 30〜60 人・30〜60 run なら数秒）。共有結果キャッシュの導入は後続の最適化候補。

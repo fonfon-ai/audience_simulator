@@ -7,6 +7,8 @@ import { ResultsScreen } from '../features/results/ResultsScreen'
 import { SetupScreen } from '../features/setup/SetupScreen'
 import { SimulationScreen } from '../features/simulation/SimulationScreen'
 import { ConfigProvider } from './store/configStore'
+import { NavigationProvider } from './navigation'
+import { MonteCarloProvider } from '../features/monteCarlo/monteCarloStore'
 import { SCREEN_TABS, type ScreenId } from './screens'
 
 const SCREEN_COMPONENTS: Record<ScreenId, ComponentType> = {
@@ -23,20 +25,24 @@ export default function App(): ReactElement {
 
   return (
     <ConfigProvider>
-      <div className="app">
-        <header className="app-header">
-          <div>
-            <h1 className="app-title">Comedy Audience Simulator</h1>
-            <p className="app-subtitle">Hypothesis-driven audience reaction simulation</p>
+      <MonteCarloProvider>
+        <NavigationProvider navigate={setActiveScreen}>
+          <div className="app">
+            <header className="app-header">
+              <div>
+                <h1 className="app-title">Comedy Audience Simulator</h1>
+                <p className="app-subtitle">Hypothesis-driven audience reaction simulation</p>
+              </div>
+              <span className="app-status-badge">MVP implementation in progress</span>
+            </header>
+            <TabNav tabs={SCREEN_TABS} activeScreen={activeScreen} onSelect={setActiveScreen} />
+            <main className="app-main">
+              <ActiveScreen />
+            </main>
+            <AppFooter />
           </div>
-          <span className="app-status-badge">MVP implementation in progress</span>
-        </header>
-        <TabNav tabs={SCREEN_TABS} activeScreen={activeScreen} onSelect={setActiveScreen} />
-        <main className="app-main">
-          <ActiveScreen />
-        </main>
-        <AppFooter />
-      </div>
+        </NavigationProvider>
+      </MonteCarloProvider>
     </ConfigProvider>
   )
 }

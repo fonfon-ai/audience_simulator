@@ -128,8 +128,11 @@ export function classifyReaction(reaction: AudienceReaction): ReactionClass {
   }
 }
 
-/** config を解決して RunSimulationInput にする（プリセット未解決なら例外）。 */
-function resolveCoefficients(config: SimulationConfig): ModelCoefficients {
+/**
+ * config を解決して係数にする（coefficientsOverride をトップレベル浅マージ）。
+ * Monte Carlo（S12）でも同一解決を使うため export する。
+ */
+export function resolveCoefficients(config: SimulationConfig): ModelCoefficients {
   // coefficientsOverride は Partial<ModelCoefficients>（トップレベル各グループ任意・グループ内は完全指定）。
   // 既定は空（A17）。存在する場合のみトップレベルを浅くマージする。
   if (config.coefficientsOverride === undefined) return defaultCoefficients

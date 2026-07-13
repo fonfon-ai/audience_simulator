@@ -1158,3 +1158,216 @@ body {
 .about-screen li {
   margin: 0.2rem 0;
 }
+
+/* --- Monte Carlo 画面 (S12) --- */
+.mc-screen p {
+  max-width: 60rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mc-mode-toggle {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.mc-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-bottom: 0.4rem;
+}
+
+.mc-inputs .field {
+  max-width: 12rem;
+}
+
+.mc-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.6rem 0;
+  padding: 0.4rem 0.6rem;
+  background: #f0f6ff;
+  border: 1px solid #b6d2f2;
+  border-radius: 6px;
+}
+
+.mc-progress progress {
+  flex: 1;
+  min-width: 8rem;
+  height: 0.9rem;
+}
+
+.mc-stale-banner {
+  margin: 0.6rem 0;
+  padding: 0.5rem 0.7rem;
+  background: #fff4e5;
+  border: 1px solid #f0c36d;
+  border-left: 4px solid #d4a72c;
+  border-radius: 6px;
+  color: #7a5300;
+  font-size: 0.85rem;
+}
+
+.mc-results {
+  margin-top: 1rem;
+}
+
+/* 汎用データテーブル（Results の指標表と同じ体裁） */
+.data-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.8rem;
+}
+
+.data-table th,
+.data-table td {
+  border: 1px solid #e1e6ea;
+  padding: 0.2rem 0.4rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  background: #f6f8fa;
+}
+
+.data-table td.mono,
+.data-table th.mono {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-metric-name {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.mc-diff {
+  font-weight: 600;
+}
+
+.mc-histogram-block {
+  margin: 1rem 0;
+}
+
+.mc-metric-select {
+  max-width: 16rem;
+  margin-bottom: 0.4rem;
+}
+
+.mc-histogram {
+  margin: 0;
+  border: 1px solid #e1e6ea;
+  border-radius: 6px;
+  padding: 0.5rem;
+  max-width: 32rem;
+}
+
+.mc-histogram figcaption {
+  font-size: 0.8rem;
+  color: #57606a;
+  margin-bottom: 0.3rem;
+}
+
+.mc-histogram-svg {
+  width: 100%;
+  height: auto;
+}
+
+.mc-histogram-bar {
+  fill: #4c8bf5;
+}
+
+.mc-histogram-bar:hover {
+  fill: #1f6feb;
+}
+
+.mc-axis {
+  stroke: #b6c2cf;
+  stroke-width: 1;
+}
+
+.mc-axis-label {
+  font-size: 11px;
+  fill: #57606a;
+}
+
+.mc-runlist-block {
+  margin-top: 1rem;
+}
+
+.mc-runlist-block h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.mc-run-list-scroll {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.mc-seed-button {
+  color: #1f6feb;
+}
+
+.mc-ab {
+  margin-top: 1.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e1e6ea;
+}
+
+.mc-ab-steps {
+  font-size: 0.83rem;
+  color: #57606a;
+  margin: 0.3rem 0 0.6rem;
+  padding-left: 1.2rem;
+}
+
+.mc-ab-conditions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.mc-ab-condition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.mc-ab-tag {
+  font-weight: 600;
+  background: #eef1f4;
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+}
+
+.mc-ab-caveat {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.7rem;
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  border-left: 4px solid #57606a;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
