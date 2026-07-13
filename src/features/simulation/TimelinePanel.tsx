@@ -5,6 +5,16 @@ const W = 100
 const H = 28
 const MAIN_H = 44
 
+// 時系列の系列色。src/index.css の --series-* トークンと一致させ、色相をはっきり分ける。
+// （SVG の stroke 属性は CSS 変数 var() を確実には解決しないため、同値の定数で持つ）
+const SERIES_LAUGHTER = '#e11d48' // 会場の笑い量（ヒーロー）: 鮮やかな赤
+const SERIES_WARMTH = '#ea7a0c' // roomWarmth: 橙
+const SERIES_ATTENTION = '#1a7f37' // collectiveAttention: 緑
+const SERIES_TENSION = '#7c3aed' // collectiveTension: 菫
+const SERIES_FATIGUE = '#475569' // roomFatigue: 濃いスレート
+const CURSOR = '#1f6feb' // 再生カーソル（アクセント青）
+const EVENT_MARK = '#e1e6ea' // イベント目盛（薄い罫線）
+
 /** 0..1 の系列を viewBox 0..W × 0..height の polyline points 文字列にする（y 反転・上下クランプ） */
 function toPoints(values: readonly number[], height: number): string {
   const y = (v: number): string => (height - Math.max(0, Math.min(1, v)) * height).toFixed(2)
@@ -35,8 +45,8 @@ function Sparkline({
         role="img"
         aria-label={`${label} の時系列`}
       >
-        <polyline points={toPoints(values, H)} fill="none" stroke={color} strokeWidth={1.2} />
-        <line x1={cursorX} y1={0} x2={cursorX} y2={H} stroke="#1f6feb" strokeWidth={0.8} />
+        <polyline points={toPoints(values, H)} fill="none" stroke={color} strokeWidth={1.4} />
+        <line x1={cursorX} y1={0} x2={cursorX} y2={H} stroke={CURSOR} strokeWidth={0.8} />
       </svg>
     </div>
   )
@@ -96,22 +106,22 @@ export function TimelinePanel({
           aria-label="会場の笑い量の時系列"
         >
           {eventMarks.map((m) => (
-            <line key={m.id} x1={m.x} y1={0} x2={m.x} y2={MAIN_H} stroke="#e1e6ea" strokeWidth={0.6} />
+            <line key={m.id} x1={m.x} y1={0} x2={m.x} y2={MAIN_H} stroke={EVENT_MARK} strokeWidth={0.6} />
           ))}
           <polyline
             points={toPoints(series.laughter, MAIN_H)}
             fill="none"
-            stroke="#dc2626"
-            strokeWidth={1.4}
+            stroke={SERIES_LAUGHTER}
+            strokeWidth={1.6}
           />
-          <line x1={cursorX} y1={0} x2={cursorX} y2={MAIN_H} stroke="#1f6feb" strokeWidth={1} />
+          <line x1={cursorX} y1={0} x2={cursorX} y2={MAIN_H} stroke={CURSOR} strokeWidth={1} />
         </svg>
       </div>
 
-      <Sparkline label="roomWarmth" values={series.warmth} cursorX={cursorX} color="#ea580c" />
-      <Sparkline label="collectiveAttention" values={series.attention} cursorX={cursorX} color="#1a7f37" />
-      <Sparkline label="collectiveTension" values={series.tension} cursorX={cursorX} color="#8250df" />
-      <Sparkline label="roomFatigue" values={series.fatigue} cursorX={cursorX} color="#57606a" />
+      <Sparkline label="roomWarmth" values={series.warmth} cursorX={cursorX} color={SERIES_WARMTH} />
+      <Sparkline label="collectiveAttention" values={series.attention} cursorX={cursorX} color={SERIES_ATTENTION} />
+      <Sparkline label="collectiveTension" values={series.tension} cursorX={cursorX} color={SERIES_TENSION} />
+      <Sparkline label="roomFatigue" values={series.fatigue} cursorX={cursorX} color={SERIES_FATIGUE} />
     </div>
   )
 }
