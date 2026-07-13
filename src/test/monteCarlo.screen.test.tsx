@@ -124,4 +124,53 @@ describe('Monte Carlo 画面（F12/F13）', () => {
     fireEvent.click(screen.getByRole('button', { name: /A と B を比較/ }))
     expect(await screen.findByText('差分 (B−A)')).toBeInTheDocument()
   })
+
+  it('分布実行後に base seed を変えると stale バナーが出る（F13・seed トリガ）', async () => {
+    renderScreen({ size: 5, runs: 2 })
+    fireEvent.click(screen.getByRole('button', { name: /分布を実行/ }))
+    await screen.findByRole('heading', { name: '分布として集計した結果' })
+    fireEvent.change(screen.getByLabelText('base seed'), { target: { value: '777' } })
+    expect(await screen.findByText(/現在の条件と異なる結果です/)).toBeInTheDocument()
+  })
+
+  it('分布実行後に実行回数を変えると stale バナーが出る（F13・run 数トリガ）', async () => {
+    renderScreen({ size: 5, runs: 2 })
+    fireEvent.click(screen.getByRole('button', { name: /分布を実行/ }))
+    await screen.findByRole('heading', { name: '分布として集計した結果' })
+    fireEvent.change(screen.getByLabelText('実行回数'), { target: { value: '4' } })
+    expect(await screen.findByText(/現在の条件と異なる結果です/)).toBeInTheDocument()
+  })
+
+  it('A/B 比較後に B を変えると比較の stale バナーが出る（F13・A/B）', async () => {
+    renderScreen({ size: 5, runs: 2 })
+    fireEvent.click(screen.getByRole('button', { name: 'A/B 比較' }))
+    fireEvent.click(screen.getByRole('button', { name: '現在の条件を A として固定' }))
+    fireEvent.click(screen.getByRole('button', { name: /A と B を比較/ }))
+    await screen.findByText('差分 (B−A)')
+    expect(screen.queryByText(/現在の条件（B）と異なる比較結果です/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByText('probe-size+')) // B を変更
+    expect(await screen.findByText(/現在の条件（B）と異なる比較結果です/)).toBeInTheDocument()
+  })
+
+  it('A≠B の比較では符号付きの非 0 差分が少なくとも 1 つ描画される（F13・符号/粒度）', async () => {
+    renderScreen({ size: 5, runs: 3 })
+    fireEvent.click(screen.getByRole('button', { name: 'A/B 比較' }))
+    fireEvent.click(screen.getByRole('button', { name: '現在の条件を A として固定' }))
+    fireEvent.click(screen.getByText('probe-size+')) // B の観客を増やして A≠B にする
+    fireEvent.click(screen.getByRole('button', { name: /A と B を比較/ }))
+    await screen.findByText('差分 (B−A)')
+    const diffs = Array.from(document.querySelectorAll('.mc-diff')).map((e) => e.textContent ?? '')
+    expect(diffs.some((t) => /^[+-]/.test(t))).toBe(true)
+  })
+
+  it('実行中に中断でき「中断しました（M / N run）」を表示する（進捗/中断 UI）', async () => {
+    renderScreen({ size: 40, runs: 8 })
+    fireEvent.click(screen.getByRole('button', { name: /分布を実行/ }))
+    // 実行開始直後は running=true が同期反映され、進捗バーと中断ボタンが出る
+    expect(document.querySelector('progress')).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '中断' }))
+    // 完了分（1 run）で確定し、中断メッセージが出る
+    await screen.findByRole('heading', { name: '分布として集計した結果' })
+    expect(screen.getByText(/中断しました（1 \/ 8 run/)).toBeInTheDocument()
+  })
 })

@@ -33,7 +33,10 @@ export function McRunList({
         </thead>
         <tbody>
           {result.seeds.map((seed, i) => (
-            <tr key={seed}>
+            // 行の同一性は run 番号 i そのもの（一覧は結果ごとに丸ごと差し替わり並び替え・挿入は無い）。
+            // seed をキーにすると deriveRunSeed の稀な衝突で重複キーになりうる（S12 レビュー #7）。
+            // eslint-disable-next-line react/no-array-index-key
+            <tr key={i}>
               <td className="mono">{i + 1}</td>
               <td>
                 <button

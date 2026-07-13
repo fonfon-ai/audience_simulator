@@ -31,24 +31,26 @@ export function McComparison({ comparison }: { comparison: ConditionComparison }
           <tbody>
             {MC_METRICS.map((m) => {
               const c = comparison.comparisons[m.key]
+              // 差分・不確実性は高粒度整形（率系の小さな差が整数 % で 0% に潰れないように）。
+              // 符号は対称: 正のみ手前に '+' を付け、負は formatDiff 側の '-' に任せる（+0% と 0% の非対称を解消）。
               const diffLabel =
                 c.diffMean === null
                   ? '—'
-                  : `${c.diffMean > 0 ? '+' : ''}${m.format(c.diffMean)}`
+                  : `${c.diffMean > 0 ? '+' : ''}${m.formatDiff(c.diffMean)}`
               return (
                 <tr key={m.key}>
                   <th scope="row" className="mc-metric-name">
                     {m.label}
                     <MetricInfoTip label={m.label} info={m.info} />
                   </th>
-                  <td className="mono">{m.format(c.a.mean)}</td>
-                  <td className="mono">{m.format(c.b.mean)}</td>
+                  <td className="mono">{m.formatDiff(c.a.mean)}</td>
+                  <td className="mono">{m.formatDiff(c.b.mean)}</td>
                   <td className="mono mc-diff">{diffLabel}</td>
-                  <td className="mono">{m.format(c.diffSd)}</td>
+                  <td className="mono">{m.formatDiff(c.diffSd)}</td>
                   <td className="mono">
                     {c.diffP10 === null || c.diffP90 === null
                       ? '—'
-                      : `[${m.format(c.diffP10)}, ${m.format(c.diffP90)}]`}
+                      : `[${m.formatDiff(c.diffP10)}, ${m.formatDiff(c.diffP90)}]`}
                   </td>
                 </tr>
               )

@@ -122,7 +122,10 @@ export function mcReducer(state: McState, action: McAction): McState {
     case 'clearSingle':
       return { ...state, single: null }
     case 'freezeA':
-      return { ...state, frozenA: action.frozenA }
+      // A を（再）凍結したら既存の比較結果は無効化する（clearA と対称）。これがないと、比較表示後に
+      // A を現在条件へ再凍結したとき、A パネル（新 A）と比較表（旧 A の aSummary）が食い違ったまま
+      // stale バナーも出ない不整合が残る（S12 レビュー #1/#6）。比較は frozenA と必ず一致させる。
+      return { ...state, frozenA: action.frozenA, comparison: null }
     case 'clearA':
       return { ...state, frozenA: null, comparison: null }
     case 'setComparison':

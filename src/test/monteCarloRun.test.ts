@@ -146,11 +146,14 @@ describe('conditionDigest', () => {
     if (r2.ok) expect(conditionDigest(r2.condition)).not.toBe(d0)
   })
 
-  it('base seed は条件指紋に含めない（実行パラメータであり条件ではない）', () => {
-    const r = resolveRunCondition(makeDefaultConfig())
-    if (!r.ok) throw new Error('resolve failed')
-    // digest は condition のみに依存し seed を含まない
-    expect(conditionDigest(r.condition)).toBe(conditionDigest(r.condition))
+  it('config.seed の変更は条件指紋を変えない（seed は実行パラメータで条件ではない・F13）', () => {
+    const base = makeDefaultConfig()
+    const reseeded = makeDefaultConfig()
+    reseeded.seed = base.seed + 98765 // 単発 seed のみ変更（RunCondition フィールドは同一）
+    const rb = resolveRunCondition(base)
+    const rr = resolveRunCondition(reseeded)
+    if (!rb.ok || !rr.ok) throw new Error('resolve failed')
+    expect(conditionDigest(rr.condition)).toBe(conditionDigest(rb.condition))
   })
 })
 

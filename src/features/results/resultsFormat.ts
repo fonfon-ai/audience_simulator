@@ -10,6 +10,14 @@ export function pct(value: number | null | undefined): string {
   return value == null ? '—' : `${Math.round(value * 100)}%`
 }
 
+/**
+ * 0..1 を小数 1 桁の % 表記（null は「—」）。整数 % だと潰れる小さな差
+ * （A/B ペア差分・SD・パーセンタイル）を残すための高粒度版。
+ */
+export function pct1(value: number | null | undefined): string {
+  return value == null ? '—' : `${(value * 100).toFixed(1)}%`
+}
+
 /** 数値を小数 n 桁（null は「—」） */
 export function num(value: number | null | undefined, digits = 2): string {
   return value == null ? '—' : value.toFixed(digits)

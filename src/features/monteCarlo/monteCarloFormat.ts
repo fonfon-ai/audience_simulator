@@ -4,15 +4,22 @@
  * meanExpressedLaughRate だけ辞書を足す。「成功率」という語は用いない（分布として提示）。
  */
 import type { McMetricKey } from '../../simulation/monteCarlo'
-import { num, pct, sec, SCRIPT_METRIC_INFO, type MetricInfo } from '../results/resultsFormat'
+import { num, pct, pct1, sec, SCRIPT_METRIC_INFO, type MetricInfo } from '../results/resultsFormat'
 
 export interface McMetricDef {
   key: McMetricKey
   label: string
-  /** 値の整形（% / 秒 / 実数） */
+  /** 値の整形（% / 秒 / 実数）。統計表・run 一覧の見やすさ優先。 */
   format: (value: number | null | undefined) => string
+  /**
+   * A/B ペア差分列（差分 / SD / p10-p90）向けの高粒度整形。率系は小数 1 桁 %、
+   * それ以外は format と同じ（既に小数 3 桁 / 0.1s 精度）。分散減少で拾う小さな差を潰さない。
+   */
+  formatDiff: (value: number | null | undefined) => string
   info: MetricInfo
 }
+
+const num3 = (v: number | null | undefined): string => num(v, 3)
 
 const MEAN_EXPRESSED_INFO: MetricInfo = {
   meaning: '公演全体で平均どれくらいの観客が表出して笑ったか（イベント平均の表出率）。',
@@ -23,32 +30,35 @@ const MEAN_EXPRESSED_INFO: MetricInfo = {
 
 /** MC で集計・表示する 11 指標の定義（表示順。分布・A/B の共通ラベル源） */
 export const MC_METRICS: McMetricDef[] = [
-  { key: 'meanExpressedLaughRate', label: '平均表出笑い率', format: pct, info: MEAN_EXPRESSED_INFO },
-  { key: 'laughDensity', label: '笑い密度', format: (v) => num(v, 3), info: SCRIPT_METRIC_INFO.laughDensity },
-  { key: 'timeToFirstLaugh', label: 'つかみ時刻', format: sec, info: SCRIPT_METRIC_INFO.timeToFirstLaugh },
-  { key: 'maximumLaughPeak', label: '最大ピーク', format: pct, info: SCRIPT_METRIC_INFO.maximumLaughPeak },
+  { key: 'meanExpressedLaughRate', label: '平均表出笑い率', format: pct, formatDiff: pct1, info: MEAN_EXPRESSED_INFO },
+  { key: 'laughDensity', label: '笑い密度', format: num3, formatDiff: num3, info: SCRIPT_METRIC_INFO.laughDensity },
+  { key: 'timeToFirstLaugh', label: 'つかみ時刻', format: sec, formatDiff: sec, info: SCRIPT_METRIC_INFO.timeToFirstLaugh },
+  { key: 'maximumLaughPeak', label: '最大ピーク', format: pct, formatDiff: pct1, info: SCRIPT_METRIC_INFO.maximumLaughPeak },
   {
     key: 'sustainedLaughterDuration',
     label: '最長持続',
     format: sec,
+    formatDiff: sec,
     info: SCRIPT_METRIC_INFO.sustainedLaughterDuration,
   },
-  { key: 'longestDrySpell', label: '最長中だるみ', format: sec, info: SCRIPT_METRIC_INFO.longestDrySpell },
-  { key: 'setupEfficiency', label: 'フリ効率', format: (v) => num(v, 3), info: SCRIPT_METRIC_INFO.setupEfficiency },
-  { key: 'callbackLift', label: 'callback 寄与', format: (v) => num(v, 3), info: SCRIPT_METRIC_INFO.callbackLift },
+  { key: 'longestDrySpell', label: '最長中だるみ', format: sec, formatDiff: sec, info: SCRIPT_METRIC_INFO.longestDrySpell },
+  { key: 'setupEfficiency', label: 'フリ効率', format: num3, formatDiff: num3, info: SCRIPT_METRIC_INFO.setupEfficiency },
+  { key: 'callbackLift', label: 'callback 寄与', format: num3, formatDiff: num3, info: SCRIPT_METRIC_INFO.callbackLift },
   {
     key: 'escalationStrength',
     label: '畳みかけ強度',
-    format: (v) => num(v, 3),
+    format: num3,
+    formatDiff: num3,
     info: SCRIPT_METRIC_INFO.escalationStrength,
   },
   {
     key: 'pacingVariation',
     label: 'テンポ揺らぎ',
-    format: (v) => num(v, 3),
+    format: num3,
+    formatDiff: num3,
     info: SCRIPT_METRIC_INFO.pacingVariation,
   },
-  { key: 'endingLift', label: '尻上がり度', format: (v) => num(v, 3), info: SCRIPT_METRIC_INFO.endingLift },
+  { key: 'endingLift', label: '尻上がり度', format: num3, formatDiff: num3, info: SCRIPT_METRIC_INFO.endingLift },
 ]
 
 function indexMetrics(): Record<McMetricKey, McMetricDef> {

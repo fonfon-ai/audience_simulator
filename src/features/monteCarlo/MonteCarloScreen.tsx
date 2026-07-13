@@ -215,8 +215,15 @@ export function MonteCarloScreen(): ReactElement {
       ) : null}
 
       {runner.running && runner.progress !== null ? (
-        <div className="mc-progress" role="status" aria-live="polite">
-          <progress value={runner.progress.completed} max={runner.progress.total} />
+        // 進捗テキストは live region にしない: run ごとに更新されるため polite でも最大 200 回
+        // 連続アナウンスして他の内容を埋もれさせる（S12 レビュー #9）。progress 要素（progressbar
+        // ロール）が値を保持し、スクリーンリーダーは必要時に読み取れる。
+        <div className="mc-progress">
+          <progress
+            value={runner.progress.completed}
+            max={runner.progress.total}
+            aria-label={`実行の進捗（${runner.progress.completed} / ${runner.progress.total} run）`}
+          />
           <span className="mono">
             実行中 {runner.progress.completed} / {runner.progress.total} run
           </span>
