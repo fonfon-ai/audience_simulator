@@ -311,7 +311,7 @@ export const SCRIPT_PRESET_NEKOJITA: ScriptPreset = {
       { id: NEKO_TSU, name: 'やまと', role: 'tsukkomi', basePopularity: 0.4 },
     ],
     events: [
-      ev('evt_n01', 0, 8, NEKO_TSU, 'setup', 'どうもー、ハーフムーンです。お願いします。あの、僕、実は猫舌でして。', {
+      ev('evt_n01', 0, 8, NEKO_TSU, 'setup', 'どうもー、お願いします。あの、僕、実は猫舌でして。', {
         comprehensibility: 1,
         relatability: 0.5,
       }),
@@ -618,7 +618,7 @@ export const SCRIPT_PRESET_WAITER: ScriptPreset = {
         comprehensibility: 1,
         relatability: 0.4,
       }),
-      ev('evt_c02', 8, 7, CONTE_TEN, 'premise', 'まず基本な。「お客様は神様です」。これだけは絶対忘れんように。', {
+      ev('evt_c02', 8, 7, CONTE_TEN, 'premise', 'まず基本な。うちの店では「お客様が主役」や。これだけは絶対忘れんように。', {
         comprehensibility: 1,
         relatability: 0.5,
         tensionBuild: 0.2,
@@ -751,7 +751,7 @@ export const SCRIPT_PRESET_WAITER: ScriptPreset = {
         comprehensibility: 1,
         cognitiveLoad: 0,
       }),
-      ev('evt_c18', 98, 7, CONTE_TEN, 'escalation', 'ええか、さっきの「お客様は神様」、あれは比喩やぞ。拝むなよ、絶対。', {
+      ev('evt_c18', 98, 7, CONTE_TEN, 'escalation', 'ええか、さっきの「お客様が主役」、あれは比喩やぞ。拝むなよ、絶対。', {
         incongruity: 0.5,
         surprise: 0.4,
         comprehensibility: 1,
@@ -819,7 +819,7 @@ export const SCRIPT_PRESET_WAITER: ScriptPreset = {
         7,
         CONTE_SHIN,
         'reveal',
-        '（深々と拝みながら）いらっしゃいませ、神様。',
+        '（深々と拝みながら）いらっしゃいませ、主役。',
         {
           incongruity: 0.8,
           surprise: 0.75,
@@ -838,7 +838,7 @@ export const SCRIPT_PRESET_WAITER: ScriptPreset = {
         8,
         CONTE_TEN,
         'reveal',
-        '俺は店長や！神様やないわ！……まあ、その全力さは買うたるわ。採用！',
+        '俺は店長や！主役やないわ！……まあ、その全力さは買うたるわ。採用！',
         { incongruity: 0.7, surprise: 0.55, comprehensibility: 1, reliefPotential: 0.75 },
         { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.7 },
         ['evt_c26'],
