@@ -91,20 +91,26 @@ export function AboutScreen(): ReactElement {
       </p>
       <ul>
         <li>
-          <code>{MODEL_VERSION}</code>（現行）— 会場の笑い量および判定を「表出している観客の比率」ベースへ統一
-          （DV17）。反応パイプライン・三層指標・Monte Carlo を含む MVP モデル。
+          <code>{MODEL_VERSION}</code>（現行, S11）— ScriptMetrics の判定軸を「平均表出強度」から
+          「表出者比率（笑っている観客の割合）」へ変更し laughThresholdFraction を 0.10 に較正（DV17）。
         </li>
         <li>
-          <code>cas-model-0.3.2</code> — 会場の笑い成立しきい値 roomLaughThreshold を較正（0.15 → 0.02）。
+          <code>cas-model-0.3.2</code>（S7）— ScriptMetrics 専用の会場笑い量しきい値 roomLaughThreshold を
+          0.15 → 0.02 に較正（メトリクス専用でシミュレーション動特性は不変。DV17）。
         </li>
         <li>
-          <code>cas-model-0.3.1</code> — 反応式の係数の重複（×0.5）を是正（patch）。
+          <code>cas-model-0.3.1</code>（S6 レビュー）— comprehensionLoad 蓄積の係数バグを是正
+          （×0.5 を除去、patch。DV16）。
         </li>
         <li>
-          <code>cas-model-0.3.0</code> — ScriptMetrics 係数を追加（恣意的初期値）。
+          <code>cas-model-0.3.0</code>（S6）— Stage 7〜10・engine・演者フィードバック実装に伴う係数追加
+          （soc / venue / state / performer。DV15）。
         </li>
         <li>
-          <code>cas-model-0.2.0</code> — 反応パイプライン係数の初期定義。
+          <code>cas-model-0.2.0</code>（S5）— 反応パイプライン実装に伴う係数追加（perc / amu / expr の一部。DV13）。
+        </li>
+        <li>
+          <code>cas-model-0.1.0</code>（S2）— 初期値（simulation_model.md §9 のまま）。
         </li>
       </ul>
 
