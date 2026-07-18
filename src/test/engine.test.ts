@@ -769,6 +769,42 @@ describe('engine: 伝播 0 / 最大', () => {
     expect(Math.max(...rates)).toBeLessThan(0.75)
     expect(overall).toBeLessThan(0.5)
   })
+
+  it('判別力: 高 amusement 下で contagionCeiling が実際に binding し、撤去すると全員笑いへ退化する', () => {
+    // 上の zeroFv テストは amusement≈0 の regime で socialBoost の生和が小さく、ceiling が
+    // 一度も binding しない（ceiling を撤去しても pass する）。ここでは強いネタ（strongFv）×
+    // 親密な会場 × 演者ファン（makeDenseEngineInput）で各観客に十分な amusement を与え、社会項を
+    // 最大重み（localWeight/globalWeight/trustWeight=1）にして生和 localTerm+globalTerm+trustTerm が
+    // ceiling(0.35) を超える regime を作る。ceiling の有無だけを変えた 2 ラン比較で:
+    //   (1) ceiling ありでは全員笑いに崩壊しない（§8: 伝播最大でも自明な全員笑いにならない）
+    //   (2) ceiling を外すと表出が有意に増える = ceiling が実際に binding していた証拠
+    //   (3) ceiling を外すと全員笑い（max≈1）へ退化する
+    // → social.ts の `Math.min(…, coeff.contagionCeiling)` を素の和に置換すると、下の 2 ランが
+    //   同一化して差 (2) が消え、`noCeil.overall > ceil.overall + 0.1` が fail する（判別力）。
+    const socMax = { localWeight: 1, globalWeight: 1, trustWeight: 1 }
+    const withCeiling: ModelCoefficients = { ...C, soc: { ...C.soc, ...socMax } }
+    const withoutCeiling: ModelCoefficients = {
+      ...C,
+      soc: { ...C.soc, ...socMax, contagionCeiling: Number.POSITIVE_INFINITY },
+    }
+    const rateOf = (coeff: ModelCoefficients): { overall: number; max: number } => {
+      const rates = runEngine(makeDenseEngineInput({ coeff })).eventOutcomes.map(
+        (o) => o.expressedLaughRate ?? 0,
+      )
+      return { overall: rates.reduce((s, v) => s + v, 0) / rates.length, max: Math.max(...rates) }
+    }
+    const ceil = rateOf(withCeiling)
+    const noCeil = rateOf(withoutCeiling)
+
+    // (1) ceiling があると全員笑いに崩壊しない
+    expect(ceil.overall).toBeLessThan(0.75)
+    expect(ceil.max).toBeLessThan(0.9)
+    // (2) ceiling を外すと有意に表出が増える = ceiling が実際に binding していた（判別力の核心）。
+    //     social.ts の Math.min を素の和にすると ceil==noCeil となりこの差が消えて fail する。
+    expect(noCeil.overall).toBeGreaterThan(ceil.overall + 0.1)
+    // (3) ceiling を外すと全員笑いへ退化する（cascade の暴走）
+    expect(noCeil.max).toBeGreaterThan(0.9)
+  })
 })
 
 // ---------------------------------------------------------------------------
