@@ -12,7 +12,7 @@
 ## DV1. リポジトリ名とベースパス
 
 - **設計書**: implementation_plan.md §1〜§2 はリポジトリ名 `CAS`、Vite `base: '/CAS/'` を規定。
-- **実装**: プロジェクト指示によりリポジトリ名は `comedy-audience-simulator`、`base: '/comedy-audience-simulator/'`。
+- **実装**: プロジェクト指示によりリポジトリ名は `audience_simulator`（当初 `comedy-audience-simulator`、2026-07-19 に改名）、`base: '/audience_simulator/'`。
 - **判断**: プロジェクト指示を優先。base は vite.config.ts の `BASE_PATH` 定数 1 か所で変更可能にし、リポジトリ名確定時の変更コストを最小化した。
 - **影響**: 軽微。Pages URL が変わるのみ。
 

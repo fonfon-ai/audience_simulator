@@ -4,7 +4,7 @@ Hypothesis-driven audience reaction simulation
 
 漫才・コント・ピン芸・落語などの台本（時間軸上のイベント列）に対し、属性・心理状態・ユーモア嗜好の異なる観客エージェント集団が時間進行とともにどう反応するかを、ブラウザ内で再現可能に観察・比較するシミュレーターです。
 
-**公開URL: https://fonfon-ai.github.io/comedy-audience-simulator/**
+**公開URL: https://fonfon-ai.github.io/audience_simulator/**
 
 ## 現在の状態
 
@@ -32,7 +32,7 @@ Hypothesis-driven audience reaction simulation
 
 ```bash
 git clone <repository-url>
-cd comedy-audience-simulator
+cd audience_simulator
 npm ci
 ```
 
@@ -46,7 +46,7 @@ package-lock.json に wasm32 向け optional 依存（`@rolldown/binding-wasm32-
 
 | コマンド | 内容 |
 | --- | --- |
-| `npm run dev` | 開発サーバー起動（http://localhost:5173/comedy-audience-simulator/） |
+| `npm run dev` | 開発サーバー起動（http://localhost:5173/audience_simulator/） |
 | `npm run lint` | oxlint による静的検査 |
 | `npm run typecheck` | TypeScript 型検査（`tsc -b`） |
 | `npm run test` | テスト実行（Vitest、単発） |

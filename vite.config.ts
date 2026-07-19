@@ -7,7 +7,7 @@ import { defineConfig } from 'vite'
  * リポジトリ名を変更した場合はここ 1 か所だけ書き換える。
  * （例: リポジトリ名が CAS なら '/CAS/'）
  */
-const BASE_PATH = '/comedy-audience-simulator/'
+const BASE_PATH = '/audience_simulator/'
 
 // https://vite.dev/config/
 export default defineConfig({
