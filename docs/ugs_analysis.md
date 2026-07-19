@@ -1,6 +1,6 @@
 # UGS調査結果とCASへの再利用方針
 
-対象: https://github.com/fonfon-ai/UGS / https://fonfon-ai.github.io/UGS/
+対象: （同一開発者による先行プロジェクト UGS） / （同一開発者による先行プロジェクト UGS の公開版）
 調査日: 2026-07-11
 調査方法: README全文、package.json、リポジトリ構成の確認（公開Web経由）
 
