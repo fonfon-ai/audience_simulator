@@ -107,7 +107,11 @@ export function saveSlot(name: string, config: SimulationConfig, store?: Storage
         message: ja.schemas.storage.quotaExceeded,
       }
     }
-    return { ok: false, reason: 'error', message: err instanceof Error ? err.message : String(err) }
+    return {
+      ok: false,
+      reason: 'error',
+      message: ja.schemas.storage.saveFailed(err instanceof Error ? err.message : String(err)),
+    }
   }
 }
 

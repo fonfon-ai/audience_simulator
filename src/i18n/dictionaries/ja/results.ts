@@ -4,7 +4,13 @@
  * `segmentMetrics` に MetricInfo としてまとめる（旧 resultsFormat.ts の内容をここへ統合）。
  * ここでは locale でラップしない生の MetricInfo を持ち、`{ ja: MetricInfo }` へのラップは
  * 消費側（src/features/results/resultsFormat.ts）で行う（en.ts を足すときも同じ形にできる）。
+ *
+ * `eventMetrics`/`scriptMetrics` は `satisfies Record<keyof ...>` でモデル型
+ * （EventMetrics/ScriptMetrics）とのキー網羅性をコンパイル時に強制する（P2-2 レビュー指摘:
+ * これが無いと辞書からキーを消してもコンパイルエラーにならず、実行時に MetricInfoTip が
+ * 未定義参照でクラッシュしうる）。
  */
+import type { EventMetrics, ScriptMetrics } from '../../../simulation/models/types'
 export interface MetricInfo {
   meaning: string
   method: string
@@ -183,7 +189,7 @@ export const results = {
         caution: '高い行はハイライト。攻撃性・気まずさの高いネタで上がる。',
       } satisfies MetricInfo,
     },
-  },
+  } satisfies Record<keyof Omit<EventMetrics, 'eventId'>, { label: string; info: MetricInfo }>,
   scriptMetrics: {
     timeToFirstLaugh: {
       meaning: 'つかみの速さ。最初に会場が笑った時刻。',
@@ -259,7 +265,7 @@ export const results = {
       assumption: FRACTION_NOTE + ' 対象は台本尺内。',
       caution: '>1 で尻上がり、<1 で失速。全体平均 0 なら null。',
     } satisfies MetricInfo,
-  },
+  } satisfies Record<keyof ScriptMetrics, MetricInfo>,
   segmentMetrics: {
     comprehension: {
       meaning: 'そのセグメントで理解できた観客の割合。',

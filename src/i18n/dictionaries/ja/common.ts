@@ -13,5 +13,6 @@ export const common = {
     about: 'About',
   },
   tabNavAriaLabel: '画面切り替え',
+  infoTipAriaLabel: (label: string): string => `${label}の説明`,
   footerDisclaimer: '本アプリは仮説モデルによるシミュレーターであり、ネタの面白さを判定するものではありません',
 } as const

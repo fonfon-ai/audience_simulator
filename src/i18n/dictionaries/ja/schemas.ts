@@ -38,5 +38,6 @@ export const schemas = {
   storage: {
     unavailable: 'localStorage が利用できません',
     quotaExceeded: 'localStorage の容量上限を超えました。古いスロットを削除してから再度保存してください',
+    saveFailed: (message: string): string => `保存に失敗しました: ${message}`,
   },
 } as const

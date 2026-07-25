@@ -51,13 +51,21 @@ export const EVENT_METRIC_COLUMNS: {
   info: { ja: ja.results.eventMetrics[key].info },
 }))
 
+/**
+ * オブジェクトの全キーを `{ ja: value }` でラップする。戻り値の型はキー集合 K をそのまま
+ * 引き継ぐため（`as` キャストなし）、呼び出し側の型注釈と不一致であれば tsc がコンパイル
+ * エラーで検出する（辞書からキーが抜けた場合に実行時クラッシュへ倒れることを防ぐ。P2-2 レビュー指摘）。
+ */
+function localizeAll<K extends string, V>(source: Record<K, V>): Record<K, { ja: V }> {
+  const out = {} as Record<K, { ja: V }>
+  for (const key of Object.keys(source) as K[]) out[key] = { ja: source[key] }
+  return out
+}
+
 /** 台本構成 10 指標の 4 項目 ⓘ */
-export const SCRIPT_METRIC_INFO: Record<keyof ScriptMetrics, LocalizedMetricInfo> = Object.fromEntries(
-  (Object.keys(ja.results.scriptMetrics) as (keyof typeof ja.results.scriptMetrics)[]).map((key) => [
-    key,
-    { ja: ja.results.scriptMetrics[key] },
-  ]),
-) as Record<keyof ScriptMetrics, LocalizedMetricInfo>
+export const SCRIPT_METRIC_INFO: Record<keyof ScriptMetrics, LocalizedMetricInfo> = localizeAll(
+  ja.results.scriptMetrics,
+)
 
 /** 笑わなかった理由（NoLaughReason 7 分類）の日本語ラベル・説明・色 */
 export const NO_LAUGH_REASONS: { key: NoLaughReason; label: string; hint: string; color: string }[] = [

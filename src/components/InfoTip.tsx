@@ -1,4 +1,5 @@
 import { useState, type ReactElement, type ReactNode } from 'react'
+import { useT } from '../i18n/locale'
 
 /**
  * 指標・入力項目の補助説明を出す ⓘ（docs/ui_design.md §0）。
@@ -6,6 +7,7 @@ import { useState, type ReactElement, type ReactNode } from 'react'
  * 完全な「意味 / 計算方法 / 前提 / 解釈上の注意」辞書は後続で拡充する。
  */
 export function InfoTip({ label, children }: { label: string; children: ReactNode }): ReactElement {
+  const t = useT()
   const [open, setOpen] = useState(false)
   return (
     <span className="info-tip">
@@ -13,7 +15,7 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
         type="button"
         className="info-tip-button"
         aria-expanded={open}
-        aria-label={`${label}の説明`}
+        aria-label={t.common.infoTipAriaLabel(label)}
         onClick={() => setOpen((prev) => !prev)}
       >
         ⓘ
