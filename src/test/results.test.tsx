@@ -4,14 +4,17 @@ import { ConfigProvider } from '../app/store/configStore'
 import { ResultsScreen } from '../features/results/ResultsScreen'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
 import { MODEL_VERSION } from '../simulation/models/coefficients'
+import { LocaleProvider } from '../i18n/locale'
 
 function renderResults(size = 30) {
   const config = makeDefaultConfig()
   config.audienceSpec.size = size
   return render(
-    <ConfigProvider initialConfig={config}>
-      <ResultsScreen />
-    </ConfigProvider>,
+    <LocaleProvider>
+      <ConfigProvider initialConfig={config}>
+        <ResultsScreen />
+      </ConfigProvider>
+    </LocaleProvider>,
   )
 }
 
@@ -110,9 +113,11 @@ describe('Results 画面（F10/F11）', () => {
     const config = makeDefaultConfig()
     config.script.durationSeconds = 1 // 末尾イベントが総尺超過 → 検証エラー
     render(
-      <ConfigProvider initialConfig={config}>
-        <ResultsScreen />
-      </ConfigProvider>,
+      <LocaleProvider>
+        <ConfigProvider initialConfig={config}>
+          <ResultsScreen />
+        </ConfigProvider>
+      </LocaleProvider>,
     )
     expect(screen.getByText(/設定にエラーがあるため結果を計算できません/)).toBeInTheDocument()
   })

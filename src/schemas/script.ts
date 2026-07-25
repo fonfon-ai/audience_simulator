@@ -20,6 +20,7 @@
  */
 import { z } from 'zod'
 import { idString, unitInterval } from './common'
+import { ja } from '../i18n/dictionaries/ja'
 
 export const comedyFormatSchema = z.enum(['manzai', 'conte', 'pin', 'rakugo', 'other'])
 
@@ -143,13 +144,15 @@ export function checkScriptIntegrity(
 ): IntegrityIssue[] {
   const issues: IntegrityIssue[] = []
 
+  const m = ja.schemas.script
+
   // ルール 6: ID は各コレクション内で一意
   const performerIds = new Set<string>()
   script.performers.forEach((performer, i) => {
     if (performerIds.has(performer.id)) {
       issues.push({
         path: ['performers', i, 'id'],
-        message: `performer ID が重複しています: ${performer.id}`,
+        message: m.duplicatePerformerId(performer.id),
       })
     }
     performerIds.add(performer.id)
@@ -160,7 +163,7 @@ export function checkScriptIntegrity(
     if (eventIds.has(event.id)) {
       issues.push({
         path: ['events', i, 'id'],
-        message: `event ID が重複しています: ${event.id}`,
+        message: m.duplicateEventId(event.id),
       })
     }
     eventIds.add(event.id)
@@ -174,13 +177,13 @@ export function checkScriptIntegrity(
       if (event.eventType !== 'silence') {
         issues.push({
           path: ['events', i, 'performerId'],
-          message: `performerId の null は eventType='silence' の場合のみ許可されます（このイベントは '${event.eventType}'）`,
+          message: m.performerIdNullNotSilence(event.eventType),
         })
       }
     } else if (!performerIds.has(event.performerId)) {
       issues.push({
         path: ['events', i, 'performerId'],
-        message: `performerId '${event.performerId}' が performers に存在しません`,
+        message: m.performerIdNotFound(event.performerId),
       })
     }
 
@@ -188,7 +191,7 @@ export function checkScriptIntegrity(
     if (event.startTime + event.duration > script.durationSeconds) {
       issues.push({
         path: ['events', i, 'duration'],
-        message: `イベント終了時刻 ${event.startTime + event.duration} 秒が durationSeconds（${script.durationSeconds} 秒）を超えています`,
+        message: m.eventExceedsDuration(event.startTime + event.duration, script.durationSeconds),
       })
     }
 
@@ -198,12 +201,12 @@ export function checkScriptIntegrity(
       if (target === undefined) {
         issues.push({
           path: ['events', i, 'targetEventIds', j],
-          message: `参照先イベント '${targetId}' が存在しません`,
+          message: m.targetNotFound(targetId),
         })
       } else if (target.startTime >= event.startTime) {
         issues.push({
           path: ['events', i, 'targetEventIds', j],
-          message: `参照先イベント '${targetId}'（startTime ${target.startTime}）は自イベント（startTime ${event.startTime}）より前に開始していなければなりません`,
+          message: m.targetNotEarlier(targetId, target.startTime, event.startTime),
         })
       }
     })

@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactElement } from 'react'
 import { useConfigState } from '../../app/store/configStore'
 import { validateSimulationConfig } from '../../schemas'
 import { buildPlaybackModelFromConfig } from '../../simulation/playback'
+import { useT } from '../../i18n/locale'
 import { RunHeader } from './RunHeader'
 import { ExportPanel } from './ExportPanel'
 import { ResultsLaughterChart } from './ResultsLaughterChart'
@@ -17,6 +18,8 @@ import { NoLaughReasonBreakdown } from './NoLaughReasonBreakdown'
  * seed 固定で決定的なため、Simulation 画面と同じ実行結果を示す。
  */
 export function ResultsScreen(): ReactElement {
+  const t = useT()
+  const rs = t.results.screen
   const { config } = useConfigState()
   const validation = useMemo(() => validateSimulationConfig(config), [config])
   const build = useMemo(
@@ -32,32 +35,32 @@ export function ResultsScreen(): ReactElement {
       : undefined
   const selectedEventLabel =
     selectedEvent !== undefined
-      ? `${selectedEvent.eventType}『${selectedEvent.text.slice(0, 16) || '無言'}』`
+      ? rs.eventLabel(selectedEvent.eventType, selectedEvent.text.slice(0, 16))
       : undefined
 
   return (
     <section className="screen results-screen" aria-labelledby="results-heading">
-      <h2 id="results-heading">Results</h2>
+      <h2 id="results-heading">{rs.heading}</h2>
 
       {!validation.ok ? (
         <p className="field-warning" role="alert">
-          設定にエラーがあるため結果を計算できません。Setup 画面で修正してください。
+          {rs.configError}
         </p>
       ) : build?.ok === false ? (
         <p className="field-warning" role="alert">
-          結果を計算できませんでした: {build.error}
+          {rs.buildError(build.error)}
         </p>
       ) : model !== null ? (
         <>
           <RunHeader result={model.result} scriptTitle={config.script.title} />
 
           <section className="results-block" aria-labelledby="rb-export">
-            <h3 id="rb-export">エクスポート</h3>
+            <h3 id="rb-export">{rs.exportHeading}</h3>
             <ExportPanel result={model.result} />
           </section>
 
           <section className="results-block" aria-labelledby="rb-laughter">
-            <h3 id="rb-laughter">笑い量の時系列（中だるみ網掛け）</h3>
+            <h3 id="rb-laughter">{rs.laughterHeading}</h3>
             <ResultsLaughterChart
               timeline={model.timeline}
               tickSeconds={model.tickSeconds}
@@ -68,12 +71,12 @@ export function ResultsScreen(): ReactElement {
           </section>
 
           <section className="results-block" aria-labelledby="rb-script">
-            <h3 id="rb-script">台本構成指標</h3>
+            <h3 id="rb-script">{rs.scriptMetricsHeading}</h3>
             <ScriptMetricsCards metrics={model.result.scriptMetrics} />
           </section>
 
           <section className="results-block" aria-labelledby="rb-events">
-            <h3 id="rb-events">イベント別反応（行クリックで理由内訳を絞り込み）</h3>
+            <h3 id="rb-events">{rs.eventMetricsHeading}</h3>
             <EventMetricsTable
               eventMetrics={model.result.eventMetrics}
               events={model.events}
@@ -83,7 +86,7 @@ export function ResultsScreen(): ReactElement {
           </section>
 
           <section className="results-block" aria-labelledby="rb-ce">
-            <h3 id="rb-ce">理解率と表出笑い率の差</h3>
+            <h3 id="rb-ce">{rs.comprehensionExpressionHeading}</h3>
             <ComprehensionExpressionChart
               eventMetrics={model.result.eventMetrics}
               events={model.events}
@@ -91,12 +94,12 @@ export function ResultsScreen(): ReactElement {
           </section>
 
           <section className="results-block" aria-labelledby="rb-segment">
-            <h3 id="rb-segment">観客層別の比較</h3>
+            <h3 id="rb-segment">{rs.segmentHeading}</h3>
             <SegmentComparison segmentMetrics={model.result.segmentMetrics} />
           </section>
 
           <section className="results-block" aria-labelledby="rb-reason">
-            <h3 id="rb-reason">笑わなかった理由の内訳</h3>
+            <h3 id="rb-reason">{rs.reasonHeading}</h3>
             <NoLaughReasonBreakdown
               reactions={model.reactions}
               eventReactions={
@@ -110,7 +113,7 @@ export function ResultsScreen(): ReactElement {
           </section>
         </>
       ) : (
-        <p className="field-hint">結果を計算しています。</p>
+        <p className="field-hint">{rs.computing}</p>
       )}
     </section>
   )

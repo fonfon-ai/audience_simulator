@@ -91,5 +91,5 @@ Status: Draft v0.1。MVPの4画面 + 共通要素。デスクトップ優先・�
 
 - グラフはまずSVG手書き（折れ線・棒・ヒストグラム程度なら依存不要、UGS踏襲）。Results/MCで工数超過が見えたら軽量ライブラリ導入を実装計画の判断点で再評価
 - 状態管理は useReducer + Context（外部ライブラリなし）。sim実行ループは `requestAnimationFrame` ベースで速度倍率を吸収
-- 文言は辞書ファイル（ja.ts）に集約し、Phase 3の英語化に備える
+- 文言は辞書ファイル（ja.ts）に集約し、Phase 3の英語化に備える（P2-2で実装。キー体系・スコープ・'en'追加手順は docs/i18n.md 参照）
 - XSS対策: textは常にReactのテキストノード。`dangerouslySetInnerHTML` 全面禁止（lintで検出）

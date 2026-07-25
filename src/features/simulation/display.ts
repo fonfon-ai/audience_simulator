@@ -1,8 +1,11 @@
 /**
  * Simulation 画面の表示ヘルパー（docs/ui_design.md §2）。
  * 強度の 8 段階量子化・時刻整形・反応クラスの日本語ラベル/マーカー形状。
+ * ラベル・「なぜ笑わなかったか」の文言本体は src/i18n/dictionaries/ja/simulation.ts に集約する（P2-2）。
+ * マーカー記号（●◐？等）は言語非依存のアイコンのためここに残す。
  */
 import type { ReactionClass } from '../../simulation/playback'
+import { ja } from '../../i18n/dictionaries/ja'
 
 /** 表示の量子化段階数（0 = 無音 + 8 段階。design_review.md R13） */
 export const INTENSITY_LEVELS = 8
@@ -26,18 +29,7 @@ export function formatMmSs(totalSeconds: number): string {
 }
 
 /** 反応クラスの日本語ラベル（4 区別を含む） */
-export const REACTION_CLASS_LABEL: Record<ReactionClass, string> = {
-  spontaneousLaugh: '笑った（自発）',
-  contagionLaugh: 'つられ笑い',
-  notUnderstood: '理解できなかった',
-  understoodNotAmused: '理解したが面白くない',
-  suppressed: '面白いが声に出さなかった',
-  notAttending: '注意が向いていなかった',
-  notPerceived: '聞き取れなかった',
-  offended: '不快が上回った',
-  fatigued: '疲労・飽和',
-  none: '—',
-}
+export const REACTION_CLASS_LABEL: Record<ReactionClass, string> = ja.simulation.reactionClassLabel
 
 /**
  * 反応クラスのマーカー形状（色に依存しない冗長表現。a11y）。
@@ -60,19 +52,13 @@ export const REACTION_CLASS_MARKER: Record<ReactionClass, string> = {
 export function whyNotLaugh(reactionClass: ReactionClass): string {
   switch (reactionClass) {
     case 'notUnderstood':
-      return 'ネタの内容を理解できなかったため、笑いにつながりませんでした。'
     case 'understoodNotAmused':
-      return '内容は理解しましたが、面白いとは感じませんでした。'
     case 'suppressed':
-      return '面白いとは感じましたが、声には出しませんでした（抑制）。'
     case 'notAttending':
-      return 'この瞬間、注意が舞台に向いていませんでした。'
     case 'notPerceived':
-      return '発話が聞き取れない／見えない状態でした。'
     case 'offended':
-      return '不快感が面白さを上回りました。'
     case 'fatigued':
-      return '疲労・飽和により反応が鈍っていました。'
+      return ja.simulation.whyNotLaugh[reactionClass]
     default:
       return ''
   }

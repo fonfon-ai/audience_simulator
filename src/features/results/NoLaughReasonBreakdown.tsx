@@ -1,5 +1,6 @@
 import { useMemo, type ReactElement } from 'react'
 import type { AudienceReaction, NoLaughReason } from '../../simulation/models/types'
+import { useT } from '../../i18n/locale'
 import { NO_LAUGH_REASONS } from './resultsFormat'
 
 function countReasons(reactions: Iterable<AudienceReaction>): Record<NoLaughReason, number> {
@@ -34,6 +35,8 @@ export function NoLaughReasonBreakdown({
   /** 選択イベントの人間可読ラベル（未指定なら id を表示） */
   selectedEventLabel?: string
 }): ReactElement {
+  const t = useT()
+  const nl = t.results.noLaughReason
   const counts = useMemo(
     () =>
       selectedEventId !== null && eventReactions !== undefined
@@ -46,27 +49,21 @@ export function NoLaughReasonBreakdown({
   return (
     <div className="reason-breakdown">
       <p className="reason-scope">
-        {selectedEventId !== null
-          ? `選択イベント「${selectedEventLabel ?? selectedEventId}」の内訳`
-          : '公演全体の内訳'}
-        （非表出 {total} 件）
+        {selectedEventId !== null ? nl.scopeSelected(selectedEventLabel ?? selectedEventId) : nl.scopeAll}
+        {nl.nonExpressedSuffix(total)}
       </p>
       {total === 0 ? (
-        <p className="field-hint">笑わなかった反応がありません。</p>
+        <p className="field-hint">{nl.emptyHint}</p>
       ) : (
         <>
-          <div
-            className="reason-stack"
-            role="img"
-            aria-label="笑わなかった理由の内訳（積み上げ）"
-          >
+          <div className="reason-stack" role="img" aria-label={nl.stackAriaLabel}>
             {NO_LAUGH_REASONS.map((r) =>
               counts[r.key] > 0 ? (
                 <span
                   key={r.key}
                   className="reason-seg"
                   style={{ width: `${(counts[r.key] / total) * 100}%`, background: r.color }}
-                  title={`${r.label}: ${counts[r.key]} 件`}
+                  title={nl.segmentTitle(r.label, counts[r.key])}
                 />
               ) : null,
             )}
@@ -75,7 +72,7 @@ export function NoLaughReasonBreakdown({
             {NO_LAUGH_REASONS.map((r) => (
               <li key={r.key} title={r.hint}>
                 <span className="reason-swatch" style={{ background: r.color }} aria-hidden="true" />
-                {r.label}: {counts[r.key]} 件（{Math.round((counts[r.key] / total) * 100)}%）
+                {nl.legendLine(r.label, counts[r.key], Math.round((counts[r.key] / total) * 100))}
               </li>
             ))}
           </ul>

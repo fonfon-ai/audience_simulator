@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { McMetricKey, MonteCarloResult } from '../../simulation/monteCarlo'
+import { useT } from '../../i18n/locale'
 import { MC_METRIC_BY_KEY } from './monteCarloFormat'
 
 /** 個別 run 一覧に出す代表指標（seed の再現に十分な少数） */
@@ -16,10 +17,11 @@ export function McRunList({
   result: MonteCarloResult
   onTransferSeed: (seed: number) => void
 }): ReactElement {
+  const t = useT()
   return (
     <div className="table-scroll mc-run-list-scroll">
       <table className="data-table mc-run-list">
-        <caption className="visually-hidden">個別 run 一覧（seed クリックで Setup へ転送）</caption>
+        <caption className="visually-hidden">{t.monteCarlo.runList.caption}</caption>
         <thead>
           <tr>
             <th scope="col">#</th>
@@ -42,7 +44,7 @@ export function McRunList({
                 <button
                   type="button"
                   className="linklike mc-seed-button mono"
-                  aria-label={`seed ${seed} を Setup に転送して単発再現`}
+                  aria-label={t.monteCarlo.runList.transferSeedAriaLabel(seed)}
                   onClick={() => onTransferSeed(seed)}
                 >
                   {seed}

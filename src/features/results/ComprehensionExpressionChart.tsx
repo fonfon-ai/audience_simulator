@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { EventMetrics, ScriptEvent } from '../../simulation/models/types'
+import { useT } from '../../i18n/locale'
 
 /**
  * 理解率と表出笑い率の差（F10、docs/ui_design.md §3）。
@@ -14,15 +15,17 @@ export function ComprehensionExpressionChart({
   eventMetrics: EventMetrics[]
   events: ScriptEvent[]
 }): ReactElement {
-  const labelById = new Map(events.map((e) => [e.id, `${e.eventType}『${e.text.slice(0, 12) || '無言'}』`]))
+  const t = useT()
+  const ce = t.results.comprehensionExpressionChart
+  const labelById = new Map(events.map((e) => [e.id, t.results.screen.eventLabel(e.eventType, e.text.slice(0, 12))]))
   return (
-    <div className="ce-chart" role="group" aria-label="イベント別の理解率と表出笑い率の比較">
+    <div className="ce-chart" role="group" aria-label={ce.ariaLabel}>
       <div className="ce-legend">
         <span className="ce-legend-item">
-          <span className="ce-swatch ce-comprehension" /> 理解率
+          <span className="ce-swatch ce-comprehension" /> {ce.comprehensionLegend}
         </span>
         <span className="ce-legend-item">
-          <span className="ce-swatch ce-expression" /> 表出笑い率
+          <span className="ce-swatch ce-expression" /> {ce.expressionLegend}
         </span>
       </div>
       <div className="ce-bars">
@@ -33,7 +36,7 @@ export function ComprehensionExpressionChart({
             <div
               key={m.eventId}
               className="ce-col"
-              title={`${labelById.get(m.eventId) ?? m.eventId}: 理解 ${Math.round(comp * 100)}% / 表出 ${Math.round(expr * 100)}%`}
+              title={ce.barTitle(labelById.get(m.eventId) ?? m.eventId, Math.round(comp * 100), Math.round(expr * 100))}
             >
               <div className="ce-track">
                 <div className="ce-bar ce-comprehension" style={{ height: `${comp * 100}%` }} />

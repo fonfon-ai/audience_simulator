@@ -4,7 +4,7 @@ import { COMEDY_FORMATS, type ComedyFormat } from '../../simulation/models/types
 import { AUDIENCE_PRESETS, findAudiencePreset } from '../../simulation/presets/audiencePresets'
 import { VENUE_PRESETS, findVenuePreset } from '../../simulation/presets/venuePresets'
 import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
-import { FORMAT_LABELS } from './labels'
+import { useT } from '../../i18n/locale'
 
 const MAX_AUDIENCE = 300
 
@@ -15,6 +15,8 @@ function randomSeed(): number {
 
 /** Setup 左カラム: 実行条件（docs/ui_design.md §1） */
 export function RunConditionsPanel(): ReactElement {
+  const t = useT()
+  const rc = t.setup.runConditions
   const { config } = useConfigState()
   const dispatch = useConfigDispatch()
   const { script, audienceSpec, venuePresetId, seed } = config
@@ -24,10 +26,10 @@ export function RunConditionsPanel(): ReactElement {
 
   return (
     <div className="setup-panel" aria-labelledby="run-conditions-heading">
-      <h3 id="run-conditions-heading">実行条件</h3>
+      <h3 id="run-conditions-heading">{rc.heading}</h3>
 
       <label className="field">
-        <span className="field-label">台本タイトル</span>
+        <span className="field-label">{rc.titleLabel}</span>
         <input
           type="text"
           value={script.title}
@@ -36,27 +38,27 @@ export function RunConditionsPanel(): ReactElement {
       </label>
 
       <label className="field">
-        <span className="field-label">ジャンル（format）</span>
+        <span className="field-label">{rc.formatLabel}</span>
         <select
           value={script.format}
           onChange={(e) => dispatch({ type: 'setFormat', format: e.target.value as ComedyFormat })}
         >
           {COMEDY_FORMATS.map((f) => (
             <option key={f} value={f}>
-              {FORMAT_LABELS[f]}
+              {t.setup.fields.format[f]}
             </option>
           ))}
         </select>
       </label>
 
       <label className="field">
-        <span className="field-label">台本の総尺（秒）</span>
+        <span className="field-label">{rc.durationLabel}</span>
         <input
           type="number"
           min={1}
           step={1}
           value={script.durationSeconds}
-          aria-label="台本の総尺（秒）"
+          aria-label={rc.durationLabel}
           onChange={(e) =>
             dispatch({ type: 'setDurationSeconds', durationSeconds: Number(e.target.value) })
           }
@@ -65,8 +67,8 @@ export function RunConditionsPanel(): ReactElement {
 
       <div className="field">
         <span className="field-label">
-          観客人数
-          <InfoTip label="観客人数">0〜300 人。0 はテスト・デモ用（集計指標は null / 空になります）</InfoTip>
+          {rc.audienceSizeLabel}
+          <InfoTip label={rc.audienceSizeLabel}>{rc.audienceSizeHint}</InfoTip>
         </span>
         <input
           type="number"
@@ -74,30 +76,30 @@ export function RunConditionsPanel(): ReactElement {
           max={MAX_AUDIENCE}
           step={1}
           value={audienceSpec.size}
-          aria-label="観客人数"
+          aria-label={rc.audienceSizeLabel}
           onChange={(e) => dispatch({ type: 'setAudienceSize', size: Number(e.target.value) })}
         />
       </div>
       {audienceSpec.size === 0 ? (
         <p className="field-warning" role="note">
-          観客 0 人はテスト・デモ用です。集計指標は null / 空になります（A10）
+          {rc.audienceSizeZeroWarning}
         </p>
       ) : null}
 
       <div className="field">
-        <span className="field-label">Seed</span>
+        <span className="field-label">{rc.seedLabel}</span>
         <div className="field-inline">
           <input
             type="number"
             step={1}
             value={seed}
-            aria-label="Seed"
+            aria-label={rc.seedLabel}
             onChange={(e) => dispatch({ type: 'setSeed', seed: Number(e.target.value) })}
           />
           <button
             type="button"
             className="btn btn-icon"
-            aria-label="ランダムな seed を生成"
+            aria-label={rc.randomSeedAriaLabel}
             onClick={() => dispatch({ type: 'randomizeSeed', seed: randomSeed() })}
           >
             🎲
@@ -106,7 +108,7 @@ export function RunConditionsPanel(): ReactElement {
       </div>
 
       <label className="field">
-        <span className="field-label">観客プリセット（{AUDIENCE_PRESETS.length} 種）</span>
+        <span className="field-label">{rc.audiencePresetLabel(AUDIENCE_PRESETS.length)}</span>
         <select
           value={audienceSpec.presetId}
           onChange={(e) => dispatch({ type: 'setAudiencePreset', presetId: e.target.value })}
@@ -122,12 +124,12 @@ export function RunConditionsPanel(): ReactElement {
         <p className="field-desc">{audiencePreset.description}</p>
       ) : (
         <p className="field-warning" role="note">
-          未知の観客プリセット ID です: {audienceSpec.presetId}
+          {rc.unknownAudiencePreset(audienceSpec.presetId)}
         </p>
       )}
 
       <label className="field">
-        <span className="field-label">会場プリセット（{VENUE_PRESETS.length} 種）</span>
+        <span className="field-label">{rc.venuePresetLabel(VENUE_PRESETS.length)}</span>
         <select
           value={venuePresetId}
           onChange={(e) => dispatch({ type: 'setVenuePreset', presetId: e.target.value })}
@@ -143,12 +145,12 @@ export function RunConditionsPanel(): ReactElement {
         <p className="field-desc">{venuePreset.description}</p>
       ) : (
         <p className="field-warning" role="note">
-          未知の会場プリセット ID です: {venuePresetId}
+          {rc.unknownVenuePreset(venuePresetId)}
         </p>
       )}
 
       <p className="field-hint" role="note">
-        観客・会場・台本系の変更は、Simulation 画面の Reset で再生成されて反映されます
+        {rc.reapplyHint}
       </p>
     </div>
   )

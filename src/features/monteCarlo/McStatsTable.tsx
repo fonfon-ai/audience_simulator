@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { DistributionStats, MonteCarloResult } from '../../simulation/monteCarlo'
+import { useT } from '../../i18n/locale'
 import { MetricInfoTip } from '../results/MetricInfoTip'
 import { MC_METRICS } from './monteCarloFormat'
 
@@ -8,16 +9,18 @@ import { MC_METRICS } from './monteCarloFormat'
  * 「成功率」ではなく分布の記述統計として提示する。各指標に 4 項目ⓘ（ui_design §0）。
  */
 export function McStatsTable({ result }: { result: MonteCarloResult }): ReactElement {
+  const t = useT()
+  const st = t.monteCarlo.statsTable
   return (
     <div className="table-scroll">
       <table className="data-table mc-stats-table">
-        <caption className="visually-hidden">指標ごとの分布統計</caption>
+        <caption className="visually-hidden">{st.caption}</caption>
         <thead>
           <tr>
-            <th scope="col">指標</th>
+            <th scope="col">{st.metricColumn}</th>
             <th scope="col">n</th>
-            <th scope="col">平均</th>
-            <th scope="col">中央値</th>
+            <th scope="col">{st.meanColumn}</th>
+            <th scope="col">{st.medianColumn}</th>
             <th scope="col">SD</th>
             <th scope="col">p10</th>
             <th scope="col">p25</th>

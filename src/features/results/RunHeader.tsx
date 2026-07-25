@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import type { SimulationResult } from '../../simulation/models/types'
 import { findAudiencePreset } from '../../simulation/presets/audiencePresets'
 import { findVenuePreset } from '../../simulation/presets/venuePresets'
+import { useT } from '../../i18n/locale'
 
 /** Results ヘッダ: 実行条件と整合表示（docs/ui_design.md §3、product_spec F11） */
 export function RunHeader({
@@ -11,6 +12,8 @@ export function RunHeader({
   result: SimulationResult
   scriptTitle: string
 }): ReactElement {
+  const t = useT()
+  const rh = t.results.runHeader
   const { config, modelVersion, warnings } = result
   const audienceName = findAudiencePreset(config.audiencePresetId)?.name ?? config.audiencePresetId
   const venueName = findVenuePreset(config.venuePresetId)?.name ?? config.venuePresetId
@@ -19,7 +22,7 @@ export function RunHeader({
     <div className="results-header">
       <dl className="run-conditions">
         <div>
-          <dt>台本</dt>
+          <dt>{rh.scriptLabel}</dt>
           <dd>{scriptTitle}</dd>
         </div>
         <div>
@@ -27,13 +30,11 @@ export function RunHeader({
           <dd className="mono">{config.seed}</dd>
         </div>
         <div>
-          <dt>観客</dt>
-          <dd>
-            {audienceName} / {config.audienceSize} 人
-          </dd>
+          <dt>{rh.audienceLabel}</dt>
+          <dd>{rh.audienceValue(audienceName, config.audienceSize)}</dd>
         </div>
         <div>
-          <dt>会場</dt>
+          <dt>{rh.venueLabel}</dt>
           <dd>{venueName}</dd>
         </div>
         <div>
@@ -41,12 +42,12 @@ export function RunHeader({
           <dd className="mono">{modelVersion}</dd>
         </div>
         <div>
-          <dt>係数ハッシュ</dt>
+          <dt>{rh.coeffHashLabel}</dt>
           <dd className="mono">{config.coefficientsHash}</dd>
         </div>
       </dl>
       <p className="results-consistency" role="status">
-        この結果は現在の設定で計算されています（seed 固定で再現可能）。
+        {rh.consistencyNote}
       </p>
       {warnings.length > 0 ? (
         <ul className="results-warnings" role="note">

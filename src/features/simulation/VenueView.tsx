@@ -1,6 +1,7 @@
 import { useMemo, type ReactElement } from 'react'
 import type { PlaybackFrame, PlaybackModel } from '../../simulation/playback'
 import { classifyReaction, reactionFor } from '../../simulation/playback'
+import { useT } from '../../i18n/locale'
 import { quantizeIntensity, REACTION_CLASS_LABEL, REACTION_CLASS_MARKER } from './display'
 
 export interface VenueToggles {
@@ -53,6 +54,8 @@ export function VenueView({
   selectedId: string | null
   onSelect: (id: string) => void
 }): ReactElement {
+  const t = useT()
+  const vv = t.simulation.venueView
   const dims = useMemo(() => {
     let maxRow = 0
     let maxCol = 0
@@ -80,15 +83,15 @@ export function VenueView({
           <>
             <span className="stage-performer">{performerName}</span>
             <span className="event-badge">{frame.currentEvent.eventType}</span>
-            <span className="stage-text">{frame.currentEvent.text || '（無言）'}</span>
+            <span className="stage-text">{frame.currentEvent.text || t.simulation.silenceFallback}</span>
           </>
         ) : (
-          <span className="stage-text">（開始前）</span>
+          <span className="stage-text">{vv.beforeStart}</span>
         )}
       </div>
 
       {model.agents.length === 0 ? (
-        <p className="field-hint">観客 0 人のため座席ビューは空です（デモ・テスト用）。</p>
+        <p className="field-hint">{vv.emptyAudienceHint}</p>
       ) : (
         <div className="venue-scroll">
           <svg
@@ -97,7 +100,7 @@ export function VenueView({
             width={width}
             height={height}
             role="group"
-            aria-label={`会場の座席ビュー（${model.agents.length} 人）。円の大きさと色が笑いの強さを表します。`}
+            aria-label={vv.venueAriaLabel(model.agents.length)}
           >
             {model.agents.map((agent) => {
               const intensity = frame.agentIntensity[agent.index] ?? 0
@@ -121,7 +124,8 @@ export function VenueView({
               }
 
               // フォーカス中の席の動的状態も SR に伝える（S10レビュー #6）
-              const status = level > 0 ? `笑い 強度${Math.round(level)}/8` : REACTION_CLASS_LABEL[cls]
+              const status =
+                level > 0 ? vv.laughIntensityStatus(Math.round(level)) : REACTION_CLASS_LABEL[cls]
               return (
                 <g key={agent.id}>
                   <circle
@@ -133,7 +137,7 @@ export function VenueView({
                     strokeWidth={selected ? 2.5 : 0.75}
                     tabIndex={0}
                     role="button"
-                    aria-label={`座席 ${agent.seat.row}-${agent.seat.col}（${agent.id}）: ${status}。選択`}
+                    aria-label={vv.seatAriaLabel(agent.seat.row, agent.seat.col, agent.id, status)}
                     style={{ cursor: 'pointer' }}
                     onClick={() => onSelect(agent.id)}
                     onKeyDown={(e) => {
@@ -162,8 +166,8 @@ export function VenueView({
       )}
 
       <p className="venue-legend">
-        円の大きさ・色 = 笑いの強さ（白〜暖色）。記号は色に依存しない冗長表示: ？＝理解できない /
-        ▲＝不快 / ×＝注意逸れ。{fullPrecision ? '（Step: 全精度）' : '（再生: 8 段階・1 秒間引き）'}
+        {vv.legendPre}
+        {fullPrecision ? vv.legendStepSuffix : vv.legendPlaySuffix}
       </p>
     </div>
   )

@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactElement } from 'react'
 import { useConfigState } from '../../app/store/configStore'
 import { validateSimulationConfig } from '../../schemas'
 import { buildPlaybackModelFromConfig, frameAt } from '../../simulation/playback'
+import { useT } from '../../i18n/locale'
 import { usePlayback } from './usePlayback'
 import { ControlBar } from './ControlBar'
 import { VenueView, type VenueToggles } from './VenueView'
@@ -15,6 +16,8 @@ import { InspectorPanel } from './InspectorPanel'
  * 表示は 4tick(1秒) 間引き + 8 段階量子化、Step のみ全精度（design_review R13）。
  */
 export function SimulationScreen(): ReactElement {
+  const t = useT()
+  const ss = t.simulation.screen
   const { config } = useConfigState()
   const validation = useMemo(() => validateSimulationConfig(config), [config])
   const build = useMemo(
@@ -38,15 +41,15 @@ export function SimulationScreen(): ReactElement {
 
   return (
     <section className="screen sim-screen" aria-labelledby="simulation-heading">
-      <h2 id="simulation-heading">Simulation</h2>
+      <h2 id="simulation-heading">{ss.heading}</h2>
 
       {!validation.ok ? (
         <p className="field-warning" role="alert">
-          設定にエラーがあるため実行できません。Setup 画面で修正してください。
+          {ss.configError}
         </p>
       ) : build?.ok === false ? (
         <p className="field-warning" role="alert">
-          シミュレーションを構築できませんでした: {build.error}
+          {ss.buildError(build.error)}
         </p>
       ) : model !== null && frame !== null ? (
         <>
@@ -57,30 +60,30 @@ export function SimulationScreen(): ReactElement {
             durationSeconds={model.durationSeconds}
           />
 
-          <div className="sim-toggles" role="group" aria-label="観客表示の切り替え">
+          <div className="sim-toggles" role="group" aria-label={ss.togglesGroupAriaLabel}>
             <label>
               <input
                 type="checkbox"
                 checked={toggles.showNotUnderstood}
-                onChange={(e) => setToggles((t) => ({ ...t, showNotUnderstood: e.target.checked }))}
+                onChange={(e) => setToggles((prev) => ({ ...prev, showNotUnderstood: e.target.checked }))}
               />
-              理解できなかった観客（？）
+              {ss.toggleNotUnderstood}
             </label>
             <label>
               <input
                 type="checkbox"
                 checked={toggles.showOffended}
-                onChange={(e) => setToggles((t) => ({ ...t, showOffended: e.target.checked }))}
+                onChange={(e) => setToggles((prev) => ({ ...prev, showOffended: e.target.checked }))}
               />
-              不快反応（▲）
+              {ss.toggleOffended}
             </label>
             <label>
               <input
                 type="checkbox"
                 checked={toggles.showNotAttending}
-                onChange={(e) => setToggles((t) => ({ ...t, showNotAttending: e.target.checked }))}
+                onChange={(e) => setToggles((prev) => ({ ...prev, showNotAttending: e.target.checked }))}
               />
-              注意逸れ（×）
+              {ss.toggleNotAttending}
             </label>
           </div>
 
@@ -106,7 +109,7 @@ export function SimulationScreen(): ReactElement {
           </div>
         </>
       ) : (
-        <p className="field-hint">シミュレーションを準備しています。</p>
+        <p className="field-hint">{ss.preparing}</p>
       )}
     </section>
   )

@@ -1,27 +1,29 @@
 import type { ReactElement } from 'react'
-import type { ScreenId, ScreenTab } from '../app/screens'
+import type { ScreenId } from '../app/screens'
+import { useT } from '../i18n/locale'
 
 interface TabNavProps {
-  tabs: readonly ScreenTab[]
+  tabs: readonly ScreenId[]
   activeScreen: ScreenId
   onSelect: (id: ScreenId) => void
 }
 
 /** 上部タブナビゲーション（ui_design.md §0） */
 export function TabNav({ tabs, activeScreen, onSelect }: TabNavProps): ReactElement {
+  const t = useT()
   return (
-    <nav className="tab-nav" aria-label="画面切り替え">
-      {tabs.map((tab) => {
-        const isActive = tab.id === activeScreen
+    <nav className="tab-nav" aria-label={t.common.tabNavAriaLabel}>
+      {tabs.map((id) => {
+        const isActive = id === activeScreen
         return (
           <button
-            key={tab.id}
+            key={id}
             type="button"
             aria-current={isActive ? 'page' : undefined}
             className={isActive ? 'tab-button tab-button--active' : 'tab-button'}
-            onClick={() => onSelect(tab.id)}
+            onClick={() => onSelect(id)}
           >
-            {tab.label}
+            {t.common.tabs[id]}
           </button>
         )
       })}

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { ConditionComparison } from '../../simulation/monteCarlo'
+import { useT } from '../../i18n/locale'
 import { MetricInfoTip } from '../results/MetricInfoTip'
 import { MC_METRICS } from './monteCarloFormat'
 
@@ -9,23 +10,26 @@ import { MC_METRICS } from './monteCarloFormat'
  * 呼び出し側（A/B セクション）が表示する。「成功率」の語は用いない。
  */
 export function McComparison({ comparison }: { comparison: ConditionComparison }): ReactElement {
+  const t = useT()
+  const cc = t.monteCarlo.comparison
   return (
     <div>
       <p className="field-hint" role="note">
-        差分は <b>同一 seed 列でペアリングした差（paired difference）</b>です。A と B で同じ乱数列を使うため、
-        差のばらつきは独立に実行した差より小さくなります（分散減少法）。
+        {cc.notePre}
+        <b>{cc.noteStrong}</b>
+        {cc.notePost}
       </p>
       <div className="table-scroll">
         <table className="data-table mc-ab-table">
-          <caption className="visually-hidden">条件 A/B のペア差分比較</caption>
+          <caption className="visually-hidden">{cc.caption}</caption>
           <thead>
             <tr>
-              <th scope="col">指標</th>
-              <th scope="col">A 平均</th>
-              <th scope="col">B 平均</th>
-              <th scope="col">差分 (B−A)</th>
-              <th scope="col">差の SD</th>
-              <th scope="col">差の p10–p90</th>
+              <th scope="col">{cc.metricColumn}</th>
+              <th scope="col">{cc.aMeanColumn}</th>
+              <th scope="col">{cc.bMeanColumn}</th>
+              <th scope="col">{cc.diffColumn}</th>
+              <th scope="col">{cc.diffSdColumn}</th>
+              <th scope="col">{cc.diffRangeColumn}</th>
             </tr>
           </thead>
           <tbody>

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { EventMetrics, ScriptEvent } from '../../simulation/models/types'
+import { useT } from '../../i18n/locale'
 import { EVENT_METRIC_COLUMNS, pct } from './resultsFormat'
 import { MetricInfoTip } from './MetricInfoTip'
 
@@ -18,6 +19,7 @@ export function EventMetricsTable({
   selectedEventId: string | null
   onSelectEvent: (id: string | null) => void
 }): ReactElement {
+  const t = useT()
   const textById = new Map(events.map((e) => [e.id, e]))
 
   return (
@@ -25,7 +27,7 @@ export function EventMetricsTable({
       <table className="event-metrics-table">
         <thead>
           <tr>
-            <th scope="col">イベント</th>
+            <th scope="col">{t.results.eventMetricsTable.eventColumnHeader}</th>
             {EVENT_METRIC_COLUMNS.map((col) => (
               <th key={col.key} scope="col">
                 {col.label}
@@ -48,7 +50,11 @@ export function EventMetricsTable({
               >
                 <td>
                   {flagged ? (
-                    <span className="flag-marker" title="混乱／不快が高いイベント" aria-label="要注意">
+                    <span
+                      className="flag-marker"
+                      title={t.results.eventMetricsTable.flagTitle}
+                      aria-label={t.results.eventMetricsTable.flagAriaLabel}
+                    >
                       ⚠
                     </span>
                   ) : null}

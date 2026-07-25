@@ -3,6 +3,7 @@ import type { ValidationResult } from '../../schemas'
 import type { SimulationConfig } from '../../simulation/models/types'
 import { SCRIPT_PRESETS } from '../../simulation/presets/scriptPresets'
 import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
+import { useT } from '../../i18n/locale'
 import { exportConfigJson, exportFileName, importConfigJson } from './configIo'
 import {
   NOMINAL_QUOTA_BYTES,
@@ -15,9 +16,6 @@ import {
 } from './storage'
 import { ValidationSummary } from './ValidationSummary'
 import { validateSimulationConfig } from '../../schemas'
-
-const COPYRIGHT_NOTICE =
-  '著作権のある台本（実在芸人のネタ・TV 番組の台詞等）を無断で入力して公開・共有しないでください。入力内容は外部送信されません（保存先はこのブラウザの localStorage のみ）。'
 
 function confirmDanger(message: string): boolean {
   if (typeof window === 'undefined' || typeof window.confirm !== 'function') return true
@@ -39,6 +37,8 @@ function triggerDownload(fileName: string, text: string): void {
 
 /** Setup 右カラム: 保存とデータ（プリセット読込 / JSON I/O / スロット / 著作権注意） */
 export function DataPanel(): ReactElement {
+  const t = useT()
+  const dp = t.setup.dataPanel
   const { config } = useConfigState()
   const dispatch = useConfigDispatch()
 
@@ -59,7 +59,7 @@ export function DataPanel(): ReactElement {
 
   function handleLoadPreset(): void {
     if (presetId === '') return
-    if (!confirmDanger('現在の台本を破棄してプリセットを読み込みます。よろしいですか？')) return
+    if (!confirmDanger(dp.confirmLoadPreset)) return
     dispatch({ type: 'loadScriptPreset', presetId })
   }
 
@@ -75,21 +75,21 @@ export function DataPanel(): ReactElement {
     const result = importConfigJson(importText)
     setImportResult(result)
     if (!result.ok) return
-    if (!confirmDanger('現在の設定を破棄して import 内容で上書きします。よろしいですか？')) return
+    if (!confirmDanger(dp.confirmApplyImport)) return
     dispatch({ type: 'replaceConfig', config: result.data })
   }
 
   function handleSaveSlot(): void {
     const name = slotName.trim()
     if (name === '') {
-      setStorageMessage({ tone: 'error', text: 'スロット名を入力してください' })
+      setStorageMessage({ tone: 'error', text: dp.slotNameRequired })
       return
     }
     const exists = slots.some((s) => s.name === name)
-    if (exists && !confirmDanger(`スロット「${name}」を上書きします。よろしいですか？`)) return
+    if (exists && !confirmDanger(dp.confirmOverwriteSlot(name))) return
     const result = saveSlot(name, config)
     if (result.ok) {
-      setStorageMessage({ tone: 'ok', text: `スロット「${name}」に保存しました` })
+      setStorageMessage({ tone: 'ok', text: dp.slotSaved(name) })
       refreshSlots()
     } else {
       setStorageMessage({ tone: 'error', text: result.message })
@@ -99,7 +99,7 @@ export function DataPanel(): ReactElement {
   function handleLoadSlot(name: string): void {
     const raw = loadSlotRaw(name)
     if (raw === undefined) {
-      setStorageMessage({ tone: 'error', text: `スロット「${name}」を読み込めませんでした` })
+      setStorageMessage({ tone: 'error', text: dp.slotLoadFailed(name) })
       return
     }
     const result = validateSimulationConfig(raw)
@@ -107,20 +107,20 @@ export function DataPanel(): ReactElement {
       setSlotResult(result)
       setStorageMessage({
         tone: 'error',
-        text: `スロット「${name}」の内容が検証に失敗しました（このスロット欄の下に詳細を表示）`,
+        text: dp.slotValidationFailed(name),
       })
       return
     }
     setSlotResult(null)
-    if (!confirmDanger(`現在の設定を破棄してスロット「${name}」を読み込みます。よろしいですか？`)) return
+    if (!confirmDanger(dp.confirmLoadSlot(name))) return
     dispatch({ type: 'replaceConfig', config: result.data })
-    setStorageMessage({ tone: 'ok', text: `スロット「${name}」を読み込みました` })
+    setStorageMessage({ tone: 'ok', text: dp.slotLoaded(name) })
   }
 
   function handleDeleteSlot(name: string): void {
-    if (!confirmDanger(`スロット「${name}」を削除します。よろしいですか？`)) return
+    if (!confirmDanger(dp.confirmDeleteSlot(name))) return
     deleteSlot(name)
-    setStorageMessage({ tone: 'ok', text: `スロット「${name}」を削除しました` })
+    setStorageMessage({ tone: 'ok', text: dp.slotDeleted(name) })
     refreshSlots()
   }
 
@@ -130,12 +130,12 @@ export function DataPanel(): ReactElement {
 
   return (
     <div className="setup-panel" aria-labelledby="data-panel-heading">
-      <h3 id="data-panel-heading">保存とデータ</h3>
+      <h3 id="data-panel-heading">{dp.heading}</h3>
 
       <section className="data-section">
-        <h4>台本プリセット読込</h4>
+        <h4>{dp.presetSectionHeading}</h4>
         <div className="field-inline">
-          <select value={presetId} onChange={(e) => setPresetId(e.target.value)} aria-label="台本プリセット">
+          <select value={presetId} onChange={(e) => setPresetId(e.target.value)} aria-label={dp.presetSelectAriaLabel}>
             {SCRIPT_PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -143,36 +143,36 @@ export function DataPanel(): ReactElement {
             ))}
           </select>
           <button type="button" className="btn" onClick={handleLoadPreset}>
-            読込
+            {dp.load}
           </button>
         </div>
       </section>
 
       <section className="data-section">
-        <h4>JSON エクスポート</h4>
+        <h4>{dp.exportSectionHeading}</h4>
         <div className="field-inline">
           <button type="button" className="btn" onClick={handleExportDownload}>
-            ダウンロード
+            {dp.download}
           </button>
         </div>
         <textarea
           className="json-view"
           readOnly
           rows={5}
-          aria-label="現在の設定 JSON"
+          aria-label={dp.currentConfigJsonAriaLabel}
           value={exportConfigJson(config)}
         />
       </section>
 
       <section className="data-section">
-        <h4>JSON インポート</h4>
+        <h4>{dp.importSectionHeading}</h4>
         <p className="copyright-notice" role="note">
-          {COPYRIGHT_NOTICE}
+          {dp.copyrightNotice}
         </p>
         <input
           type="file"
           accept="application/json,.json"
-          aria-label="JSON ファイルを選択"
+          aria-label={dp.fileInputAriaLabel}
           onChange={(e) => {
             const file = e.target.files?.[0]
             if (file === undefined) return
@@ -188,7 +188,7 @@ export function DataPanel(): ReactElement {
                   errors: [
                     {
                       path: '(file)',
-                      message: `ファイルを読み取れませんでした: ${err instanceof Error ? err.message : String(err)}`,
+                      message: dp.fileReadError(err instanceof Error ? err.message : String(err)),
                     },
                   ],
                 })
@@ -198,45 +198,43 @@ export function DataPanel(): ReactElement {
         <textarea
           className="json-input"
           rows={5}
-          placeholder="ここに設定 JSON を貼り付け"
-          aria-label="インポートする JSON"
+          placeholder={dp.importPlaceholder}
+          aria-label={dp.importTextareaAriaLabel}
           value={importText}
           onChange={(e) => setImportText(e.target.value)}
         />
         <div className="field-inline">
           <button type="button" className="btn" onClick={handleValidateImport}>
-            検証のみ
+            {dp.validateOnly}
           </button>
           <button type="button" className="btn btn-primary" onClick={handleApplyImport}>
-            検証してインポート
+            {dp.validateAndImport}
           </button>
         </div>
         {importResult !== null ? (
           <ValidationSummary
             errors={importResult.ok ? [] : importResult.errors}
             warnings={importResult.ok ? importResult.warnings : []}
-            okLabel={importResult.ok ? '検証 OK（インポート可能）' : undefined}
+            okLabel={importResult.ok ? dp.importOkLabel : undefined}
           />
         ) : null}
       </section>
 
       <section className="data-section">
-        <h4>localStorage スロット</h4>
+        <h4>{dp.storageSectionHeading}</h4>
         <div className="field-inline">
           <input
             type="text"
             value={slotName}
-            placeholder="スロット名"
-            aria-label="保存先スロット名"
+            placeholder={dp.slotNamePlaceholder}
+            aria-label={dp.slotNameAriaLabel}
             onChange={(e) => setSlotName(e.target.value)}
           />
           <button type="button" className="btn btn-primary" onClick={handleSaveSlot}>
-            保存
+            {dp.save}
           </button>
         </div>
-        <p className="storage-usage">
-          使用量の目安: {usedKb} KB / 約 {quotaKb} KB（名目上限。超過時は保存に失敗します）
-        </p>
+        <p className="storage-usage">{dp.storageUsage(usedKb, quotaKb)}</p>
         {storageMessage !== null ? (
           <p
             className={storageMessage.tone === 'error' ? 'field-warning' : 'validation-ok'}
@@ -246,7 +244,7 @@ export function DataPanel(): ReactElement {
           </p>
         ) : null}
         {slots.length === 0 ? (
-          <p className="field-hint">保存済みスロットはありません。</p>
+          <p className="field-hint">{dp.noSlots}</p>
         ) : (
           <ul className="slot-list">
             {slots.map((slot) => (
@@ -254,14 +252,14 @@ export function DataPanel(): ReactElement {
                 <span className="slot-name">{slot.name}</span>
                 <span className="slot-meta">{(slot.sizeBytes / 1024).toFixed(1)} KB</span>
                 <button type="button" className="btn btn-small" onClick={() => handleLoadSlot(slot.name)}>
-                  読込
+                  {dp.load}
                 </button>
                 <button
                   type="button"
                   className="btn btn-small btn-danger"
                   onClick={() => handleDeleteSlot(slot.name)}
                 >
-                  削除
+                  {t.setup.scriptEditor.delete}
                 </button>
               </li>
             ))}

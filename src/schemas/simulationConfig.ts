@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { coefficientsOverrideSchema } from './coefficients'
 import { idString, unitInterval } from './common'
 import { comedyFormatSchema, scriptSchema } from './script'
+import { ja } from '../i18n/dictionaries/ja'
 
 /**
  * 数値 trait の分布指定（mean / sd / clamp）。sd=0 で「全員同一属性」を表現する。
@@ -31,7 +32,7 @@ export const numericDistributionSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['min'],
-        message: `min（${dist.min}）は max（${dist.max}）以下でなければなりません`,
+        message: ja.schemas.simulationConfig.distributionMinMax(dist.min, dist.max),
       })
     }
   })
@@ -60,10 +61,10 @@ const hasPositiveWeight = (weights: Record<string, number>): boolean =>
 export const audiencePresetParamsSchema = z.strictObject({
   ageBand: z
     .record(ageBandSchema, categoryWeight)
-    .refine(hasPositiveWeight, { message: 'カテゴリ重みの合計は正である必要があります' }),
+    .refine(hasPositiveWeight, { message: ja.schemas.simulationConfig.positiveWeightRequired }),
   gender: z
     .record(genderSchema, categoryWeight)
-    .refine(hasPositiveWeight, { message: 'カテゴリ重みの合計は正である必要があります' }),
+    .refine(hasPositiveWeight, { message: ja.schemas.simulationConfig.positiveWeightRequired }),
   comedyExposure: numericDistributionSchema,
   performerFamiliarity: numericDistributionSchema,
   genrePreferences: z.record(comedyFormatSchema, numericDistributionSchema),
@@ -113,15 +114,14 @@ export const simulationConfigSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['coefficientsOverride', 'modelVersion'],
-        message:
-          'modelVersion は上書きできません（実行結果への記録規約を保護するため。simulation_model.md §9）',
+        message: ja.schemas.simulationConfig.modelVersionOverrideForbidden,
       })
     }
     if (override.time !== undefined && override.time.tickSeconds !== config.tickSeconds) {
       ctx.addIssue({
         code: 'custom',
         path: ['coefficientsOverride', 'time', 'tickSeconds'],
-        message: `tickSeconds は MVP では ${config.tickSeconds} 固定です（assumptions.md A1 / 判断点 D4）`,
+        message: ja.schemas.simulationConfig.tickSecondsFixed(config.tickSeconds),
       })
     }
   })

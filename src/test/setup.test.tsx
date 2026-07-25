@@ -3,13 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../app/App'
 import { SetupScreen } from '../features/setup/SetupScreen'
 import { ConfigProvider } from '../app/store/configStore'
+import { LocaleProvider } from '../i18n/locale'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
 
 function renderSetup() {
   return render(
-    <ConfigProvider initialConfig={makeDefaultConfig()}>
-      <SetupScreen />
-    </ConfigProvider>,
+    <LocaleProvider>
+      <ConfigProvider initialConfig={makeDefaultConfig()}>
+        <SetupScreen />
+      </ConfigProvider>
+    </LocaleProvider>,
   )
 }
 

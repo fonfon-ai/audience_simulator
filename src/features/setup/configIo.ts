@@ -6,6 +6,7 @@
  */
 import type { SimulationConfig } from '../../simulation/models/types'
 import { validateSimulationConfig, type ValidationResult } from '../../schemas'
+import { ja } from '../../i18n/dictionaries/ja'
 
 /** config を人が読める JSON 文字列へ（2 スペースインデント）。 */
 export function exportConfigJson(config: SimulationConfig): string {
@@ -32,7 +33,7 @@ export function importConfigJson(text: string): ValidationResult<SimulationConfi
       errors: [
         {
           path: '(root)',
-          message: `JSON として解析できません: ${err instanceof Error ? err.message : String(err)}`,
+          message: ja.schemas.configIo.jsonParseError(err instanceof Error ? err.message : String(err)),
         },
       ],
     }

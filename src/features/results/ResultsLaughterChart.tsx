@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { ScriptEvent, ScriptMetrics, TimelinePoint } from '../../simulation/models/types'
+import { useT } from '../../i18n/locale'
 
 const W = 100
 const H = 44
@@ -18,11 +19,12 @@ export function ResultsLaughterChart({
   longestDrySpell: ScriptMetrics['longestDrySpell']
   durationSeconds: number
 }): ReactElement {
+  const t = useT()
   // 台本尺 [0, durationSeconds] に限定（公演後の afterglow 余韻は描画しない。中だるみ網掛けが
   // 公演後に出ないように。Simulation の TimelinePanel と同じ範囲）。
   const scoped = timeline.filter((p) => p.time <= durationSeconds + 1e-9)
   const maxTime = Math.max(tickSeconds, durationSeconds)
-  const xForTime = (t: number): number => (Math.max(0, Math.min(maxTime, t)) / maxTime) * W
+  const xForTime = (time: number): number => (Math.max(0, Math.min(maxTime, time)) / maxTime) * W
   const y = (v: number): number => H - Math.max(0, Math.min(1, v)) * H
 
   // 曲線・網掛け・イベント目盛を同一の時間軸（xForTime）に統一
@@ -39,7 +41,7 @@ export function ResultsLaughterChart({
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="none"
       role="img"
-      aria-label="会場の笑い量の時系列（中だるみ区間を網掛け表示）"
+      aria-label={t.results.laughterChart.ariaLabel}
     >
       {longestDrySpell != null ? (
         <rect

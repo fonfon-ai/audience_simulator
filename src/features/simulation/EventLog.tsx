@@ -1,17 +1,12 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import type { EventMetrics, ScriptEvent } from '../../simulation/models/types'
 import { currentEventAt, type PlaybackModel } from '../../simulation/playback'
+import { useT } from '../../i18n/locale'
 import { formatMmSs } from './display'
 
 type LogFilter = 'all' | 'laughed' | 'lowComprehension' | 'offended' | 'performerChange'
 
-const FILTERS: { key: LogFilter; label: string }[] = [
-  { key: 'all', label: '全て' },
-  { key: 'laughed', label: '笑い発生' },
-  { key: 'lowComprehension', label: '理解低下' },
-  { key: 'offended', label: '不快' },
-  { key: 'performerChange', label: '演者状態変化' },
-]
+const FILTER_KEYS: LogFilter[] = ['all', 'laughed', 'lowComprehension', 'offended', 'performerChange']
 
 const LAUGH_MIN = 0.15
 const COMPREHENSION_LOW = 0.6
@@ -79,6 +74,8 @@ export function EventLog({
   model: PlaybackModel
   displayTick: number
 }): ReactElement {
+  const t = useT()
+  const el = t.simulation.eventLog
   const [filter, setFilter] = useState<LogFilter>('all')
   const entries = useMemo(() => buildEntries(model), [model])
   const shown = entries.filter((e) => matchesFilter(e, filter))
@@ -88,22 +85,22 @@ export function EventLog({
 
   return (
     <div className="setup-panel event-log" aria-labelledby="event-log-heading">
-      <h3 id="event-log-heading">イベントログ</h3>
-      <div className="log-filters" role="group" aria-label="ログフィルタ">
-        {FILTERS.map((f) => (
+      <h3 id="event-log-heading">{el.heading}</h3>
+      <div className="log-filters" role="group" aria-label={el.filterGroupAriaLabel}>
+        {FILTER_KEYS.map((key) => (
           <button
             type="button"
-            key={f.key}
-            className={`btn btn-small${f.key === filter ? ' btn-primary' : ''}`}
-            aria-pressed={f.key === filter}
-            onClick={() => setFilter(f.key)}
+            key={key}
+            className={`btn btn-small${key === filter ? ' btn-primary' : ''}`}
+            aria-pressed={key === filter}
+            onClick={() => setFilter(key)}
           >
-            {f.label}
+            {el.filterLabels[key]}
           </button>
         ))}
       </div>
       {shown.length === 0 ? (
-        <p className="field-hint">該当するイベントがありません。</p>
+        <p className="field-hint">{el.emptyHint}</p>
       ) : (
         <ul className="log-list">
           {shown.map((entry) => {
@@ -113,13 +110,13 @@ export function EventLog({
               <li key={event.id} className={`log-item${isCurrent ? ' log-item--current' : ''}`}>
                 <span className="log-time">[{formatMmSs(event.startTime)}]</span>{' '}
                 <span className="event-badge">{event.eventType}</span>{' '}
-                <span className="log-text">『{event.text || '（無言）'}』</span>
+                <span className="log-text">『{event.text || t.simulation.silenceFallback}』</span>
                 <span className="log-metrics">
-                  表出 {pct(metrics?.expressedLaughRate)} / 理解 {pct(metrics?.comprehensionRate)}
+                  {el.logMetricsLine(pct(metrics?.expressedLaughRate), pct(metrics?.comprehensionRate))}
                   {metrics?.offenseRate != null && metrics.offenseRate >= OFFENSE_MIN
-                    ? ` / 不快 ${pct(metrics.offenseRate)}`
+                    ? el.offenseSuffix(pct(metrics.offenseRate))
                     : ''}
-                  {entry.performerChanged ? ' / 演者状態変化' : ''}
+                  {entry.performerChanged ? el.performerChangeSuffix : ''}
                 </span>
               </li>
             )

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { PlaybackControls, PlaybackSpeed } from './usePlayback'
+import { useT } from '../../i18n/locale'
 import { formatMmSs } from './display'
 
 const SPEEDS: PlaybackSpeed[] = [0.5, 1, 2, 4]
@@ -16,6 +17,7 @@ export function ControlBar({
   tickSeconds: number
   durationSeconds: number
 }): ReactElement {
+  const t = useT()
   const { displayTick, playing, speed } = controls
   const currentSeconds = displayTick * tickSeconds
   const progress = totalTicks > 0 ? displayTick / totalTicks : 0
@@ -40,7 +42,7 @@ export function ControlBar({
         </button>
       </div>
 
-      <div className="sim-speed" role="group" aria-label="再生速度">
+      <div className="sim-speed" role="group" aria-label={t.simulation.controlBar.speedGroupAriaLabel}>
         {SPEEDS.map((s) => (
           <button
             type="button"
@@ -54,7 +56,7 @@ export function ControlBar({
         ))}
       </div>
 
-      <div className="sim-time" aria-label="再生時刻">
+      <div className="sim-time" aria-label={t.simulation.controlBar.timeAriaLabel}>
         <span className="sim-time-text">
           {formatMmSs(currentSeconds)} / {formatMmSs(durationSeconds)}
         </span>

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { ValidationIssue } from '../../schemas'
+import { useT } from '../../i18n/locale'
 
 /**
  * 検証結果（エラー / 警告）をパスと理由付きで列挙表示する（docs/ui_design.md §1）。
@@ -14,6 +15,7 @@ export function ValidationSummary({
   warnings: ValidationIssue[]
   okLabel?: string
 }): ReactElement | null {
+  const t = useT()
   if (errors.length === 0 && warnings.length === 0) {
     return okLabel !== undefined ? (
       <p className="validation-ok" role="status">
@@ -25,7 +27,7 @@ export function ValidationSummary({
     <div className="validation-summary">
       {errors.length > 0 ? (
         <div className="validation-block validation-block--error" role="alert">
-          <p className="validation-title">エラー {errors.length} 件（実行不可・import は全拒否）</p>
+          <p className="validation-title">{t.setup.validation.errorTitle(errors.length)}</p>
           <ul>
             {errors.map((e) => (
               <li key={`${e.path}|${e.message}`}>
@@ -37,7 +39,7 @@ export function ValidationSummary({
       ) : null}
       {warnings.length > 0 ? (
         <div className="validation-block validation-block--warning" role="note">
-          <p className="validation-title">警告 {warnings.length} 件（実行は可能）</p>
+          <p className="validation-title">{t.setup.validation.warningTitle(warnings.length)}</p>
           <ul>
             {warnings.map((w) => (
               <li key={`${w.path}|${w.message}`}>

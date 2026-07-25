@@ -7,6 +7,7 @@
  * - テスト用に Storage を注入可能にする（既定は globalThis.localStorage）。
  */
 import type { SimulationConfig } from '../../simulation/models/types'
+import { ja } from '../../i18n/dictionaries/ja'
 
 const PREFIX = 'cas:slot:'
 
@@ -91,7 +92,7 @@ export function usedBytes(store?: StorageLike): number {
 /** スロットへ保存。容量超過時は reason='quota' で失敗を返す（例外は投げない）。 */
 export function saveSlot(name: string, config: SimulationConfig, store?: StorageLike): SaveResult {
   const s = getStore(store)
-  if (s === null) return { ok: false, reason: 'unavailable', message: 'localStorage が利用できません' }
+  if (s === null) return { ok: false, reason: 'unavailable', message: ja.schemas.storage.unavailable }
   const key = PREFIX + name
   const payload: StoredSlot = { savedAt: new Date().toISOString(), config }
   const raw = JSON.stringify(payload)
@@ -103,7 +104,7 @@ export function saveSlot(name: string, config: SimulationConfig, store?: Storage
       return {
         ok: false,
         reason: 'quota',
-        message: 'localStorage の容量上限を超えました。古いスロットを削除してから再度保存してください',
+        message: ja.schemas.storage.quotaExceeded,
       }
     }
     return { ok: false, reason: 'error', message: err instanceof Error ? err.message : String(err) }

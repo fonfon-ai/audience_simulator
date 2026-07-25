@@ -3,6 +3,7 @@ import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
 import { useNavigate } from '../../app/navigation'
 import { validateSimulationConfig } from '../../schemas'
 import type { McMetricKey } from '../../simulation/monteCarlo'
+import { useT } from '../../i18n/locale'
 import { MC_MAX_RUNS, MC_MIN_RUNS, useMcDispatch, useMcState } from './monteCarloStore'
 import {
   conditionDigest,
@@ -23,10 +24,11 @@ function randomSeed(): number {
 }
 
 function SummaryLine({ summary }: { summary: ConditionSummary }): ReactElement {
+  const t = useT()
   return (
     <span>
-      台本「{summary.scriptTitle}」/ {summary.audienceName} {summary.audienceSize} 人 / {summary.venueName} /{' '}
-      係数 <span className="mono">{summary.coeffHash}</span>
+      {t.monteCarlo.screen.summaryLinePrefix(summary.scriptTitle, summary.audienceName, summary.audienceSize, summary.venueName)}
+      <span className="mono">{summary.coeffHash}</span>
     </span>
   )
 }
@@ -37,6 +39,8 @@ function SummaryLine({ summary }: { summary: ConditionSummary }): ReactElement {
  * 同一 seed 列のペア差分と不確実性の幅で比較する。結果表示後に条件が変わると警告を出す。
  */
 export function MonteCarloScreen(): ReactElement {
+  const t = useT()
+  const mcs = t.monteCarlo.screen
   const { config } = useConfigState()
   const configDispatch = useConfigDispatch()
   const mc = useMcState()
@@ -134,30 +138,31 @@ export function MonteCarloScreen(): ReactElement {
 
   return (
     <section className="screen mc-screen" aria-labelledby="monte-carlo-heading">
-      <h2 id="monte-carlo-heading">Monte Carlo</h2>
+      <h2 id="monte-carlo-heading">{mcs.heading}</h2>
       <p>
-        1 つの結果ではなく、seed を変えた多数の実行の<strong>分布（ばらつき）</strong>として指標を提示します。
-        条件 A/B は同一 seed 列のペア差分と不確実性の幅で比較します。
+        {mcs.introPre}
+        <strong>{mcs.introStrong}</strong>
+        {mcs.introPost}
       </p>
 
       {!validation.ok ? (
         <p className="field-warning" role="alert">
-          設定にエラーがあるため実行できません。Setup 画面で修正してください。
+          {mcs.configError}
         </p>
       ) : resolved.ok === false ? (
         <p className="field-warning" role="alert">
-          実行条件を解決できませんでした: {resolved.error}
+          {mcs.resolveError(resolved.error)}
         </p>
       ) : null}
 
-      <div className="mc-mode-toggle" role="group" aria-label="Monte Carlo モード">
+      <div className="mc-mode-toggle" role="group" aria-label={mcs.modeGroupAriaLabel}>
         <button
           type="button"
           className={mc.mode === 'single' ? 'btn btn-primary' : 'btn'}
           aria-pressed={mc.mode === 'single'}
           onClick={() => mcDispatch({ type: 'setMode', mode: 'single' })}
         >
-          分布（単一条件）
+          {mcs.modeSingleLabel}
         </button>
         <button
           type="button"
@@ -165,20 +170,20 @@ export function MonteCarloScreen(): ReactElement {
           aria-pressed={mc.mode === 'ab'}
           onClick={() => mcDispatch({ type: 'setMode', mode: 'ab' })}
         >
-          A/B 比較
+          {mcs.modeAbLabel}
         </button>
       </div>
 
       <div className="mc-inputs">
         <label className="field">
-          <span className="field-label">実行回数（{MC_MIN_RUNS}〜{MC_MAX_RUNS}）</span>
+          <span className="field-label">{mcs.runsLabel(MC_MIN_RUNS, MC_MAX_RUNS)}</span>
           <input
             type="number"
             min={MC_MIN_RUNS}
             max={MC_MAX_RUNS}
             step={1}
             value={mc.runsInput}
-            aria-label="実行回数"
+            aria-label={mcs.runsAriaLabel}
             onChange={(e) => mcDispatch({ type: 'setRuns', runs: Number(e.target.value) })}
           />
         </label>
@@ -195,7 +200,7 @@ export function MonteCarloScreen(): ReactElement {
             <button
               type="button"
               className="btn btn-icon"
-              aria-label="ランダムな base seed を生成"
+              aria-label={mcs.randomBaseSeedAriaLabel}
               onClick={() => mcDispatch({ type: 'setBaseSeed', baseSeed: randomSeed() })}
             >
               🎲
@@ -204,13 +209,12 @@ export function MonteCarloScreen(): ReactElement {
         </div>
       </div>
       <p className="field-hint" role="note">
-        実行回数は {MC_MIN_RUNS}〜{MC_MAX_RUNS} に制限されます（範囲外は自動で丸めます。assumptions A4）。
-        各 run の seed は deriveRunSeed(base seed, i) で導出します（A9）。
+        {mcs.runsHint(MC_MIN_RUNS, MC_MAX_RUNS)}
       </p>
 
       {mc.mode === 'single' ? (
         <button type="button" className="btn btn-primary" disabled={!canRun} onClick={onRunSingle}>
-          分布を実行（{mc.runsInput} run）
+          {mcs.runSingleButton(mc.runsInput)}
         </button>
       ) : null}
 
@@ -222,33 +226,31 @@ export function MonteCarloScreen(): ReactElement {
           <progress
             value={runner.progress.completed}
             max={runner.progress.total}
-            aria-label={`実行の進捗（${runner.progress.completed} / ${runner.progress.total} run）`}
+            aria-label={mcs.progressAriaLabel(runner.progress.completed, runner.progress.total)}
           />
-          <span className="mono">
-            実行中 {runner.progress.completed} / {runner.progress.total} run
-          </span>
+          <span className="mono">{mcs.progressText(runner.progress.completed, runner.progress.total)}</span>
           <button type="button" className="btn btn-small" onClick={runner.abort}>
-            中断
+            {mcs.abort}
           </button>
         </div>
       ) : null}
 
       {mc.mode === 'ab' ? (
         <section className="mc-ab" aria-labelledby="mc-ab-heading">
-          <h3 id="mc-ab-heading">条件 A/B 比較</h3>
+          <h3 id="mc-ab-heading">{mcs.abHeading}</h3>
           <p className="mc-ab-caveat" role="note">
             {AB_CAVEAT}
           </p>
           <ol className="mc-ab-steps">
-            <li>「現在の条件を A として固定」で A をスナップショットします。</li>
-            <li>Setup 画面で条件を変更して B を定義します（B は常に現在の設定）。</li>
-            <li>「A と B を比較」で同一 seed 列を両条件に使い N 回ずつ実行します。</li>
+            {mcs.abSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
           </ol>
 
           <div className="mc-ab-conditions">
             <div className="mc-ab-condition">
-              <span className="mc-ab-tag">A（固定）</span>
-              {mc.frozenA !== null ? <SummaryLine summary={mc.frozenA.summary} /> : <span>未固定</span>}
+              <span className="mc-ab-tag">{mcs.tagAFixed}</span>
+              {mc.frozenA !== null ? <SummaryLine summary={mc.frozenA.summary} /> : <span>{mcs.notFrozen}</span>}
               <div className="field-inline">
                 <button
                   type="button"
@@ -256,7 +258,7 @@ export function MonteCarloScreen(): ReactElement {
                   disabled={!resolved.ok || runner.running}
                   onClick={onFreezeA}
                 >
-                  現在の条件を A として固定
+                  {mcs.freezeAButton}
                 </button>
                 {mc.frozenA !== null ? (
                   <button
@@ -265,23 +267,23 @@ export function MonteCarloScreen(): ReactElement {
                     disabled={runner.running}
                     onClick={() => mcDispatch({ type: 'clearA' })}
                   >
-                    A を解除
+                    {mcs.clearAButton}
                   </button>
                 ) : null}
               </div>
             </div>
             <div className="mc-ab-condition">
-              <span className="mc-ab-tag">B（現在の設定）</span>
+              <span className="mc-ab-tag">{mcs.tagBCurrent}</span>
               {live !== null ? <SummaryLine summary={live.summary} /> : <span>—</span>}
             </div>
             {mc.frozenA !== null ? (
               abDiffersNow ? (
                 <p className="field-hint" role="note">
-                  A と B は異なる条件です。比較できます。
+                  {mcs.abDiffers}
                 </p>
               ) : (
                 <p className="field-warning" role="note">
-                  現在 A と B は同一条件です。Setup で条件を変更して B を定義してください（このまま比較すると差分は 0 になります）。
+                  {mcs.abSame}
                 </p>
               )
             ) : null}
@@ -293,11 +295,11 @@ export function MonteCarloScreen(): ReactElement {
             disabled={!canRun || mc.frozenA === null}
             onClick={onRunCompare}
           >
-            A と B を比較（{mc.runsInput} run）
+            {mcs.runCompareButton(mc.runsInput)}
           </button>
           {mc.frozenA === null ? (
             <p className="field-hint" role="note">
-              先に現在の条件を A として固定してください。
+              {mcs.needFreezeAHint}
             </p>
           ) : null}
 
@@ -305,19 +307,22 @@ export function MonteCarloScreen(): ReactElement {
             <div className="mc-results">
               {comparisonStale ? (
                 <p className="mc-stale-banner" role="alert">
-                  現在の条件（B）と異なる比較結果です。表示中の差分は実行時の A/B・seed・実行回数によるものです。B
-                  を変更したら再実行してください。
+                  {mcs.comparisonStaleBanner}
                 </p>
               ) : null}
               {mc.comparison.aborted ? (
                 <p className="field-warning" role="note">
-                  中断しました（{mc.comparison.runs} / {mc.comparison.requestedRuns} run で停止。表示は完了分の集計）。
+                  {mcs.abortedNote(mc.comparison.runs, mc.comparison.requestedRuns)}
                 </p>
               ) : null}
               <p className="field-hint">
-                A: <SummaryLine summary={mc.comparison.aSummary} /> ／ B:{' '}
-                <SummaryLine summary={mc.comparison.bSummary} /> ／ base seed{' '}
-                <span className="mono">{mc.comparison.baseSeed}</span> ／ {mc.comparison.runs} run（ペア）
+                {mcs.aLabel}
+                <SummaryLine summary={mc.comparison.aSummary} />
+                {mcs.bLabelSep}
+                <SummaryLine summary={mc.comparison.bSummary} />
+                {mcs.baseSeedSep}
+                <span className="mono">{mc.comparison.baseSeed}</span>
+                {mcs.pairRunsSuffix(mc.comparison.runs)}
               </p>
               <McComparison comparison={mc.comparison.comparison} />
             </div>
@@ -327,30 +332,32 @@ export function MonteCarloScreen(): ReactElement {
 
       {mc.mode === 'single' && mc.single !== null ? (
         <section className="mc-results" aria-labelledby="mc-dist-heading">
-          <h3 id="mc-dist-heading">分布として集計した結果</h3>
+          <h3 id="mc-dist-heading">{mcs.distHeading}</h3>
           {singleStale ? (
             <p className="mc-stale-banner" role="alert">
-              現在の条件と異なる結果です。表示中の結果は実行時の設定・seed・実行回数によるものです。再実行してください。
+              {mcs.singleStaleBanner}
             </p>
           ) : null}
           {mc.single.aborted ? (
             <p className="field-warning" role="note">
-              中断しました（{mc.single.runs} / {mc.single.requestedRuns} run で停止。表示は完了分の集計）。
+              {mcs.abortedNote(mc.single.runs, mc.single.requestedRuns)}
             </p>
           ) : null}
           <p className="field-hint">
-            <SummaryLine summary={mc.single.summary} /> ／ base seed{' '}
-            <span className="mono">{mc.single.baseSeed}</span> ／ {mc.single.runs} run
+            <SummaryLine summary={mc.single.summary} />
+            {mcs.baseSeedSep}
+            <span className="mono">{mc.single.baseSeed}</span>
+            {mcs.runsSuffix(mc.single.runs)}
           </p>
 
           <McStatsTable result={mc.single.result} />
 
           <div className="mc-histogram-block">
             <label className="field mc-metric-select">
-              <span className="field-label">ヒストグラムの指標</span>
+              <span className="field-label">{mcs.histogramMetricLabel}</span>
               <select
                 value={selectedMetric}
-                aria-label="ヒストグラムの指標"
+                aria-label={mcs.histogramMetricLabel}
                 onChange={(e) => setSelectedMetric(e.target.value as McMetricKey)}
               >
                 {MC_METRICS.map((m) => (
@@ -364,7 +371,7 @@ export function MonteCarloScreen(): ReactElement {
           </div>
 
           <div className="mc-runlist-block">
-            <h4>個別 run 一覧（seed クリックで Setup へ転送）</h4>
+            <h4>{mcs.runListHeading}</h4>
             <McRunList result={mc.single.result} onTransferSeed={onTransferSeed} />
           </div>
         </section>

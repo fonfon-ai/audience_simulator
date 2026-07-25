@@ -1,4 +1,5 @@
 import { useMemo, type ReactElement } from 'react'
+import { useT } from '../../i18n/locale'
 import type { McMetricDef } from './monteCarloFormat'
 
 const BINS = 10
@@ -47,13 +48,15 @@ export function McHistogram({
   values: (number | null)[]
   metric: McMetricDef
 }): ReactElement {
+  const t = useT()
+  const h = t.monteCarlo.histogram
   const samples = useMemo(() => values.filter((v): v is number => v !== null), [values])
   const nullCount = values.length - samples.length
 
   if (samples.length === 0) {
     return (
       <p className="field-hint" role="note">
-        {metric.label}: 有効な標本がありません（全 run で null / —）。
+        {h.noSamplesHint(metric.label)}
       </p>
     )
   }
@@ -68,15 +71,12 @@ export function McHistogram({
   return (
     <figure className="mc-histogram">
       <figcaption>
-        {metric.label} の分布（有効 {samples.length} 標本
-        {nullCount > 0 ? `、null ${nullCount} 件を除外` : ''}）
+        {h.caption(metric.label, samples.length, nullCount > 0 ? h.nullExcludedSuffix(nullCount) : '')}
       </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`${metric.label} のヒストグラム。範囲 ${metric.format(min)} 〜 ${metric.format(
-          max,
-        )}、最頻ビンの度数 ${maxCount}。`}
+        aria-label={h.ariaLabel(metric.label, metric.format(min), metric.format(max), maxCount)}
         className="mc-histogram-svg"
       >
         <line x1={PAD_L} y1={PAD_T + plotH} x2={PAD_L + plotW} y2={PAD_T + plotH} className="mc-axis" />
@@ -93,9 +93,7 @@ export function McHistogram({
               height={barH}
               className="mc-histogram-bar"
             >
-              <title>
-                {metric.format(b.lo)}〜{metric.format(b.hi)}: {b.count} run
-              </title>
+              <title>{h.binTitle(metric.format(b.lo), metric.format(b.hi), b.count)}</title>
             </rect>
           )
         })}

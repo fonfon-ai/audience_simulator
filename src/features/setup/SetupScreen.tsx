@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { useConfigState } from '../../app/store/configStore'
 import { validateSimulationConfig } from '../../schemas'
+import { useT } from '../../i18n/locale'
 import { DataPanel } from './DataPanel'
 import { RunConditionsPanel } from './RunConditionsPanel'
 import { ScriptEditorPanel } from './ScriptEditorPanel'
@@ -12,15 +13,14 @@ import { ValidationSummary } from './ValidationSummary'
  * 現在の設定のスキーマ検証を常時表示（エラーがあれば実行不可・import は全拒否）。
  */
 export function SetupScreen(): ReactElement {
+  const t = useT()
   const { config } = useConfigState()
   const validation = validateSimulationConfig(config)
 
   return (
     <section className="screen setup-screen" aria-labelledby="setup-heading">
-      <h2 id="setup-heading">Setup</h2>
-      <p className="screen-lead">
-        台本・観客・会場・人数・seed を設定します。指標名や入力項目の ⓘ で意味を確認できます。
-      </p>
+      <h2 id="setup-heading">{t.setup.screen.heading}</h2>
+      <p className="screen-lead">{t.setup.screen.lead}</p>
 
       <div className="setup-columns">
         <RunConditionsPanel />
@@ -28,12 +28,12 @@ export function SetupScreen(): ReactElement {
         <DataPanel />
       </div>
 
-      <div className="setup-validation" aria-label="現在の設定の検証結果">
-        <h3>現在の設定の検証</h3>
+      <div className="setup-validation" aria-label={t.setup.screen.validationSectionLabel}>
+        <h3>{t.setup.screen.validationSectionHeading}</h3>
         <ValidationSummary
           errors={validation.ok ? [] : validation.errors}
           warnings={validation.ok ? validation.warnings : []}
-          okLabel={validation.ok ? '検証 OK（この設定でシミュレーション実行可能）' : undefined}
+          okLabel={validation.ok ? t.setup.screen.validationOkLabel : undefined}
         />
       </div>
     </section>

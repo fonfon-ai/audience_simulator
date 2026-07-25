@@ -1,0 +1,131 @@
+/**
+ * Simulation 画面の辞書（docs/ui_design.md §2）。
+ * 反応クラスのラベル・「なぜ笑わなかったか」の 1 文（旧 src/features/simulation/display.ts の
+ * 文言部分）もここへ統合する。マーカー記号（●◐？等）は言語非依存のため display.ts に残す。
+ */
+export const simulation = {
+  /** VenueView / EventLog 共通の「発話なし」表示 */
+  silenceFallback: '（無言）',
+  screen: {
+    heading: 'Simulation',
+    configError: '設定にエラーがあるため実行できません。Setup 画面で修正してください。',
+    buildError: (error: string | undefined): string => `シミュレーションを構築できませんでした: ${error ?? ''}`,
+    togglesGroupAriaLabel: '観客表示の切り替え',
+    toggleNotUnderstood: '理解できなかった観客（？）',
+    toggleOffended: '不快反応（▲）',
+    toggleNotAttending: '注意逸れ（×）',
+    preparing: 'シミュレーションを準備しています。',
+  },
+  venueView: {
+    beforeStart: '（開始前）',
+    emptyAudienceHint: '観客 0 人のため座席ビューは空です（デモ・テスト用）。',
+    venueAriaLabel: (n: number): string => `会場の座席ビュー（${n} 人）。円の大きさと色が笑いの強さを表します。`,
+    laughIntensityStatus: (level: number): string => `笑い 強度${level}/8`,
+    seatAriaLabel: (row: number, col: number, id: string, status: string): string =>
+      `座席 ${row}-${col}（${id}）: ${status}。選択`,
+    legendPre:
+      '円の大きさ・色 = 笑いの強さ（白〜暖色）。記号は色に依存しない冗長表示: ？＝理解できない / ▲＝不快 / ×＝注意逸れ。',
+    legendStepSuffix: '（Step: 全精度）',
+    legendPlaySuffix: '（再生: 8 段階・1 秒間引き）',
+  },
+  timeline: {
+    heading: '時系列',
+    laughterLabel: '会場の笑い量（笑っている観客の割合）',
+    laughterAriaLabel: '会場の笑い量の時系列',
+    sparklineAriaLabel: (label: string): string => `${label} の時系列`,
+  },
+  inspector: {
+    heading: '観客インスペクター',
+    selectHint: '会場ビューの座席をクリック（または Enter）で 1 人を選択してください。',
+    idLine: (id: string, row: number, col: number, ageLabel: string, genderLabel: string): string =>
+      `${id}（座席 ${row}-${col}） / ${ageLabel} / ${genderLabel}`,
+    traitsHeading: 'traits 要約',
+    stateHeading: 'state 各値（最終状態）',
+    stateHint: 'state は公演終了時点の最終状態です（engine は per-tick 状態を保持しないため。DV21）。',
+    reactionHeading: '現在のイベントへの反応',
+    noReactionHint: 'このイベントに対する反応データがありません（開始前など）。',
+    understoodLabel: '理解: ',
+    understoodYes: 'できた',
+    understoodNo: 'できなかった',
+    amusementLabel: 'おかしみ(amusement): ',
+    expressedLabel: '表出: ',
+    laughedTemplate: (intensity: string): string => `笑った（強度 ${intensity}）`,
+    notLaughed: '笑わなかった',
+    socialContagionLabel: (percent: number): string => `うち社会項の寄与: ${percent}%`,
+    ageLabels: {
+      '10s': '10代',
+      '20s': '20代',
+      '30s': '30代',
+      '40s': '40代',
+      '50s': '50代',
+      '60s+': '60代以上',
+    },
+    genderLabels: {
+      female: '女性',
+      male: '男性',
+      unspecified: '不明',
+    },
+    traitLabels: {
+      comedyExposure: 'お笑い視聴経験',
+      noveltySeeking: '新規性選好',
+      empathy: '共感性',
+      conformity: '同調性',
+      expressiveness: '表出しやすさ',
+      inhibition: '表出抑制',
+      offenseSensitivity: '不快感受性',
+      fatigueSensitivity: '疲労感受性',
+      attentionStability: '注意安定性',
+    },
+    stateLabels: {
+      attention: '注意 attention',
+      fatigue: '疲労 fatigue',
+      mood: '気分 mood',
+      tension: '緊張 tension',
+      engagement: 'engagement',
+      expectation: 'expectation',
+      comprehensionLoad: '処理負荷 load',
+      laughterReadiness: '笑いやすさ',
+    },
+  },
+  eventLog: {
+    heading: 'イベントログ',
+    filterGroupAriaLabel: 'ログフィルタ',
+    emptyHint: '該当するイベントがありません。',
+    logMetricsLine: (expressedPct: string, comprehensionPct: string): string =>
+      `表出 ${expressedPct} / 理解 ${comprehensionPct}`,
+    offenseSuffix: (pct: string): string => ` / 不快 ${pct}`,
+    performerChangeSuffix: ' / 演者状態変化',
+    filterLabels: {
+      all: '全て',
+      laughed: '笑い発生',
+      lowComprehension: '理解低下',
+      offended: '不快',
+      performerChange: '演者状態変化',
+    },
+  },
+  controlBar: {
+    speedGroupAriaLabel: '再生速度',
+    timeAriaLabel: '再生時刻',
+  },
+  reactionClassLabel: {
+    spontaneousLaugh: '笑った（自発）',
+    contagionLaugh: 'つられ笑い',
+    notUnderstood: '理解できなかった',
+    understoodNotAmused: '理解したが面白くない',
+    suppressed: '面白いが声に出さなかった',
+    notAttending: '注意が向いていなかった',
+    notPerceived: '聞き取れなかった',
+    offended: '不快が上回った',
+    fatigued: '疲労・飽和',
+    none: '—',
+  },
+  whyNotLaugh: {
+    notUnderstood: 'ネタの内容を理解できなかったため、笑いにつながりませんでした。',
+    understoodNotAmused: '内容は理解しましたが、面白いとは感じませんでした。',
+    suppressed: '面白いとは感じましたが、声には出しませんでした（抑制）。',
+    notAttending: 'この瞬間、注意が舞台に向いていませんでした。',
+    notPerceived: '発話が聞き取れない／見えない状態でした。',
+    offended: '不快感が面白さを上回りました。',
+    fatigued: '疲労・飽和により反応が鈍っていました。',
+  },
+} as const

@@ -5,14 +5,17 @@ import { SimulationScreen } from '../features/simulation/SimulationScreen'
 import { VenueView } from '../features/simulation/VenueView'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
 import { buildPlaybackModelFromConfig, classifyReaction, frameAt } from '../simulation/playback'
+import { LocaleProvider } from '../i18n/locale'
 
 function renderSim(size = 20) {
   const config = makeDefaultConfig()
   config.audienceSpec.size = size
   return render(
-    <ConfigProvider initialConfig={config}>
-      <SimulationScreen />
-    </ConfigProvider>,
+    <LocaleProvider>
+      <ConfigProvider initialConfig={config}>
+        <SimulationScreen />
+      </ConfigProvider>
+    </LocaleProvider>,
   )
 }
 
@@ -124,14 +127,16 @@ describe('VenueView: トグルのマーカー描画（F6 冗長表示・S10レ�
       showNotAttending: found.cls === 'notAttending',
     }
     render(
-      <VenueView
-        model={model}
-        frame={frameAt(model, found.tick)}
-        fullPrecision={false}
-        toggles={toggles}
-        selectedId={null}
-        onSelect={() => {}}
-      />,
+      <LocaleProvider>
+        <VenueView
+          model={model}
+          frame={frameAt(model, found.tick)}
+          fullPrecision={false}
+          toggles={toggles}
+          selectedId={null}
+          onSelect={() => {}}
+        />
+      </LocaleProvider>,
     )
     expect(screen.getAllByText(MARKER[found.cls]).length).toBeGreaterThan(0)
   })
@@ -143,9 +148,11 @@ describe('Simulation: 設定エラー時', () => {
     // 台本総尺を 0 未満に相当する不正化: 末尾イベントが総尺を超えるようにする
     config.script.durationSeconds = 1
     render(
-      <ConfigProvider initialConfig={config}>
-        <SimulationScreen />
-      </ConfigProvider>,
+      <LocaleProvider>
+        <ConfigProvider initialConfig={config}>
+          <SimulationScreen />
+        </ConfigProvider>
+      </LocaleProvider>,
     )
     expect(screen.getByText(/設定にエラーがあるため実行できません/)).toBeInTheDocument()
   })

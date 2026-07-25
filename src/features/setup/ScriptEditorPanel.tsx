@@ -6,8 +6,8 @@ import {
 } from '../../simulation/models/types'
 import { eventTypeSchema } from '../../schemas'
 import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
+import { useT } from '../../i18n/locale'
 import { EventDetailEditor } from './EventDetailEditor'
-import { EVENT_TYPE_LABELS } from './labels'
 
 const EVENT_TYPES = eventTypeSchema.options
 
@@ -18,6 +18,8 @@ function earlierThan(events: readonly ScriptEvent[], target: ScriptEvent): Scrip
 
 /** Setup 中央カラム: 台本エディタ（表・追加/複製/削除/ソート・詳細）（docs/ui_design.md §1） */
 export function ScriptEditorPanel(): ReactElement {
+  const t = useT()
+  const se = t.setup.scriptEditor
   const { config } = useConfigState()
   const dispatch = useConfigDispatch()
   const { script } = config
@@ -32,11 +34,11 @@ export function ScriptEditorPanel(): ReactElement {
 
   return (
     <div className="setup-panel setup-panel--wide" aria-labelledby="script-editor-heading">
-      <h3 id="script-editor-heading">台本エディタ</h3>
+      <h3 id="script-editor-heading">{se.heading}</h3>
 
       <div className="editor-toolbar">
         <button type="button" className="btn" onClick={handleAdd}>
-          ＋ イベント追加
+          {se.addEvent}
         </button>
         <button
           type="button"
@@ -44,7 +46,7 @@ export function ScriptEditorPanel(): ReactElement {
           disabled={selected === null}
           onClick={() => selected !== null && dispatch({ type: 'duplicateEvent', id: selected.id })}
         >
-          複製
+          {se.duplicate}
         </button>
         <button
           type="button"
@@ -56,12 +58,12 @@ export function ScriptEditorPanel(): ReactElement {
             setSelectedId(null)
           }}
         >
-          削除
+          {se.delete}
         </button>
         <button type="button" className="btn" onClick={() => dispatch({ type: 'sortEventsByTime' })}>
-          時刻順ソート
+          {se.sortByTime}
         </button>
-        <span className="editor-count">{script.events.length} イベント</span>
+        <span className="editor-count">{se.eventCount(script.events.length)}</span>
       </div>
 
       <div className="timeline-bar" aria-hidden="true">
@@ -75,21 +77,21 @@ export function ScriptEditorPanel(): ReactElement {
       </div>
 
       {script.events.length === 0 ? (
-        <p className="field-hint">イベントがありません。「＋ イベント追加」で作成してください。</p>
+        <p className="field-hint">{se.emptyHint}</p>
       ) : (
         <div className="table-scroll">
           <table className="event-table">
             <thead>
               <tr>
-                <th scope="col">選択</th>
-                <th scope="col">開始(s)</th>
-                <th scope="col">長さ(s)</th>
-                <th scope="col">performer</th>
+                <th scope="col">{se.columnSelect}</th>
+                <th scope="col">{se.columnStart}</th>
+                <th scope="col">{se.columnDuration}</th>
+                <th scope="col">{se.columnPerformer}</th>
                 <th scope="col">
-                  種別
-                  <InfoTip label="eventType">callback / tsukkomi / reveal は参照先を持てます</InfoTip>
+                  {se.columnType}
+                  <InfoTip label={se.columnTypeInfoLabel}>{se.columnTypeHint}</InfoTip>
                 </th>
-                <th scope="col">テキスト</th>
+                <th scope="col">{se.columnText}</th>
               </tr>
             </thead>
             <tbody>
@@ -100,10 +102,10 @@ export function ScriptEditorPanel(): ReactElement {
                       type="button"
                       className="btn btn-small"
                       aria-pressed={e.id === selectedId}
-                      aria-label={`イベント ${e.id} を選択して詳細を編集`}
+                      aria-label={se.selectRowAriaLabel(e.id)}
                       onClick={() => setSelectedId(e.id)}
                     >
-                      {e.id === selectedId ? '選択中' : '選択'}
+                      {e.id === selectedId ? se.selected : se.select}
                     </button>
                   </td>
                   <td>
@@ -112,7 +114,7 @@ export function ScriptEditorPanel(): ReactElement {
                       min={0}
                       step={0.25}
                       value={e.startTime}
-                      aria-label={`${e.id} の開始時刻`}
+                      aria-label={se.startTimeAriaLabel(e.id)}
                       onChange={(ev) =>
                         dispatch({
                           type: 'updateEvent',
@@ -128,7 +130,7 @@ export function ScriptEditorPanel(): ReactElement {
                       min={0.25}
                       step={0.25}
                       value={e.duration}
-                      aria-label={`${e.id} の長さ`}
+                      aria-label={se.durationAriaLabel(e.id)}
                       onChange={(ev) =>
                         dispatch({
                           type: 'updateEvent',
@@ -141,7 +143,7 @@ export function ScriptEditorPanel(): ReactElement {
                   <td>
                     <select
                       value={e.performerId ?? ''}
-                      aria-label={`${e.id} の performer`}
+                      aria-label={se.performerAriaLabel(e.id)}
                       onChange={(ev) =>
                         dispatch({
                           type: 'updateEvent',
@@ -150,7 +152,7 @@ export function ScriptEditorPanel(): ReactElement {
                         })
                       }
                     >
-                      <option value="">（なし）</option>
+                      <option value="">{se.performerNoneOption}</option>
                       {script.performers.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name}
@@ -161,7 +163,7 @@ export function ScriptEditorPanel(): ReactElement {
                   <td>
                     <select
                       value={e.eventType}
-                      aria-label={`${e.id} の種別`}
+                      aria-label={se.typeAriaLabel(e.id)}
                       onChange={(ev) =>
                         dispatch({
                           type: 'updateEvent',
@@ -170,9 +172,9 @@ export function ScriptEditorPanel(): ReactElement {
                         })
                       }
                     >
-                      {EVENT_TYPES.map((t) => (
-                        <option key={t} value={t}>
-                          {EVENT_TYPE_LABELS[t]}
+                      {EVENT_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {t.setup.fields.eventType[type]}
                         </option>
                       ))}
                     </select>
@@ -181,7 +183,7 @@ export function ScriptEditorPanel(): ReactElement {
                     <input
                       type="text"
                       value={e.text}
-                      aria-label={`${e.id} のテキスト`}
+                      aria-label={se.textAriaLabel(e.id)}
                       onChange={(ev) =>
                         dispatch({ type: 'updateEvent', id: e.id, patch: { text: ev.target.value } })
                       }
@@ -201,7 +203,7 @@ export function ScriptEditorPanel(): ReactElement {
           earlierEvents={earlierThan(script.events, selected)}
         />
       ) : (
-        <p className="field-hint">行を選択すると featureVector / delivery を編集できます。</p>
+        <p className="field-hint">{se.detailHint}</p>
       )}
     </div>
   )

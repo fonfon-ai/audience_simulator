@@ -1,5 +1,6 @@
 import { useMemo, type ReactElement } from 'react'
 import type { PlaybackModel } from '../../simulation/playback'
+import { useT } from '../../i18n/locale'
 
 const W = 100
 const H = 28
@@ -35,6 +36,7 @@ function Sparkline({
   cursorX: number
   color: string
 }): ReactElement {
+  const t = useT()
   return (
     <div className="sparkline-row">
       <span className="sparkline-label">{label}</span>
@@ -43,7 +45,7 @@ function Sparkline({
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`${label} の時系列`}
+        aria-label={t.simulation.timeline.sparklineAriaLabel(label)}
       >
         <polyline points={toPoints(values, H)} fill="none" stroke={color} strokeWidth={1.4} />
         <line x1={cursorX} y1={0} x2={cursorX} y2={H} stroke={CURSOR} strokeWidth={0.8} />
@@ -60,6 +62,8 @@ export function TimelinePanel({
   model: PlaybackModel
   displayTick: number
 }): ReactElement {
+  const t = useT()
+  const tl = t.simulation.timeline
   // 再生軸に合わせて timeline を [0, totalTicks] に切り詰める（afterglow の余韻 tick は
   // 再生カーソルが到達しない範囲なので描画しない）。これで折れ線・カーソル・イベント目盛・
   // ControlBar の進捗バーが同一の時間軸に揃う（S10レビュー #2/#7/#11/#13）。
@@ -94,16 +98,16 @@ export function TimelinePanel({
 
   return (
     <div className="setup-panel timeline-panel" aria-labelledby="timeline-heading">
-      <h3 id="timeline-heading">時系列</h3>
+      <h3 id="timeline-heading">{tl.heading}</h3>
 
       <div className="laughter-chart">
-        <span className="sparkline-label">会場の笑い量（笑っている観客の割合）</span>
+        <span className="sparkline-label">{tl.laughterLabel}</span>
         <svg
           className="laughter-svg"
           viewBox={`0 0 ${W} ${MAIN_H}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label="会場の笑い量の時系列"
+          aria-label={tl.laughterAriaLabel}
         >
           {eventMarks.map((m) => (
             <line key={m.id} x1={m.x} y1={0} x2={m.x} y2={MAIN_H} stroke={EVENT_MARK} strokeWidth={0.6} />

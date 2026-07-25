@@ -6,6 +6,7 @@ import { NavigationProvider, type NavigateFn } from '../app/navigation'
 import { MonteCarloProvider, makeInitialMcState } from '../features/monteCarlo/monteCarloStore'
 import { MonteCarloScreen } from '../features/monteCarlo/MonteCarloScreen'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
+import { LocaleProvider } from '../i18n/locale'
 
 /** config を覗く・変更するテスト用プローブ（seed 転送・条件変更バナーの検証に使う） */
 function ConfigProbe(): ReactElement {
@@ -33,14 +34,16 @@ function renderScreen({
   const cfg = makeDefaultConfig()
   cfg.audienceSpec.size = size
   return render(
-    <ConfigProvider initialConfig={cfg}>
-      <MonteCarloProvider initialState={{ ...makeInitialMcState(), runsInput: runs }}>
-        <NavigationProvider navigate={navigate}>
-          <MonteCarloScreen />
-          <ConfigProbe />
-        </NavigationProvider>
-      </MonteCarloProvider>
-    </ConfigProvider>,
+    <LocaleProvider>
+      <ConfigProvider initialConfig={cfg}>
+        <MonteCarloProvider initialState={{ ...makeInitialMcState(), runsInput: runs }}>
+          <NavigationProvider navigate={navigate}>
+            <MonteCarloScreen />
+            <ConfigProbe />
+          </NavigationProvider>
+        </MonteCarloProvider>
+      </ConfigProvider>
+    </LocaleProvider>,
   )
 }
 

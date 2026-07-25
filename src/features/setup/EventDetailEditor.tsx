@@ -7,15 +7,11 @@ import type {
   ScriptEvent,
 } from '../../simulation/models/types'
 import { useConfigDispatch } from '../../app/store/configStore'
-import {
-  DELIVERY_HINTS,
-  DELIVERY_LABELS,
-  FEATURE_HINTS,
-  FEATURE_LABELS,
-} from './labels'
+import { useT } from '../../i18n/locale'
+import { ja } from '../../i18n/dictionaries/ja'
 
-const FEATURE_KEYS = Object.keys(FEATURE_LABELS) as (keyof FeatureVector)[]
-const DELIVERY_KEYS = Object.keys(DELIVERY_LABELS) as (keyof Delivery)[]
+const FEATURE_KEYS = Object.keys(ja.setup.fields.featureLabel) as (keyof FeatureVector)[]
+const DELIVERY_KEYS = Object.keys(ja.setup.fields.deliveryLabel) as (keyof Delivery)[]
 
 /** callback 等、参照先を持ちうる eventType */
 const REFERENCING_TYPES = new Set(['callback', 'tsukkomi', 'reveal'])
@@ -61,6 +57,8 @@ export function EventDetailEditor({
   performers: readonly Performer[]
   earlierEvents: readonly ScriptEvent[]
 }): ReactElement {
+  const t = useT()
+  const ed = t.setup.eventDetail
   const dispatch = useConfigDispatch()
 
   function patchFeature(key: keyof FeatureVector, v: number): void {
@@ -90,10 +88,10 @@ export function EventDetailEditor({
   }
 
   return (
-    <div className="event-detail" aria-label={`イベント ${event.id} の詳細`}>
+    <div className="event-detail" aria-label={ed.ariaLabel(event.id)}>
       <div className="event-detail-head">
         <label className="field">
-          <span className="field-label">performer（silence のみ無しを許可）</span>
+          <span className="field-label">{ed.performerLabel}</span>
           <select
             value={event.performerId ?? ''}
             onChange={(e) =>
@@ -104,10 +102,10 @@ export function EventDetailEditor({
               })
             }
           >
-            <option value="">（なし / silence）</option>
+            <option value="">{ed.performerNoneOption}</option>
             {performers.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name}（{p.id}）
+                {ed.performerOptionLabel(p.name, p.id)}
               </option>
             ))}
           </select>
@@ -117,11 +115,11 @@ export function EventDetailEditor({
       {REFERENCING_TYPES.has(event.eventType) ? (
         <fieldset className="target-fieldset">
           <legend>
-            参照先イベント（callback / tsukkomi / reveal）
-            <InfoTip label="参照先">自分より前に開始したイベントのみ選択できます（整合性ルール 2）</InfoTip>
+            {ed.targetLegend}
+            <InfoTip label={ed.targetInfoLabel}>{ed.targetHint}</InfoTip>
           </legend>
           {earlierEvents.length === 0 ? (
-            <p className="field-hint">前に開始したイベントがありません</p>
+            <p className="field-hint">{ed.targetEmptyHint}</p>
           ) : (
             earlierEvents.map((e) => (
               <label key={e.id} className="target-option">
@@ -130,9 +128,7 @@ export function EventDetailEditor({
                   checked={(event.targetEventIds ?? []).includes(e.id)}
                   onChange={(ev) => toggleTarget(e.id, ev.target.checked)}
                 />
-                <span>
-                  {e.id}（{e.startTime}s・{e.eventType}）
-                </span>
+                <span>{ed.targetOptionLabel(e.id, e.startTime, e.eventType)}</span>
               </label>
             ))
           )}
@@ -141,24 +137,24 @@ export function EventDetailEditor({
 
       <div className="slider-groups">
         <fieldset className="slider-group">
-          <legend>featureVector（17 次元・0〜1）</legend>
+          <legend>{ed.featureVectorLegend}</legend>
           {FEATURE_KEYS.map((key) => (
             <Slider
               key={key}
-              label={FEATURE_LABELS[key]}
-              hint={FEATURE_HINTS[key]}
+              label={t.setup.fields.featureLabel[key]}
+              hint={t.setup.fields.featureHint[key]}
               value={event.featureVector[key]}
               onChange={(v) => patchFeature(key, v)}
             />
           ))}
         </fieldset>
         <fieldset className="slider-group">
-          <legend>delivery（8 次元・0〜1、tempo は 0.5 が標準）</legend>
+          <legend>{ed.deliveryLegend}</legend>
           {DELIVERY_KEYS.map((key) => (
             <Slider
               key={key}
-              label={DELIVERY_LABELS[key]}
-              hint={DELIVERY_HINTS[key]}
+              label={t.setup.fields.deliveryLabel[key]}
+              hint={t.setup.fields.deliveryHint[key]}
               value={event.delivery[key]}
               onChange={(v) => patchDelivery(key, v)}
             />
