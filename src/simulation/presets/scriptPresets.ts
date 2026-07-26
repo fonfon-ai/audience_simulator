@@ -9,6 +9,11 @@
  *
  * 現在は漫才 2 本（「留守番のプロ」「猫舌」）+ コント 1 本（「新人ウェイター」）の
  * 計 3 本で ui_design §1 の「3 本以上」を満たす。落語調は今後追加する。
+ *
+ * **台本は翻訳対象ではなく言語ごとに別コンテンツ**（assumptions.md A23）。各台本は
+ * `script.metadata.language` に自身の言語を持ち、UI は現在の表示言語に一致する台本だけを
+ * 出す（src/features/setup/scriptPresetLocale.ts）。英語版には別途オリジナル英語台本を
+ * 追加する（P2-3 時点では未提供のため en では一覧が空になる）。
  */
 import type { Delivery, FeatureVector, ScriptEvent, ScriptPreset } from '../models/types'
 
@@ -93,6 +98,7 @@ export const SCRIPT_PRESET_RUSUBAN: ScriptPreset = {
     title: '留守番のプロ',
     format: 'manzai',
     durationSeconds: 155,
+    metadata: { language: 'ja' },
     performers: [
       { id: BOKE, name: 'いえもり', role: 'boke', basePopularity: 0.4 },
       { id: TSUKKOMI, name: 'そとやま', role: 'tsukkomi', basePopularity: 0.4 },
@@ -306,6 +312,7 @@ export const SCRIPT_PRESET_NEKOJITA: ScriptPreset = {
     title: '猫舌',
     format: 'manzai',
     durationSeconds: 178,
+    metadata: { language: 'ja' },
     performers: [
       { id: NEKO_BOKE, name: 'せき', role: 'boke', basePopularity: 0.4 },
       { id: NEKO_TSU, name: 'やまと', role: 'tsukkomi', basePopularity: 0.4 },
@@ -609,6 +616,7 @@ export const SCRIPT_PRESET_WAITER: ScriptPreset = {
     title: '新人ウェイター',
     format: 'conte',
     durationSeconds: 168,
+    metadata: { language: 'ja' },
     performers: [
       { id: CONTE_SHIN, name: '新人', role: 'boke', basePopularity: 0.4 },
       { id: CONTE_TEN, name: '店長', role: 'tsukkomi', basePopularity: 0.4 },

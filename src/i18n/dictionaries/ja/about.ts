@@ -30,8 +30,8 @@ export const about = {
   privacyHeading: 'プライバシー',
   privacyItems: {
     noSend: '入力内容（台本・設定）は外部に送信されません。ネットワーク通信を行いません。',
-    storagePre: '保存はこのブラウザの localStorage のみに行われます（キー接頭辞',
-    storagePost: '）。 サーバーやアカウントには一切保存されません。',
+    storagePre: '保存はこのブラウザの localStorage のみに行われます（台本・設定スロットはキー接頭辞',
+    storagePost: '、表示言語の選択は cas:locale）。 サーバーやアカウントには一切保存されません。',
     delete: '削除方法: Setup 画面の「localStorage スロット」で各スロットの「削除」を押すか、ブラウザの サイトデータ消去で全削除できます。',
   },
   copyrightHeading: '著作権',
@@ -86,4 +86,4 @@ export const about = {
   disclaimerBody:
     '本アプリは仮説モデルによるシミュレーターであり、ネタの面白さを判定するものではありません。出力は' +
     ' 参考情報であり、いかなる結果も保証しません。',
-} as const
+}

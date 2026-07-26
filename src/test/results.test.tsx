@@ -10,7 +10,7 @@ function renderResults(size = 30) {
   const config = makeDefaultConfig()
   config.audienceSpec.size = size
   return render(
-    <LocaleProvider>
+    <LocaleProvider initialLocale="ja" persist={false}>
       <ConfigProvider initialConfig={config}>
         <ResultsScreen />
       </ConfigProvider>
@@ -113,7 +113,7 @@ describe('Results 画面（F10/F11）', () => {
     const config = makeDefaultConfig()
     config.script.durationSeconds = 1 // 末尾イベントが総尺超過 → 検証エラー
     render(
-      <LocaleProvider>
+      <LocaleProvider initialLocale="ja" persist={false}>
         <ConfigProvider initialConfig={config}>
           <ResultsScreen />
         </ConfigProvider>

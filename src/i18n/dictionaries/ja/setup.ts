@@ -91,6 +91,7 @@ export const setup = {
     slotDeleted: (name: string): string => `スロット「${name}」を削除しました`,
     presetSectionHeading: '台本プリセット読込',
     presetSelectAriaLabel: '台本プリセット',
+    noPresetsForLocale: '日本語のサンプル台本は準備中です。台本は言語ごとに別内容のため、翻訳ではなく各言語のオリジナル台本を用意します（A23）。',
     load: '読込',
     exportSectionHeading: 'JSON エクスポート',
     download: 'ダウンロード',
@@ -192,4 +193,4 @@ export const setup = {
       confidence: '自信・堂々とした度合い',
     },
   },
-} as const
+}

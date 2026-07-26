@@ -12,7 +12,7 @@ import {
   type ConditionSummary,
 } from './monteCarloRun'
 import { useMonteCarloRunner } from './useMonteCarloRunner'
-import { AB_CAVEAT, MC_METRICS, MC_METRIC_BY_KEY } from './monteCarloFormat'
+import { MC_METRICS, MC_METRIC_BY_KEY } from './monteCarloFormat'
 import { McStatsTable } from './McStatsTable'
 import { McHistogram } from './McHistogram'
 import { McRunList } from './McRunList'
@@ -239,7 +239,7 @@ export function MonteCarloScreen(): ReactElement {
         <section className="mc-ab" aria-labelledby="mc-ab-heading">
           <h3 id="mc-ab-heading">{mcs.abHeading}</h3>
           <p className="mc-ab-caveat" role="note">
-            {AB_CAVEAT}
+            {t.monteCarlo.abCaveat}
           </p>
           <ol className="mc-ab-steps">
             {mcs.abSteps.map((step) => (
@@ -362,7 +362,7 @@ export function MonteCarloScreen(): ReactElement {
               >
                 {MC_METRICS.map((m) => (
                   <option key={m.key} value={m.key}>
-                    {m.label}
+                    {t.monteCarlo.mcMetricLabels[m.key]}
                   </option>
                 ))}
               </select>

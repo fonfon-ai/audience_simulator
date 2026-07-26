@@ -4,11 +4,12 @@ import App from '../app/App'
 import { SetupScreen } from '../features/setup/SetupScreen'
 import { ConfigProvider } from '../app/store/configStore'
 import { LocaleProvider } from '../i18n/locale'
+import { LOCALE_STORAGE_KEY } from '../i18n/localeStorage'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
 
 function renderSetup() {
   return render(
-    <LocaleProvider>
+    <LocaleProvider initialLocale="ja" persist={false}>
       <ConfigProvider initialConfig={makeDefaultConfig()}>
         <SetupScreen />
       </ConfigProvider>
@@ -18,6 +19,9 @@ function renderSetup() {
 
 beforeEach(() => {
   localStorage.clear()
+  // 素の <App /> を描画するテスト用。App は自前で LocaleProvider を張るため、
+  // 保存済み選択で日本語に固定する（jsdom の navigator.language は en）
+  localStorage.setItem(LOCALE_STORAGE_KEY, 'ja')
 })
 
 afterEach(() => {

@@ -50,13 +50,14 @@ export function McHistogram({
 }): ReactElement {
   const t = useT()
   const h = t.monteCarlo.histogram
+  const label = t.monteCarlo.mcMetricLabels[metric.key]
   const samples = useMemo(() => values.filter((v): v is number => v !== null), [values])
   const nullCount = values.length - samples.length
 
   if (samples.length === 0) {
     return (
       <p className="field-hint" role="note">
-        {h.noSamplesHint(metric.label)}
+        {h.noSamplesHint(label)}
       </p>
     )
   }
@@ -71,12 +72,12 @@ export function McHistogram({
   return (
     <figure className="mc-histogram">
       <figcaption>
-        {h.caption(metric.label, samples.length, nullCount > 0 ? h.nullExcludedSuffix(nullCount) : '')}
+        {h.caption(label, samples.length, nullCount > 0 ? h.nullExcludedSuffix(nullCount) : '')}
       </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={h.ariaLabel(metric.label, metric.format(min), metric.format(max), maxCount)}
+        aria-label={h.ariaLabel(label, metric.format(min), metric.format(max), maxCount)}
         className="mc-histogram-svg"
       >
         <line x1={PAD_L} y1={PAD_T + plotH} x2={PAD_L + plotW} y2={PAD_T + plotH} className="mc-axis" />

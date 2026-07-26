@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { coefficientsOverrideSchema } from './coefficients'
 import { idString, unitInterval } from './common'
 import { comedyFormatSchema, scriptSchema } from './script'
-import { ja } from '../i18n/dictionaries/ja'
+import { activeDict } from '../i18n/activeLocale'
 
 /**
  * 数値 trait の分布指定（mean / sd / clamp）。sd=0 で「全員同一属性」を表現する。
@@ -32,7 +32,7 @@ export const numericDistributionSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['min'],
-        message: ja.schemas.simulationConfig.distributionMinMax(dist.min, dist.max),
+        message: activeDict().schemas.simulationConfig.distributionMinMax(dist.min, dist.max),
       })
     }
   })
@@ -58,13 +58,19 @@ const humorPreferenceKeySchema = z.enum([
 const hasPositiveWeight = (weights: Record<string, number>): boolean =>
   Object.values(weights).some((weight) => weight > 0)
 
+/**
+ * 重み正値チェック。`.refine(fn, { message })` だと message がモジュール読み込み時に
+ * 評価されて言語が焼き込まれるため、検証時に評価される superRefine で組み立てる
+ * （P2-3: 言語切替に追従させる）。
+ */
+function requirePositiveWeight(weights: Record<string, number>, ctx: z.RefinementCtx): void {
+  if (hasPositiveWeight(weights)) return
+  ctx.addIssue({ code: 'custom', message: activeDict().schemas.simulationConfig.positiveWeightRequired })
+}
+
 export const audiencePresetParamsSchema = z.strictObject({
-  ageBand: z
-    .record(ageBandSchema, categoryWeight)
-    .refine(hasPositiveWeight, { message: ja.schemas.simulationConfig.positiveWeightRequired }),
-  gender: z
-    .record(genderSchema, categoryWeight)
-    .refine(hasPositiveWeight, { message: ja.schemas.simulationConfig.positiveWeightRequired }),
+  ageBand: z.record(ageBandSchema, categoryWeight).superRefine(requirePositiveWeight),
+  gender: z.record(genderSchema, categoryWeight).superRefine(requirePositiveWeight),
   comedyExposure: numericDistributionSchema,
   performerFamiliarity: numericDistributionSchema,
   genrePreferences: z.record(comedyFormatSchema, numericDistributionSchema),
@@ -114,14 +120,14 @@ export const simulationConfigSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['coefficientsOverride', 'modelVersion'],
-        message: ja.schemas.simulationConfig.modelVersionOverrideForbidden,
+        message: activeDict().schemas.simulationConfig.modelVersionOverrideForbidden,
       })
     }
     if (override.time !== undefined && override.time.tickSeconds !== config.tickSeconds) {
       ctx.addIssue({
         code: 'custom',
         path: ['coefficientsOverride', 'time', 'tickSeconds'],
-        message: ja.schemas.simulationConfig.tickSecondsFixed(config.tickSeconds),
+        message: activeDict().schemas.simulationConfig.tickSecondsFixed(config.tickSeconds),
       })
     }
   })

@@ -15,4 +15,7 @@ export const common = {
   tabNavAriaLabel: '画面切り替え',
   infoTipAriaLabel: (label: string): string => `${label}の説明`,
   footerDisclaimer: '本アプリは仮説モデルによるシミュレーターであり、ネタの面白さを判定するものではありません',
-} as const
+  languageToggleAriaLabel: '表示言語',
+  languageJa: '日本語',
+  languageEn: 'English',
+}

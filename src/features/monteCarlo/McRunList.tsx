@@ -28,7 +28,7 @@ export function McRunList({
             <th scope="col">seed</th>
             {PREVIEW_KEYS.map((key) => (
               <th key={key} scope="col">
-                {MC_METRIC_BY_KEY[key].label}
+                {t.monteCarlo.mcMetricLabels[key]}
               </th>
             ))}
           </tr>

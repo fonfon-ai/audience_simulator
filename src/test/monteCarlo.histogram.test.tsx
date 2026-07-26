@@ -9,7 +9,7 @@ const metric = MC_METRIC_BY_KEY.laughDensity
 describe('McHistogram（null / 空標本・単一値の分岐）', () => {
   it('全 null は「有効な標本がありません」を出し SVG を描かない', () => {
     render(
-      <LocaleProvider>
+      <LocaleProvider initialLocale="ja" persist={false}>
         <McHistogram values={[null, null, null]} metric={metric} />
       </LocaleProvider>,
     )
@@ -19,7 +19,7 @@ describe('McHistogram（null / 空標本・単一値の分岐）', () => {
 
   it('一部 null は有効標本数と除外数を注記して描画する', () => {
     render(
-      <LocaleProvider>
+      <LocaleProvider initialLocale="ja" persist={false}>
         <McHistogram values={[0.1, null, 0.2, 0.3, null]} metric={metric} />
       </LocaleProvider>,
     )
@@ -31,7 +31,7 @@ describe('McHistogram（null / 空標本・単一値の分岐）', () => {
 
   it('全同値でも単一ビンで描画する（min===max 分岐でクラッシュしない）', () => {
     render(
-      <LocaleProvider>
+      <LocaleProvider initialLocale="ja" persist={false}>
         <McHistogram values={[0.2, 0.2, 0.2]} metric={metric} />
       </LocaleProvider>,
     )

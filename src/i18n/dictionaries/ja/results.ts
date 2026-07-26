@@ -286,4 +286,4 @@ export const results = {
       caution: 'n が小さいと不安定（n<5 は「参考値」）。',
     } satisfies MetricInfo,
   },
-} as const
+}

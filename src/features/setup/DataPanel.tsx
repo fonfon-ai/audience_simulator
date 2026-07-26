@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import type { ValidationResult } from '../../schemas'
 import type { SimulationConfig } from '../../simulation/models/types'
-import { SCRIPT_PRESETS } from '../../simulation/presets/scriptPresets'
 import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
-import { useT } from '../../i18n/locale'
+import { useLocale, useT } from '../../i18n/locale'
+import { scriptPresetsForLocale } from './scriptPresetLocale'
 import { exportConfigJson, exportFileName, importConfigJson } from './configIo'
 import {
   NOMINAL_QUOTA_BYTES,
@@ -39,10 +39,18 @@ function triggerDownload(fileName: string, text: string): void {
 export function DataPanel(): ReactElement {
   const t = useT()
   const dp = t.setup.dataPanel
+  const locale = useLocale()
   const { config } = useConfigState()
   const dispatch = useConfigDispatch()
 
-  const [presetId, setPresetId] = useState<string>(SCRIPT_PRESETS[0]?.id ?? '')
+  // 台本は言語ごとに別コンテンツ（A23）。表示言語に対応する台本だけを候補にする。
+  const availablePresets = scriptPresetsForLocale(locale)
+  const [presetId, setPresetId] = useState<string>('')
+  // 言語を切り替えると候補が入れ替わるため、選択が候補外になったら先頭へ寄せる
+  // （state を effect で書き戻さず描画時に解決する。候補が空なら空文字＝読込不可）
+  const selectedPresetId = availablePresets.some((p) => p.id === presetId)
+    ? presetId
+    : (availablePresets[0]?.id ?? '')
   const [importText, setImportText] = useState('')
   const [importResult, setImportResult] = useState<ValidationResult<SimulationConfig> | null>(null)
   const [slotName, setSlotName] = useState('')
@@ -58,9 +66,9 @@ export function DataPanel(): ReactElement {
   useEffect(refreshSlots, [])
 
   function handleLoadPreset(): void {
-    if (presetId === '') return
+    if (selectedPresetId === '') return
     if (!confirmDanger(dp.confirmLoadPreset)) return
-    dispatch({ type: 'loadScriptPreset', presetId })
+    dispatch({ type: 'loadScriptPreset', presetId: selectedPresetId })
   }
 
   function handleExportDownload(): void {
@@ -134,18 +142,28 @@ export function DataPanel(): ReactElement {
 
       <section className="data-section">
         <h4>{dp.presetSectionHeading}</h4>
-        <div className="field-inline">
-          <select value={presetId} onChange={(e) => setPresetId(e.target.value)} aria-label={dp.presetSelectAriaLabel}>
-            {SCRIPT_PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-          <button type="button" className="btn" onClick={handleLoadPreset}>
-            {dp.load}
-          </button>
-        </div>
+        {availablePresets.length === 0 ? (
+          <p className="field-hint" role="note">
+            {dp.noPresetsForLocale}
+          </p>
+        ) : (
+          <div className="field-inline">
+            <select
+              value={selectedPresetId}
+              onChange={(e) => setPresetId(e.target.value)}
+              aria-label={dp.presetSelectAriaLabel}
+            >
+              {availablePresets.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <button type="button" className="btn" onClick={handleLoadPreset}>
+              {dp.load}
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="data-section">

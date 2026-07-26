@@ -1,7 +1,9 @@
 /**
  * 日本語辞書の集約（docs/ui_design.md §6）。ドメインごとに ja/*.ts へ分割し、ここで束ねる。
- * 'en' を追加する場合は同じ形の en.ts を作り、index.ts の dictionaries に足す
- * （手順の詳細は docs/i18n.md）。
+ * この ja 辞書の型（`typeof ja` = `Dictionary`）が全ロケール辞書の正となり、en.ts は
+ * `const en: typeof ja` として型注釈することでキーの欠落・余剰がコンパイルエラーになる
+ * （docs/i18n.md §6 手順 1）。そのため各 ja/*.ts では `as const` を使わない
+ * （リテラル型で固定すると en が同一文字列を要求されてしまうため）。
  */
 import { common } from './ja/common'
 import { setup } from './ja/setup'
@@ -11,4 +13,4 @@ import { simulation } from './ja/simulation'
 import { about } from './ja/about'
 import { schemas } from './ja/schemas'
 
-export const ja = { common, setup, results, monteCarlo, simulation, about, schemas } as const
+export const ja = { common, setup, results, monteCarlo, simulation, about, schemas }

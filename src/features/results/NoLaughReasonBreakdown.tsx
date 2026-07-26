@@ -63,16 +63,16 @@ export function NoLaughReasonBreakdown({
                   key={r.key}
                   className="reason-seg"
                   style={{ width: `${(counts[r.key] / total) * 100}%`, background: r.color }}
-                  title={nl.segmentTitle(r.label, counts[r.key])}
+                  title={nl.segmentTitle(nl.reasons[r.key].label, counts[r.key])}
                 />
               ) : null,
             )}
           </div>
           <ul className="reason-legend">
             {NO_LAUGH_REASONS.map((r) => (
-              <li key={r.key} title={r.hint}>
+              <li key={r.key} title={nl.reasons[r.key].hint}>
                 <span className="reason-swatch" style={{ background: r.color }} aria-hidden="true" />
-                {nl.legendLine(r.label, counts[r.key], Math.round((counts[r.key] / total) * 100))}
+                {nl.legendLine(nl.reasons[r.key].label, counts[r.key], Math.round((counts[r.key] / total) * 100))}
               </li>
             ))}
           </ul>

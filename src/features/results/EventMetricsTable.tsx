@@ -28,12 +28,15 @@ export function EventMetricsTable({
         <thead>
           <tr>
             <th scope="col">{t.results.eventMetricsTable.eventColumnHeader}</th>
-            {EVENT_METRIC_COLUMNS.map((col) => (
-              <th key={col.key} scope="col">
-                {col.label}
-                <MetricInfoTip label={col.label} info={col.info} />
-              </th>
-            ))}
+            {EVENT_METRIC_COLUMNS.map((col) => {
+              const label = t.results.eventMetrics[col.key].label
+              return (
+                <th key={col.key} scope="col">
+                  {label}
+                  <MetricInfoTip label={label} info={col.info} />
+                </th>
+              )
+            })}
           </tr>
         </thead>
         <tbody>

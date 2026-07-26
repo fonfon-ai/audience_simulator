@@ -110,4 +110,4 @@ export const monteCarlo = {
     unknownAudiencePreset: (id: string): string => `未知の観客プリセット: ${id}`,
     unknownVenuePreset: (id: string): string => `未知の会場プリセット: ${id}`,
   },
-} as const
+}

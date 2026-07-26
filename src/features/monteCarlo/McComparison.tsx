@@ -44,8 +44,8 @@ export function McComparison({ comparison }: { comparison: ConditionComparison }
               return (
                 <tr key={m.key}>
                   <th scope="row" className="mc-metric-name">
-                    {m.label}
-                    <MetricInfoTip label={m.label} info={m.info} />
+                    {t.monteCarlo.mcMetricLabels[m.key]}
+                    <MetricInfoTip label={t.monteCarlo.mcMetricLabels[m.key]} info={m.info} />
                   </th>
                   <td className="mono">{m.formatDiff(c.a.mean)}</td>
                   <td className="mono">{m.formatDiff(c.b.mean)}</td>

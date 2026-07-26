@@ -1,12 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import type { SegmentMetrics } from '../../simulation/models/types'
 import { useT } from '../../i18n/locale'
-import {
-  pct,
-  SEGMENT_AXIS_LABELS,
-  SEGMENT_METRIC_INFO,
-  SMALL_SEGMENT_THRESHOLD,
-} from './resultsFormat'
+import { pct, SEGMENT_METRIC_INFO, SMALL_SEGMENT_THRESHOLD } from './resultsFormat'
 import { MetricInfoTip } from './MetricInfoTip'
 
 /** 観客層別比較（F10、docs/ui_design.md §3）。軸切替 + n併記 + n<5 参考値バッジ。 */
@@ -41,7 +36,7 @@ export function SegmentComparison({
             aria-pressed={a === axis}
             onClick={() => setAxis(a)}
           >
-            {SEGMENT_AXIS_LABELS[a] ?? a}
+            {t.results.segmentAxisLabels[a as keyof typeof t.results.segmentAxisLabels] ?? a}
           </button>
         ))}
       </div>

@@ -34,7 +34,7 @@ function renderScreen({
   const cfg = makeDefaultConfig()
   cfg.audienceSpec.size = size
   return render(
-    <LocaleProvider>
+    <LocaleProvider initialLocale="ja" persist={false}>
       <ConfigProvider initialConfig={cfg}>
         <MonteCarloProvider initialState={{ ...makeInitialMcState(), runsInput: runs }}>
           <NavigationProvider navigate={navigate}>

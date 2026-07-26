@@ -1,6 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../app/App'
+import { LOCALE_STORAGE_KEY } from '../i18n/localeStorage'
+
+// App は自前で LocaleProvider を張るため（初期値はブラウザ言語 → jsdom では en）、
+// 日本語表示を前提とする既存アサーションのために保存済み選択で 'ja' に固定する。
+// これは localStorage 復元パスそのものの検証も兼ねる（P2-3）。
+beforeEach(() => {
+  localStorage.clear()
+  localStorage.setItem(LOCALE_STORAGE_KEY, 'ja')
+})
 
 describe('App smoke test', () => {
   it('タイトル・サブタイトル・進行状態が表示される', () => {

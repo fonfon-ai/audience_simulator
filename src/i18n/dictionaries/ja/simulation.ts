@@ -128,4 +128,4 @@ export const simulation = {
     offended: '不快感が面白さを上回りました。',
     fatigued: '疲労・飽和により反応が鈍っていました。',
   },
-} as const
+}

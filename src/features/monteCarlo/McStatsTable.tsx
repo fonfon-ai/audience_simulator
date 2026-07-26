@@ -34,8 +34,8 @@ export function McStatsTable({ result }: { result: MonteCarloResult }): ReactEle
             return (
               <tr key={m.key}>
                 <th scope="row" className="mc-metric-name">
-                  {m.label}
-                  <MetricInfoTip label={m.label} info={m.info} />
+                  {t.monteCarlo.mcMetricLabels[m.key]}
+                  <MetricInfoTip label={t.monteCarlo.mcMetricLabels[m.key]} info={m.info} />
                 </th>
                 <td className="mono">{s.n}</td>
                 <td className="mono">{m.format(s.mean)}</td>

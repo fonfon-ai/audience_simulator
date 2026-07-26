@@ -20,7 +20,7 @@
  */
 import { z } from 'zod'
 import { idString, unitInterval } from './common'
-import { ja } from '../i18n/dictionaries/ja'
+import { activeDict } from '../i18n/activeLocale'
 
 export const comedyFormatSchema = z.enum(['manzai', 'conte', 'pin', 'rakugo', 'other'])
 
@@ -144,7 +144,7 @@ export function checkScriptIntegrity(
 ): IntegrityIssue[] {
   const issues: IntegrityIssue[] = []
 
-  const m = ja.schemas.script
+  const m = activeDict().schemas.script
 
   // ルール 6: ID は各コレクション内で一意
   const performerIds = new Set<string>()

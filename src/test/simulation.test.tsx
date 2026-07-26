@@ -11,7 +11,7 @@ function renderSim(size = 20) {
   const config = makeDefaultConfig()
   config.audienceSpec.size = size
   return render(
-    <LocaleProvider>
+    <LocaleProvider initialLocale="ja" persist={false}>
       <ConfigProvider initialConfig={config}>
         <SimulationScreen />
       </ConfigProvider>
@@ -127,7 +127,7 @@ describe('VenueView: トグルのマーカー描画（F6 冗長表示・S10レ�
       showNotAttending: found.cls === 'notAttending',
     }
     render(
-      <LocaleProvider>
+      <LocaleProvider initialLocale="ja" persist={false}>
         <VenueView
           model={model}
           frame={frameAt(model, found.tick)}
@@ -148,7 +148,7 @@ describe('Simulation: 設定エラー時', () => {
     // 台本総尺を 0 未満に相当する不正化: 末尾イベントが総尺を超えるようにする
     config.script.durationSeconds = 1
     render(
-      <LocaleProvider>
+      <LocaleProvider initialLocale="ja" persist={false}>
         <ConfigProvider initialConfig={config}>
           <SimulationScreen />
         </ConfigProvider>
