@@ -15,6 +15,12 @@
  */
 import { dictionaries, type Dictionary, type Locale } from './dictionaries'
 
+/**
+ * 既定は 'ja'。localeStorage.ts の FALLBACK_LOCALE（'en'）とは役割が違うので一致させないこと。
+ * こちらは「LocaleProvider がまだ一度も同期していない状態」の値で、実アプリでは
+ * Provider の初期化時に必ず上書きされる（描画前に同期される）。プロバイダを描画しない
+ * スキーマ単体テスト群がこの既定に依存しているため、'en' に変えると広範に壊れる。
+ */
 let activeLocale: Locale = 'ja'
 
 /** LocaleProvider から呼ばれる。アプリ内の他の場所からは変更しないこと。 */

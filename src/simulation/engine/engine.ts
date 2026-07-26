@@ -19,6 +19,7 @@
  * 入力の agents / venueState は run 中に engine が更新する（呼び出し側は
  * run ごとに生成し直すこと）。
  */
+import { activeDict } from '../../i18n/activeLocale'
 import { deepFreeze } from '../../utils/freeze'
 import { seatColumns } from '../generate/generateAudience'
 import type { ModelCoefficients } from '../models/coefficients'
@@ -102,7 +103,7 @@ export function runEngine(input: EngineInput): EngineRunResult {
   const size = agents.length
 
   const warnings: string[] = []
-  if (size === 0) warnings.push('観客0人のため集計は空です')
+  if (size === 0) warnings.push(activeDict().results.runWarnings.emptyAudience)
 
   // I10: traits は run 中に不変（凍結して検証可能にする）
   for (const agent of agents) deepFreeze(agent.traits)

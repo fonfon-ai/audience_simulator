@@ -22,10 +22,11 @@ export function detectBrowserLocale(): Locale {
     (tag): tag is string => typeof tag === 'string' && tag.length > 0,
   )
   for (const tag of candidates) {
-    // 'ja' / 'ja-JP' / 'ja-JP-u-ca-japanese' 等をすべて日本語として扱う
-    if (tag.toLowerCase().split('-')[0] === 'ja') return 'ja'
+    // 'ja' / 'ja-JP' / 'ja-JP-u-ca-japanese' 等をすべて日本語として扱う。
+    // 一部の WebView が返す 'ja_JP'（非 BCP47）も拾えるよう '_' でも区切る
+    if (tag.toLowerCase().split(/[-_]/)[0] === 'ja') return 'ja'
   }
-  return candidates.length > 0 ? 'en' : FALLBACK_LOCALE
+  return FALLBACK_LOCALE
 }
 
 /** 保存済みの選択を読む（未保存・不正値・localStorage 不可なら undefined） */

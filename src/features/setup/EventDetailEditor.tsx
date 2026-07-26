@@ -10,6 +10,8 @@ import { useConfigDispatch } from '../../app/store/configStore'
 import { useT } from '../../i18n/locale'
 import { ja } from '../../i18n/dictionaries/ja'
 
+// ja 辞書から取り出しているのは「キー集合」のみで表示文言は使わない（キー構造は
+// 全ロケールで型により同一なので言語非依存。表示ラベルは useT() 経由で引く）。
 const FEATURE_KEYS = Object.keys(ja.setup.fields.featureLabel) as (keyof FeatureVector)[]
 const DELIVERY_KEYS = Object.keys(ja.setup.fields.deliveryLabel) as (keyof Delivery)[]
 

@@ -7,9 +7,9 @@ import type { setup as jaSetup } from '../ja/setup'
 export const setup: typeof jaSetup = {
   screen: {
     heading: 'Setup',
-    lead: 'Configure the script, audience, venue, headcount and seed. The ⓘ next to any metric or input explains what it means.',
+    lead: 'Configure the script, audience, venue, audience size and seed. The ⓘ next to any metric or input explains what it means.',
     validationSectionLabel: 'Validation result for the current configuration',
-    validationSectionHeading: 'Validation',
+    validationSectionHeading: 'Validation of the current configuration',
     validationOkLabel: 'Valid — this configuration is ready to run',
   },
   validation: {
@@ -76,7 +76,7 @@ export const setup: typeof jaSetup = {
     detailHint: 'Select a row to edit its featureVector and delivery.',
   },
   dataPanel: {
-    heading: 'Save and data',
+    heading: 'Saving and data',
     copyrightNotice:
       'Do not load copyrighted material (routines by real comedians, TV show dialogue and the like) and publish or share it without permission. Nothing you enter is sent anywhere — it is stored only in this browser’s localStorage.',
     confirmLoadPreset: 'This discards the current script and loads the preset. Continue?',
@@ -120,7 +120,7 @@ export const setup: typeof jaSetup = {
     format: {
       manzai: 'Manzai (stand-up duo)',
       conte: 'Conte (sketch)',
-      pin: 'Solo',
+      pin: 'Solo (pin)',
       rakugo: 'Rakugo-style',
       other: 'Other',
     },
@@ -128,15 +128,15 @@ export const setup: typeof jaSetup = {
       setup: 'setup (lead-in)',
       premise: 'premise',
       exposition: 'exposition',
-      joke: 'joke (punchline)',
+      joke: 'joke (laugh line)',
       tsukkomi: 'tsukkomi (retort)',
       callback: 'callback (payoff)',
-      reveal: 'reveal',
+      reveal: 'reveal (the explanation)',
       escalation: 'escalation (build-up)',
       actOut: 'actOut (physical re-enactment)',
       silence: 'silence (beat)',
-      transition: 'transition',
-      ending: 'ending (closer)',
+      transition: 'transition (scene change)',
+      ending: 'ending (punchline / closer)',
     },
     featureLabel: {
       incongruity: 'Incongruity',

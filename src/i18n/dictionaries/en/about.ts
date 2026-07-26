@@ -14,7 +14,8 @@ export const about: typeof jaAbout = {
   heading: 'About',
   purposeHeading: 'Purpose',
   purposeStrong:
-    'It is not a scoring machine that decides whether material is funny, nor an audience predictor validated against measured data.',
+    // 先頭の空白は JSX の改行結合ぶん（ja は句点区切りのため不要）
+    ' It is not a scoring machine that decides whether material is funny, nor an audience predictor validated against measured data.',
   purposePre:
     'This app is a reaction simulator built on explicitly stated features, audience parameters, state transitions and probabilistic models.',
   purposePost:

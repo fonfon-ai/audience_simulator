@@ -2,7 +2,7 @@ import { useMemo, type ReactElement } from 'react'
 import type { PlaybackFrame, PlaybackModel } from '../../simulation/playback'
 import { classifyReaction, reactionFor } from '../../simulation/playback'
 import { useT } from '../../i18n/locale'
-import { quantizeIntensity, REACTION_CLASS_LABEL, REACTION_CLASS_MARKER } from './display'
+import { quantizeIntensity, reactionClassLabel, REACTION_CLASS_MARKER } from './display'
 
 export interface VenueToggles {
   showNotUnderstood: boolean
@@ -125,7 +125,7 @@ export function VenueView({
 
               // フォーカス中の席の動的状態も SR に伝える（S10レビュー #6）
               const status =
-                level > 0 ? vv.laughIntensityStatus(Math.round(level)) : REACTION_CLASS_LABEL[cls]
+                level > 0 ? vv.laughIntensityStatus(Math.round(level)) : reactionClassLabel(t, cls)
               return (
                 <g key={agent.id}>
                   <circle

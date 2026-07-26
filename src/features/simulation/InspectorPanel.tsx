@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { AgeBand, Gender } from '../../simulation/models/types'
 import { classifyReaction, reactionFor, type PlaybackModel } from '../../simulation/playback'
 import { useT } from '../../i18n/locale'
-import { REACTION_CLASS_LABEL, REACTION_CLASS_MARKER, whyNotLaugh } from './display'
+import { reactionClassLabel, REACTION_CLASS_MARKER, whyNotLaugh } from './display'
 
 function TraitBar({ label, value }: { label: string; value: number }): ReactElement {
   return (
@@ -92,7 +92,7 @@ export function InspectorPanel({
             <span className="reaction-marker" aria-hidden="true">
               {REACTION_CLASS_MARKER[cls]}
             </span>{' '}
-            {REACTION_CLASS_LABEL[cls]}
+            {reactionClassLabel(t, cls)}
           </p>
           <ul className="reaction-flow">
             <li>
@@ -111,7 +111,7 @@ export function InspectorPanel({
               <li>{ip.socialContagionLabel(Math.round(reaction.socialContagionContribution * 100))}</li>
             ) : null}
           </ul>
-          {!reaction.laughed ? <p className="why-not-laugh">{whyNotLaugh(cls)}</p> : null}
+          {!reaction.laughed ? <p className="why-not-laugh">{whyNotLaugh(t, cls)}</p> : null}
         </div>
       )}
     </div>

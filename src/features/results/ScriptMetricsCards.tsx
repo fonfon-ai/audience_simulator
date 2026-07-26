@@ -32,7 +32,11 @@ export function ScriptMetricsCards({ metrics }: { metrics: ScriptMetrics }): Rea
       value:
         metrics.longestDrySpell == null
           ? '—'
-          : `${sec(metrics.longestDrySpell.durationSeconds)}（${sec(metrics.longestDrySpell.start)}〜${sec(metrics.longestDrySpell.end)}）`,
+          : t.results.scriptMetricsCards.drySpellRange(
+              sec(metrics.longestDrySpell.durationSeconds),
+              sec(metrics.longestDrySpell.start),
+              sec(metrics.longestDrySpell.end),
+            ),
     },
     { key: 'setupEfficiency', label: sl.setupEfficiency, value: num(metrics.setupEfficiency) },
     { key: 'callbackLift', label: sl.callbackLift, value: num(metrics.callbackLift) },

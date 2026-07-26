@@ -30,7 +30,7 @@ import { findVenuePreset } from '../../simulation/presets/venuePresets'
 import { resolveCoefficients } from '../../simulation/playback'
 import { deriveRunSeed } from '../../simulation/rng/rng'
 import { runSimulation } from '../../simulation/runSimulation'
-import { ja } from '../../i18n/dictionaries/ja'
+import { activeDict } from '../../i18n/activeLocale'
 
 /** 条件の人間可読サマリ（A/B 表示・条件変更検知の表示用） */
 export interface ConditionSummary {
@@ -51,11 +51,11 @@ export type ResolveConditionResult =
 export function resolveRunCondition(config: SimulationConfig): ResolveConditionResult {
   const audiencePreset = findAudiencePreset(config.audienceSpec.presetId)
   if (audiencePreset === undefined) {
-    return { ok: false, error: ja.monteCarlo.errors.unknownAudiencePreset(config.audienceSpec.presetId) }
+    return { ok: false, error: activeDict().monteCarlo.errors.unknownAudiencePreset(config.audienceSpec.presetId) }
   }
   const venuePreset = findVenuePreset(config.venuePresetId)
   if (venuePreset === undefined) {
-    return { ok: false, error: ja.monteCarlo.errors.unknownVenuePreset(config.venuePresetId) }
+    return { ok: false, error: activeDict().monteCarlo.errors.unknownVenuePreset(config.venuePresetId) }
   }
   const coeff = resolveCoefficients(config)
   return {

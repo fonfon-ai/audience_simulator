@@ -9,13 +9,13 @@ import type { results as jaResults } from '../ja/results'
 const RATE_ASSUMPTION =
   'The denominator is the total audience. A denominator of 0 (e.g. an audience of 0) yields null (—) rather than 0.'
 const FRACTION_NOTE =
-  '“The room is laughing” means roughly 10% or more of the audience are laughing at the same time (based on the share of visible laughers; DV17).'
+  '“The room is laughing” means roughly 10% or more of the audience are laughing at the same time (based on the share of laughers; DV17).'
 
 export const results: typeof jaResults = {
   metricInfoLabels: {
     meaning: 'Meaning',
     method: 'How it is computed',
-    assumption: 'Assumes',
+    assumption: 'Assumption',
     caution: 'Caveat',
   },
   screen: {
@@ -27,7 +27,7 @@ export const results: typeof jaResults = {
     laughterHeading: 'Laughter over time (dry spell shaded)',
     scriptMetricsHeading: 'Script structure metrics',
     eventMetricsHeading: 'Reactions by event (click a row to filter the reason breakdown)',
-    comprehensionExpressionHeading: 'Comprehension vs. expressed laughter',
+    comprehensionExpressionHeading: 'The gap between comprehension and expressed laughter',
     segmentHeading: 'Comparison by audience segment',
     reasonHeading: 'Why people did not laugh',
     /** Event label in the form eventType “text” (the caller passes an already-sliced text) */
@@ -36,15 +36,21 @@ export const results: typeof jaResults = {
   runHeader: {
     scriptLabel: 'Script',
     audienceLabel: 'Audience',
-    audienceValue: (name: string, size: number): string => `${name} / ${size} people`,
+    audienceValue: (name: string, size: number): string => `${name} / ${size} ${size === 1 ? 'person' : 'people'}`,
     venueLabel: 'Venue',
     coeffHashLabel: 'Coefficient hash',
     consistencyNote: 'These results were computed from the current configuration (reproducible with the same seed).',
+  },
+  runWarnings: {
+    emptyAudience: 'The audience is empty (0 people), so there is nothing to aggregate.',
   },
   eventMetricsTable: {
     eventColumnHeader: 'Event',
     flagTitle: 'High confusion or offense',
     flagAriaLabel: 'Needs attention',
+  },
+  scriptMetricsCards: {
+    drySpellRange: (duration: string, start: string, end: string): string => `${duration} (${start}–${end})`,
   },
   scriptMetricLabels: {
     timeToFirstLaugh: 'Time to first laugh',
@@ -86,7 +92,7 @@ export const results: typeof jaResults = {
     segmentTitle: (label: string, count: number): string => `${label}: ${count}`,
     legendLine: (label: string, count: number, percent: number): string => `${label}: ${count} (${percent}%)`,
     reasons: {
-      notAttending: { label: 'Not attending', hint: 'Their attention was not on the stage in the first place.' },
+      notAttending: { label: 'Not paying attention', hint: 'Their attention was not on the stage in the first place.' },
       notPerceived: { label: 'Not perceived', hint: 'They could not hear or see the delivery.' },
       notUnderstood: { label: 'Not understood', hint: 'They did not understand it (one of the four distinctions).' },
       understoodNotAmused: {
@@ -128,7 +134,7 @@ export const results: typeof jaResults = {
         method: 'Number of audience members with understood=true ÷ total audience.',
         assumption: RATE_ASSUMPTION,
         caution:
-          'Rows with a low value are the “comprehension dip” stretches. Understanding does not imply laughing — expression is a separate metric.',
+          'Rows with a low value are the “low comprehension” stretches. Understanding does not imply laughing — expression is a separate metric.',
       },
     },
     amusementRate: {
@@ -138,7 +144,7 @@ export const results: typeof jaResults = {
         method: 'Number of audience members with amusement ≥ θ (0.35 by default) ÷ total audience.',
         assumption: RATE_ASSUMPTION + ' θ is an arbitrary calibration value.',
         caution:
-          'This is the internal appraisal; whether it surfaces as voice or expression depends on inhibition and the social term.',
+          'This is the internal appraisal; whether it surfaces as an audible or visible laugh depends on inhibition and the social term.',
       },
     },
     expressedLaughRate: {

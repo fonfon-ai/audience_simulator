@@ -9,7 +9,7 @@ export const monteCarlo: typeof jaMonteCarlo = {
   screen: {
     heading: 'Monte Carlo',
     summaryLinePrefix: (title: string, audienceName: string, size: number, venueName: string): string =>
-      `Script “${title}” / ${audienceName}, ${size} people / ${venueName} / coefficients `,
+      `Script “${title}” / ${audienceName}, ${size} ${size === 1 ? 'person' : 'people'} / ${venueName} / coefficients `,
     introPre: 'Rather than a single result, metrics are presented as the ',
     introStrong: 'distribution (spread)',
     introPost:
@@ -25,8 +25,8 @@ export const monteCarlo: typeof jaMonteCarlo = {
     runsHint: (min: number, max: number): string =>
       `The number of runs is clamped to ${min}–${max} (values outside are rounded automatically; assumptions A4). Each run’s seed is derived with deriveRunSeed(base seed, i) (A9).`,
     runSingleButton: (n: number): string => `Run distribution (${n} run${n === 1 ? '' : 's'})`,
-    progressAriaLabel: (completed: number, total: number): string => `Run progress (${completed} of ${total} runs)`,
-    progressText: (completed: number, total: number): string => `Running ${completed} / ${total} runs`,
+    progressAriaLabel: (completed: number, total: number): string => `Run progress (${completed} of ${total} run${total === 1 ? '' : 's'})`,
+    progressText: (completed: number, total: number): string => `Running ${completed} / ${total} run${total === 1 ? '' : 's'}`,
     abort: 'Stop',
     abHeading: 'A/B comparison',
     abSteps: [
@@ -49,7 +49,7 @@ export const monteCarlo: typeof jaMonteCarlo = {
     singleStaleBanner:
       'These results no longer match the current conditions. What is shown comes from the configuration, seed and run count used at execution time. Please re-run.',
     abortedNote: (runs: number, requestedRuns: number): string =>
-      `Stopped early (halted at ${runs} of ${requestedRuns} runs; the figures cover the completed runs).`,
+      `Stopped early (halted at ${runs} of ${requestedRuns} run${requestedRuns === 1 ? '' : 's'}; the figures cover the completed runs).`,
     aLabel: 'A: ',
     bLabelSep: ' / B: ',
     baseSeedSep: ' / base seed ',
@@ -71,7 +71,7 @@ export const monteCarlo: typeof jaMonteCarlo = {
       `Distribution of ${label} (${n} valid sample${n === 1 ? '' : 's'}${nullSuffix})`,
     nullExcludedSuffix: (nullCount: number): string => `, ${nullCount} null excluded`,
     ariaLabel: (label: string, min: string, max: string, maxCount: number): string =>
-      `Histogram of ${label}. Range ${min} to ${max}; the most frequent bin has ${maxCount}.`,
+      `Histogram of ${label}. Range ${min} to ${max}; the most frequent bin has a count of ${maxCount}.`,
     binTitle: (lo: string, hi: string, count: number): string => `${lo}–${hi}: ${count} run${count === 1 ? '' : 's'}`,
   },
   runList: {

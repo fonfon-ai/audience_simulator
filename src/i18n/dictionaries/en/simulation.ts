@@ -15,7 +15,7 @@ export const simulation: typeof jaSimulation = {
     togglesGroupAriaLabel: 'Audience display toggles',
     toggleNotUnderstood: 'Did not understand (？)',
     toggleOffended: 'Offended (▲)',
-    toggleNotAttending: 'Not attending (×)',
+    toggleNotAttending: 'Not paying attention (×)',
     preparing: 'Preparing the simulation.',
   },
   venueView: {

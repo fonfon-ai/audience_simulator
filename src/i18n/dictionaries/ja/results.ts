@@ -51,10 +51,18 @@ export const results = {
     coeffHashLabel: '係数ハッシュ',
     consistencyNote: 'この結果は現在の設定で計算されています（seed 固定で再現可能）。',
   },
+  /** エンジンが result.warnings に積む実行時警告（画面表示対象。RunHeader が描画する） */
+  runWarnings: {
+    emptyAudience: '観客0人のため集計は空です',
+  },
   eventMetricsTable: {
     eventColumnHeader: 'イベント',
     flagTitle: '混乱／不快が高いイベント',
     flagAriaLabel: '要注意',
+  },
+  scriptMetricsCards: {
+    /** 最長ドライスパンの「長さ（開始〜終了）」表記。約物が言語依存のため辞書側に置く */
+    drySpellRange: (duration: string, start: string, end: string): string => `${duration}（${start}〜${end}）`,
   },
   scriptMetricLabels: {
     timeToFirstLaugh: 'つかみ（初笑い）',
