@@ -298,7 +298,41 @@ body {
   padding: 0.3rem 0.4rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-fg-default);
   font: inherit;
+  transition: border-color 0.12s ease;
+}
+
+.field input:hover:not(:disabled),
+.field select:hover:not(:disabled),
+.setup-panel input:hover:not(:disabled),
+.setup-panel select:hover:not(:disabled),
+.setup-panel textarea:hover:not(:disabled) {
+  border-color: var(--color-fg-subtle);
+}
+
+/*
+ * <select> はブラウザ既定の外枠（OS 依存の立体的な縁取り・矢印アイコン）が
+ * 他パネルのフラットなトークン表現から浮くため、枠は上の共通ルールに任せて
+ * 矢印だけをトークンの色でフラットに描き直す（S9 スタイリング調整）。
+ */
+.field select,
+.setup-panel select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 1.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2357606a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 0.7rem;
+}
+
+.field select option,
+.setup-panel select option {
+  background-color: var(--color-surface);
+  color: var(--color-fg-default);
 }
 
 .field-inline {
@@ -522,6 +556,10 @@ body {
   gap: 0.35rem;
   align-items: center;
   font-size: 0.8rem;
+}
+
+.target-option input[type='checkbox'] {
+  accent-color: var(--color-accent-fg);
 }
 
 .data-section {
