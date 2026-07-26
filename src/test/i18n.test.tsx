@@ -74,8 +74,12 @@ function leafStrings(node: unknown, prefix = '', out: { path: string; value: str
   return out
 }
 
-/** 日本語文字（ひらがな・カタカナ・漢字）の範囲 */
-const JAPANESE = /[぀-ゟ゠-ヿ一-鿿]/
+/**
+ * 日本語文字の範囲。ひらがな・カタカナ・漢字に加えて CJK 記号・句読点
+ * （U+3000〜303F。「」・、。〜 等）も含める —— 約物だけの文字列が en 側へ
+ * 漏れた場合を取りこぼさないため（P2-4 レビュー N7）。
+ */
+const JAPANESE = /[　-〿぀-ゟ゠-ヿ一-鿿]/
 
 /** 日本語文字（ひらがな・カタカナ・漢字）を含むか */
 function hasJapanese(text: string): boolean {
@@ -222,11 +226,28 @@ describe('台本プリセットの言語出し分け（A23）', () => {
     expect(within(select).getAllByRole('option')).toHaveLength(scriptPresetsForLocale('ja').length)
   })
 
+  it('ja→en 切替後は「別言語の台本が読み込まれている」注記が出る（DV27 の残る仕様）', () => {
+    vi.stubGlobal('navigator', { language: 'ja-JP', languages: ['ja-JP'] })
+    render(<App />)
+    // ja のうちは注記なし（台本と表示言語が一致している）
+    expect(screen.queryByText(/編集中の台本は別の言語のものです/)).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'English' }))
+    // 台本は日本語のまま残る（編集内容を失わせない）ので、読込が必要な旨を明示する
+    expect(screen.getByText(/The script currently loaded is in another language/)).toBeInTheDocument()
+    // セレクタ自体は en の一覧に入れ替わっている
+    const select = screen.getByRole('combobox', { name: 'Script preset' })
+    expect(within(select).getAllByRole('option')).toHaveLength(scriptPresetsForLocale('en').length)
+  })
+
   it('en UI の初期台本は英語台本で、日本語の台詞が編集欄に出ない（DV27）', () => {
     vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US'] })
     render(<App />)
+    const firstEnPreset = scriptPresetsForLocale('en')[0]
+    expect(firstEnPreset).toBeDefined()
+    if (firstEnPreset === undefined) return
     const title = screen.getByRole('textbox', { name: 'Script title' })
-    expect(title).toHaveValue(scriptPresetsForLocale('en')[0]?.script.title)
+    expect(title).toHaveValue(firstEnPreset.script.title)
     expect((title as HTMLInputElement).value).not.toMatch(JAPANESE)
   })
 })

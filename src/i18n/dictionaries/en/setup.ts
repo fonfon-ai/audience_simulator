@@ -98,6 +98,8 @@ export const setup: typeof jaSetup = {
     // その言語の台本がまだ無い場合にだけ表示されるため、特定の言語名を書かない
     noPresetsForLocale:
       'There are no sample scripts for this language yet. Scripts differ by language rather than being translated, so each language gets its own original material (A23).',
+    otherLanguageScriptLoaded:
+      'The script currently loaded is in another language. Pick one above and press “Load” to switch (scripts are not translated — each language has its own material. A23).',
     load: 'Load',
     exportSectionHeading: 'Export JSON',
     download: 'Download',

@@ -3,7 +3,7 @@ import type { ValidationResult } from '../../schemas'
 import type { SimulationConfig } from '../../simulation/models/types'
 import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
 import { useLocale, useT } from '../../i18n/locale'
-import { scriptPresetsForLocale } from './scriptPresetLocale'
+import { scriptPresetLanguage, scriptPresetsForLocale } from './scriptPresetLocale'
 import { exportConfigJson, exportFileName, importConfigJson } from './configIo'
 import {
   NOMINAL_QUOTA_BYTES,
@@ -51,6 +51,8 @@ export function DataPanel(): ReactElement {
   const selectedPresetId = availablePresets.some((p) => p.id === presetId)
     ? presetId
     : (availablePresets[0]?.id ?? '')
+  // 実際に読み込まれている台本の言語（セレクタの選択とはずれうる。下の注記を参照）
+  const currentScriptLanguage = scriptPresetLanguage({ id: '', name: '', script: config.script })
   const [importText, setImportText] = useState('')
   const [importResult, setImportResult] = useState<ValidationResult<SimulationConfig> | null>(null)
   const [slotName, setSlotName] = useState('')
@@ -164,6 +166,16 @@ export function DataPanel(): ReactElement {
             </button>
           </div>
         )}
+        {/*
+          言語を切り替えても編集中の台本は作り直さない（編集内容を失わせないため。DV27）。
+          その結果セレクタの選択と実際に読み込まれている台本の言語がずれるので、
+          「読み込み操作が必要」であることを明示する（P2-4 レビュー M4）。
+        */}
+        {availablePresets.length > 0 && currentScriptLanguage !== locale ? (
+          <p className="field-hint" role="note">
+            {dp.otherLanguageScriptLoaded}
+          </p>
+        ) : null}
       </section>
 
       <section className="data-section">

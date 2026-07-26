@@ -21,11 +21,17 @@ describe('同梱サンプル台本プリセット', () => {
     }
   })
 
-  it('id はすべてユニーク（scrp_ / scr_ プレフィックス）', () => {
+  it('preset id / script id はそれぞれユニーク', () => {
     const presetIds = SCRIPT_PRESETS.map((p) => p.id)
     const scriptIds = SCRIPT_PRESETS.map((p) => p.script.id)
     expect(new Set(presetIds).size).toBe(presetIds.length)
     expect(new Set(scriptIds).size).toBe(scriptIds.length)
+  })
+
+  it('preset id は scrp_ プレフィックス（script id の規約は DV30 参照）', () => {
+    for (const preset of SCRIPT_PRESETS) {
+      expect(preset.id, preset.id).toMatch(/^scrp_/)
+    }
   })
 
   it.each([
@@ -54,14 +60,34 @@ describe('同梱サンプル台本プリセット', () => {
     expect(peak).toBeGreaterThan(0)
   })
 
-  it('言語ごとに 3 本以上、かつ形式が複数ある（ui_design §1。P2-4 で言語別に評価）', () => {
-    // ja: 漫才 3 + コント 1 / en: スタンダップ 1 + コント 1
+  it('ja は 3 本以上・en は 2 本以上（ui_design §1 を言語別に評価。en の 2/3 は DV30）', () => {
+    // ja: 漫才 3 + コント 1 / en: スタンダップ 1 + コント 1（3 本目は未入稿。DV30）
     expect(scriptPresetsForLocale('ja').length).toBeGreaterThanOrEqual(3)
     expect(scriptPresetsForLocale('en').length).toBeGreaterThanOrEqual(2)
     for (const locale of LOCALES) {
       const formats = new Set(scriptPresetsForLocale(locale).map((p) => p.script.format))
       expect(formats.size).toBeGreaterThanOrEqual(2)
     }
+  })
+
+  it.each([
+    ['ja', 'ja'],
+    ['ja-JP', 'ja'],
+    ['ja-JP-u-ca-japanese', 'ja'],
+    ['ja_JP', 'ja'],
+    ['JA', 'ja'],
+    ['en', 'en'],
+    ['en-US', 'en'],
+    ['en_GB', 'en'],
+    ['', 'ja'],
+    [undefined, 'ja'],
+  ])('scriptPresetLanguage(language=%s) === %s（サブタグ・大文字・未指定の扱い）', (tag, expected) => {
+    const first = SCRIPT_PRESETS[0]
+    expect(first).toBeDefined()
+    if (first === undefined) return
+    const script = structuredClone(first.script)
+    script.metadata = tag === undefined ? {} : { language: tag }
+    expect(scriptPresetLanguage({ id: 'x', name: 'x', script })).toBe(expected)
   })
 
   it('全プリセットの metadata.language が明示されている（未指定の暗黙 ja に頼らない）', () => {
@@ -128,16 +154,26 @@ describe('同梱サンプル台本プリセット', () => {
     }
   })
 
-  it('新規 3 本は callback 構造を持ち、callbackLift が算出される（0 除算・null にならない）', () => {
-    for (const id of ['scrp_self_checkout', 'scrp_helpful_waiter', 'scrp_kinniku_tsu']) {
+  it.each(['scrp_self_checkout', 'scrp_helpful_waiter', 'scrp_kinniku_tsu'])(
+    '%s は callback 構造を持ち、callbackLift が実際に算出される（null にならない）',
+    (id) => {
       const preset = findScriptPreset(id)
       expect(preset, id).toBeDefined()
-      if (preset === undefined) continue
+      if (preset === undefined) return
+
       const callbacks = preset.script.events.filter((event) => event.eventType === 'callback')
       expect(callbacks.length, `${id} に callback イベントがある`).toBeGreaterThan(0)
       for (const callback of callbacks) {
         expect(callback.targetEventIds?.length ?? 0, `${id}/${callback.id} が回収元を持つ`).toBeGreaterThan(0)
       }
-    }
-  })
+
+      // 構造があるだけでなく、指標として値が出ることまで確かめる（DV14: 反実仮想の再評価）
+      const config = makeDefaultConfig()
+      config.script = structuredClone(preset.script)
+      config.audienceSpec.size = 30
+      const res = buildPlaybackModelFromConfig(config)
+      expect(res.ok).toBe(true)
+      expect(res.model?.result.scriptMetrics.callbackLift, `${id} の callbackLift`).not.toBeNull()
+    },
+  )
 })

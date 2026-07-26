@@ -1,0 +1,8 @@
+# 改行コードはリポジトリ内で LF に統一する。
+# Windows のツールが LF→CRLF に変換してしまうと、実質数十行の変更が数百行の
+# 差分として記録され、git blame も追えなくなる（P2-4 レビュー N8）。
+* text=auto eol=lf
+
+# オーナー入稿の台本 JSON は「入稿ファイルとバイト単位で同一」であることが
+# 内容無改変の保証そのものなので、git に一切変換させない（A23 / P2-4）。
+src/simulation/presets/scripts/*.json -text
