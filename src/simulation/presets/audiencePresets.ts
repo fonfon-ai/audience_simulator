@@ -9,6 +9,10 @@
  * - performerFamiliarity は単一分布で持ち、生成時に演者ごとサンプルする（A19）
  * - 正規分布は clamp(0,1) 近似のため、端寄り分布では歪みが生じる（A21）。
  *   これを緩和するため mean が端に寄る項目は sd を小さめに取る
+ *
+ * 各プリセットの name/description は互換性のため残しているが、UI 表示は
+ * P2-5 以降 src/i18n/dictionaries/{ja,en}/presets.ts を正とする
+ * （src/features/setup/presetDisplay.ts 経由。A23 の適用範囲見直し）。
  */
 import type { AudiencePreset, AudiencePresetParams, NumericDistribution } from '../models/types'
 

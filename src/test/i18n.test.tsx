@@ -19,6 +19,13 @@ import {
 } from '../i18n/localeStorage'
 import { scriptPresetLanguage, scriptPresetsForLocale } from '../features/setup/scriptPresetLocale'
 import { SCRIPT_PRESETS } from '../simulation/presets/scriptPresets'
+import { audiencePresetDisplay, venuePresetDisplay } from '../features/setup/presetDisplay'
+import { AUDIENCE_PRESETS } from '../simulation/presets/audiencePresets'
+import { VENUE_PRESETS } from '../simulation/presets/venuePresets'
+import { ConfigProvider } from '../app/store/configStore'
+import { LocaleProvider } from '../i18n/locale'
+import { RunConditionsPanel } from '../features/setup/RunConditionsPanel'
+import { makeDefaultConfig } from '../features/setup/defaultConfig'
 
 beforeEach(() => {
   localStorage.clear()
@@ -291,6 +298,104 @@ describe('検証メッセージの言語追従（非 React 層）', () => {
     fireEvent.click(screen.getByRole('button', { name: '日本語' }))
     expect(screen.getAllByText(/を超えています/).length).toBeGreaterThan(0)
     expect(screen.queryByText(/exceeds durationSeconds/)).not.toBeInTheDocument()
+  })
+})
+
+// ---- 4c. 観客・会場プリセットの表示名/説明の翻訳（P2-5、A23 適用範囲の見直し）----
+
+function renderRunConditions(locale: Locale) {
+  return render(
+    <LocaleProvider initialLocale={locale} persist={false}>
+      <ConfigProvider initialConfig={makeDefaultConfig(locale)}>
+        <RunConditionsPanel />
+      </ConfigProvider>
+    </LocaleProvider>,
+  )
+}
+
+describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）', () => {
+  it('観客プリセット 8 種・会場プリセット 6 種すべてに ja/en 両方の辞書エントリがある', () => {
+    expect(AUDIENCE_PRESETS).toHaveLength(8)
+    expect(VENUE_PRESETS).toHaveLength(6)
+    for (const locale of LOCALES) {
+      const t = dictionaries[locale]
+      for (const preset of AUDIENCE_PRESETS) {
+        const entry = audiencePresetDisplay(t, preset.id)
+        expect(entry.name, `${locale}/${preset.id}`).not.toBe(preset.id)
+        expect(entry.description, `${locale}/${preset.id}`).not.toBe('')
+      }
+      for (const preset of VENUE_PRESETS) {
+        const entry = venuePresetDisplay(t, preset.id)
+        expect(entry.name, `${locale}/${preset.id}`).not.toBe(preset.id)
+        expect(entry.description, `${locale}/${preset.id}`).not.toBe('')
+      }
+    }
+  })
+
+  it('辞書の観客/会場エントリ数が実プリセット数と一致する（手書きキー一覧の追随漏れ検出）', () => {
+    for (const locale of LOCALES) {
+      const t = dictionaries[locale]
+      expect(Object.keys(t.presets.audience)).toHaveLength(AUDIENCE_PRESETS.length)
+      expect(Object.keys(t.presets.venue)).toHaveLength(VENUE_PRESETS.length)
+    }
+  })
+
+  it('en の観客・会場プリセット名/説明（14 件）に日本語が残っていない', () => {
+    const leaked = [
+      ...AUDIENCE_PRESETS.flatMap((preset) => {
+        const entry = audiencePresetDisplay(dictionaries.en, preset.id)
+        return [
+          { path: `presets.audience.${preset.id}.name`, value: entry.name },
+          { path: `presets.audience.${preset.id}.description`, value: entry.description },
+        ]
+      }),
+      ...VENUE_PRESETS.flatMap((preset) => {
+        const entry = venuePresetDisplay(dictionaries.en, preset.id)
+        return [
+          { path: `presets.venue.${preset.id}.name`, value: entry.name },
+          { path: `presets.venue.${preset.id}.description`, value: entry.description },
+        ]
+      }),
+    ].filter(({ value }) => hasJapanese(value))
+    expect(leaked.map((l) => `${l.path}: ${l.value}`)).toEqual([])
+  })
+
+  it('ja 選択時は既定プリセット「一般劇場客」「大ホール」の名称・説明が退行しない', () => {
+    renderRunConditions('ja')
+    expect(screen.getByRole('option', { name: '一般劇場客' })).toBeInTheDocument()
+    expect(screen.getByText('年齢・嗜好が広く分布する標準的な劇場客の仮定。他プリセットの比較基準。')).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '大ホール' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        '定員300人の大箱。距離が遠く（intimacy 低）、局所の笑いが会場全体に届きにくい仮定。場の空気は中立。',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('en 選択時は既定プリセットが英語の名称・説明で表示され、日本語が混入しない', () => {
+    renderRunConditions('en')
+    expect(screen.getByRole('option', { name: 'General theatergoers' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'A broad mix of ages and tastes — the standard theater crowd. Used as the baseline the other presets are compared against.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Large hall' })).toBeInTheDocument()
+    expect(screen.queryByText('一般劇場客')).not.toBeInTheDocument()
+    expect(screen.queryByText('大ホール')).not.toBeInTheDocument()
+    expect(screen.queryByText(/[　-〿぀-ゟ゠-ヿ一-鿿]/)).not.toBeInTheDocument()
+  })
+
+  it('en 選択時、観客・会場プリセットの選択肢がすべて英語（日本語の混入なし）', () => {
+    renderRunConditions('en')
+    const audience = screen.getByRole('combobox', { name: /Audience preset/ })
+    const venue = screen.getByRole('combobox', { name: /Venue preset/ })
+    for (const option of [
+      ...within(audience).getAllByRole('option'),
+      ...within(venue).getAllByRole('option'),
+    ]) {
+      expect(option.textContent ?? '', option.textContent ?? '').not.toMatch(JAPANESE)
+    }
   })
 })
 

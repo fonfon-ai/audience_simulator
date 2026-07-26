@@ -12,5 +12,6 @@ import { monteCarlo } from './ja/monteCarlo'
 import { simulation } from './ja/simulation'
 import { about } from './ja/about'
 import { schemas } from './ja/schemas'
+import { presets } from './ja/presets'
 
-export const ja = { common, setup, results, monteCarlo, simulation, about, schemas }
+export const ja = { common, setup, results, monteCarlo, simulation, about, schemas, presets }

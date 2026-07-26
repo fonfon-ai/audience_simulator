@@ -7,6 +7,10 @@
  * - capacity は観客上限 300（A4）以下とし、size ≤ capacity を前提とする（A20）
  * - initialState で指定しない値は INITIAL_VENUE_STATE（DV10）が既定になる。
  *   roomWarmth の既定は traits.baselineWarmth（instantiateVenue 参照）
+ *
+ * 各プリセットの name/description は互換性のため残しているが、UI 表示は
+ * P2-5 以降 src/i18n/dictionaries/{ja,en}/presets.ts を正とする
+ * （src/features/setup/presetDisplay.ts 経由。A23 の適用範囲見直し）。
  */
 import type { VenuePreset } from '../models/types'
 

@@ -5,6 +5,7 @@ import { AUDIENCE_PRESETS, findAudiencePreset } from '../../simulation/presets/a
 import { VENUE_PRESETS, findVenuePreset } from '../../simulation/presets/venuePresets'
 import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
 import { useT } from '../../i18n/locale'
+import { audiencePresetDisplay, venuePresetDisplay } from './presetDisplay'
 
 const MAX_AUDIENCE = 300
 
@@ -115,13 +116,13 @@ export function RunConditionsPanel(): ReactElement {
         >
           {AUDIENCE_PRESETS.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name}
+              {audiencePresetDisplay(t, p.id).name}
             </option>
           ))}
         </select>
       </label>
       {audiencePreset !== undefined ? (
-        <p className="field-desc">{audiencePreset.description}</p>
+        <p className="field-desc">{audiencePresetDisplay(t, audiencePreset.id).description}</p>
       ) : (
         <p className="field-warning" role="note">
           {rc.unknownAudiencePreset(audienceSpec.presetId)}
@@ -136,13 +137,13 @@ export function RunConditionsPanel(): ReactElement {
         >
           {VENUE_PRESETS.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name}
+              {venuePresetDisplay(t, p.id).name}
             </option>
           ))}
         </select>
       </label>
       {venuePreset !== undefined ? (
-        <p className="field-desc">{venuePreset.description}</p>
+        <p className="field-desc">{venuePresetDisplay(t, venuePreset.id).description}</p>
       ) : (
         <p className="field-warning" role="note">
           {rc.unknownVenuePreset(venuePresetId)}

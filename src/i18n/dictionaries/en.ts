@@ -13,5 +13,15 @@ import { monteCarlo } from './en/monteCarlo'
 import { simulation } from './en/simulation'
 import { about } from './en/about'
 import { schemas } from './en/schemas'
+import { presets } from './en/presets'
 
-export const en: typeof ja = { common, setup, results, monteCarlo, simulation, about, schemas }
+export const en: typeof ja = {
+  common,
+  setup,
+  results,
+  monteCarlo,
+  simulation,
+  about,
+  schemas,
+  presets,
+}

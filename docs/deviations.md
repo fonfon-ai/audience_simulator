@@ -649,3 +649,32 @@ worktree 隔離の 5 観点レビュー → 敵対的検証（27 エージェン
 - **例外**: `src/simulation/presets/scripts/*.json` は `-text` を指定し、git に一切変換
   させない。**入稿ファイルとバイト単位で同一であること**が内容無改変の保証そのものだから
   （A23 / DV28）。sha256 の一致で検証している。
+
+## DV33. A23 の適用範囲の訂正: 観客・会場プリセットの name/description を翻訳対象に（P2-5、2026-07-27）
+
+- **事象**: オーナーが en 画面で確認したところ、Audience preset「一般劇場客」とその説明文、
+  Venue preset「大ホール」とその説明文が日本語のまま表示されていた。
+- **原因**: P2-2/P2-3 で A23（台本は言語ごとに別コンテンツであり翻訳しない）を定義した際、
+  「`src/simulation/presets/` 配下は対象外」と**台本以外の観客・会場プリセットまで一括で
+  適用範囲に含めてしまっていた**。台本の台詞と違い、観客・会場プリセットの name/description
+  は「同じ設定の翻訳」であって別言語コンテンツではなく、翻訳して意味が変わらない。
+  docs/i18n.md §4・§7 にも「en UI に観客・会場プリセットの日本語名が出るのは既知」と
+  明記してしまっており、既知の制約として見過ごしていた。
+- **解消**: A23 を訂正（docs/assumptions.md）。台本（scriptPresets.ts）のみ翻訳対象外のまま
+  残し、観客プリセット（audiencePresets.ts、8件）・会場プリセット（venuePresets.ts、6件）の
+  name/description を通常の UI 文言と同じ辞書方式で翻訳した。
+  - `src/i18n/dictionaries/{ja,en}/presets.ts` を新設し `Dictionary` の 8 番目のドメインに
+    追加（`audience`/`venue` を id キーで持つ）。ja 側の値は既存モデルの name/description と
+    バイト単位で一致することをスクリプトで検証済み（transcription error なし）。
+  - `src/features/setup/presetDisplay.ts` を新設し、`AudiencePreset`/`VenuePreset.id`
+    （モデル上ただの `string`。テストが独自 id で仮プリセットを作るため型を変更していない）
+    と辞書側の厳密なキー型を橋渡しする。辞書に無い id は id そのものを表示するフォールバックを
+    持つ（型のズレが将来起きてもクラッシュしない）。
+  - モデル側の `name`/`description` フィールドは互換性のため削除せず残す（テストフィクスチャが
+    参照しているため）。ドキュメントコメントで「表示には使わない」旨を明記。
+  - `src/test/i18n.test.tsx` に完全性テスト（実プリセット数と辞書エントリ数の一致）・
+    翻訳漏れ検出（14件個別）・レンダーテスト（ja 退行なし・en で日本語混入なし）を追加。
+    翻訳漏れ検出は既存の汎用リーク検出（`leafStrings(dictionaries.en)` の全木走査）にも
+    自動的に含まれることを確認済み（`presets` を `Dictionary` に足すだけで対象になる）。
+- **影響範囲**: `src/simulation/presets/audiencePresets.ts`/`venuePresets.ts` の
+  `traits`/`paramDistributions` 等のモデルパラメータは非対象のまま変更なし。
