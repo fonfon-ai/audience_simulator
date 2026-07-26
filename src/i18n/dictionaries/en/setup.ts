@@ -94,8 +94,10 @@ export const setup: typeof jaSetup = {
     slotDeleted: (name: string): string => `Deleted slot “${name}”`,
     presetSectionHeading: 'Load a script preset',
     presetSelectAriaLabel: 'Script preset',
+    // P2-4 以降、ja/en には台本があるためこの案内は出ない。将来ロケールを追加して
+    // その言語の台本がまだ無い場合にだけ表示されるため、特定の言語名を書かない
     noPresetsForLocale:
-      'English sample scripts are in preparation. Scripts differ by language rather than being translated, so each language gets its own original material (A23).',
+      'There are no sample scripts for this language yet. Scripts differ by language rather than being translated, so each language gets its own original material (A23).',
     load: 'Load',
     exportSectionHeading: 'Export JSON',
     download: 'Download',

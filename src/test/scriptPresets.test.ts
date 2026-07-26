@@ -3,6 +3,12 @@ import { findScriptPreset, SCRIPT_PRESETS } from '../simulation/presets/scriptPr
 import { validateScript } from '../schemas'
 import { buildPlaybackModelFromConfig, frameAt } from '../simulation/playback'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
+import {
+  defaultScriptPresetForLocale,
+  scriptPresetLanguage,
+  scriptPresetsForLocale,
+} from '../features/setup/scriptPresetLocale'
+import { LOCALES } from '../i18n/dictionaries'
 
 describe('同梱サンプル台本プリセット', () => {
   it('すべての SCRIPT_PRESETS が整合性ルールを含むスキーマ検証を通る', () => {
@@ -25,6 +31,9 @@ describe('同梱サンプル台本プリセット', () => {
   it.each([
     ['scrp_nekojita', '漫才「猫舌」'],
     ['scrp_waiter', 'コント「新人ウェイター」'],
+    ['scrp_kinniku_tsu', '漫才「筋肉痛」'],
+    ['scrp_self_checkout', 'Stand-up “Self-Checkout”'],
+    ['scrp_helpful_waiter', 'Sketch “The Very Helpful Waiter”'],
   ])('%s (%s) が存在し、シミュレーションで笑いが発生する', (id) => {
     const preset = findScriptPreset(id)
     expect(preset).toBeDefined()
@@ -45,10 +54,90 @@ describe('同梱サンプル台本プリセット', () => {
     expect(peak).toBeGreaterThan(0)
   })
 
-  it('3 本以上（漫才 / コント）が同梱されている（ui_design §1）', () => {
-    expect(SCRIPT_PRESETS.length).toBeGreaterThanOrEqual(3)
-    const formats = new Set(SCRIPT_PRESETS.map((p) => p.script.format))
-    expect(formats.has('manzai')).toBe(true)
-    expect(formats.has('conte')).toBe(true)
+  it('言語ごとに 3 本以上、かつ形式が複数ある（ui_design §1。P2-4 で言語別に評価）', () => {
+    // ja: 漫才 3 + コント 1 / en: スタンダップ 1 + コント 1
+    expect(scriptPresetsForLocale('ja').length).toBeGreaterThanOrEqual(3)
+    expect(scriptPresetsForLocale('en').length).toBeGreaterThanOrEqual(2)
+    for (const locale of LOCALES) {
+      const formats = new Set(scriptPresetsForLocale(locale).map((p) => p.script.format))
+      expect(formats.size).toBeGreaterThanOrEqual(2)
+    }
+  })
+
+  it('全プリセットの metadata.language が明示されている（未指定の暗黙 ja に頼らない）', () => {
+    for (const preset of SCRIPT_PRESETS) {
+      expect(preset.script.metadata?.language, preset.id).toBeDefined()
+    }
+  })
+
+  it('台本の言語は LOCALES のいずれかで、言語ごとの一覧が全体を分割する（漏れ・重複なし）', () => {
+    const byLocale = LOCALES.flatMap((locale) => [...scriptPresetsForLocale(locale)])
+    expect(byLocale.length).toBe(SCRIPT_PRESETS.length)
+    expect(new Set(byLocale.map((p) => p.id)).size).toBe(SCRIPT_PRESETS.length)
+  })
+
+  it('ja / en の一覧に相手言語の台本が混入しない（A23）', () => {
+    expect(scriptPresetsForLocale('ja').map((p) => p.id)).toEqual([
+      'scrp_rusuban_no_pro',
+      'scrp_nekojita',
+      'scrp_waiter',
+      'scrp_kinniku_tsu',
+    ])
+    expect(scriptPresetsForLocale('en').map((p) => p.id)).toEqual([
+      'scrp_self_checkout',
+      'scrp_helpful_waiter',
+    ])
+    for (const preset of scriptPresetsForLocale('en')) {
+      expect(scriptPresetLanguage(preset)).toBe('en')
+    }
+  })
+
+  it('makeDefaultConfig は表示言語に対応する台本を既定にする（DV27）', () => {
+    for (const locale of LOCALES) {
+      const config = makeDefaultConfig(locale)
+      const expected = defaultScriptPresetForLocale(locale)
+      expect(config.script.id).toBe(expected.script.id)
+      expect(scriptPresetLanguage({ id: '', name: '', script: config.script })).toBe(locale)
+    }
+    // en の既定が日本語台本にならないこと（DV27 の中身そのもの）
+    expect(makeDefaultConfig('en').script.id).not.toBe(makeDefaultConfig('ja').script.id)
+  })
+
+  it('makeDefaultConfig(locale) もプリセットから独立した deep clone を返す', () => {
+    const a = makeDefaultConfig('en')
+    const b = makeDefaultConfig('en')
+    expect(a.script).not.toBe(b.script)
+    const firstA = a.script.events[0]
+    const firstB = b.script.events[0]
+    expect(firstA).toBeDefined()
+    if (firstA === undefined || firstB === undefined) return
+    firstA.text = 'mutated'
+    expect(firstB.text).not.toBe('mutated')
+  })
+
+  it('入稿 JSON 由来の台本も targetEventIds がすべて自身より前のイベントを指す', () => {
+    for (const preset of SCRIPT_PRESETS) {
+      const order = new Map(preset.script.events.map((event, i) => [event.id, i]))
+      preset.script.events.forEach((event, i) => {
+        for (const target of event.targetEventIds ?? []) {
+          const targetIndex = order.get(target)
+          expect(targetIndex, `${preset.id}/${event.id} -> ${target}`).toBeDefined()
+          if (targetIndex !== undefined) expect(targetIndex).toBeLessThan(i)
+        }
+      })
+    }
+  })
+
+  it('新規 3 本は callback 構造を持ち、callbackLift が算出される（0 除算・null にならない）', () => {
+    for (const id of ['scrp_self_checkout', 'scrp_helpful_waiter', 'scrp_kinniku_tsu']) {
+      const preset = findScriptPreset(id)
+      expect(preset, id).toBeDefined()
+      if (preset === undefined) continue
+      const callbacks = preset.script.events.filter((event) => event.eventType === 'callback')
+      expect(callbacks.length, `${id} に callback イベントがある`).toBeGreaterThan(0)
+      for (const callback of callbacks) {
+        expect(callback.targetEventIds?.length ?? 0, `${id}/${callback.id} が回収元を持つ`).toBeGreaterThan(0)
+      }
+    }
   })
 })

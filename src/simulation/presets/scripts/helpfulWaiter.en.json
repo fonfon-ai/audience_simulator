@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "id": "scrp_helpful_waiter",
+  "title": "The Very Helpful Waiter",
+  "format": "conte",
+  "durationSeconds": 130,
+  "performers": [
+    {
+      "id": "perf_customer",
+      "name": "Alex",
+      "role": "tsukkomi",
+      "basePopularity": 0.5
+    },
+    {
+      "id": "perf_waiter",
+      "name": "Jordan",
+      "role": "boke",
+      "basePopularity": 0.5
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_001",
+      "startTime": 0,
+      "duration": 4.0,
+      "performerId": "perf_customer",
+      "text": "(sits at a restaurant table) Excuse me — could I get a table for one? Just me tonight.",
+      "eventType": "setup",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.05, "surprise": 0.05, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.6, "absurdity": 0.0, "aggression": 0.0, "embarrassment": 0.1, "wordplay": 0.0, "physicality": 0.2, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.1, "reliefPotential": 0.0, "callbackStrength": 0.0, "predictability": 0.85, "cognitiveLoad": 0.05 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.1, "pauseAfter": 0.2, "volume": 0.55, "emotionalIntensity": 0.35, "facialExpression": 0.45, "gesture": 0.3, "confidence": 0.65 }
+    },
+    {
+      "id": "evt_002",
+      "startTime": 4.5,
+      "duration": 4.0,
+      "performerId": "perf_waiter",
+      "text": "(gasps, deeply moved) Table for one. ... That is the bravest thing I have ever heard.",
+      "eventType": "joke",
+      "targetEventIds": ["evt_001"],
+      "featureVector": { "incongruity": 0.55, "surprise": 0.55, "comprehensibility": 0.85, "novelty": 0.5, "relatability": 0.55, "absurdity": 0.5, "aggression": 0.05, "embarrassment": 0.4, "wordplay": 0.0, "physicality": 0.4, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.2, "reliefPotential": 0.4, "callbackStrength": 0.0, "predictability": 0.25, "cognitiveLoad": 0.15 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.2, "pauseAfter": 0.4, "volume": 0.6, "emotionalIntensity": 0.7, "facialExpression": 0.75, "gesture": 0.6, "confidence": 0.7 }
+    },
+    {
+      "id": "evt_003",
+      "startTime": 9.0,
+      "duration": 2.5,
+      "performerId": "perf_customer",
+      "text": "It's... it's just dinner. I'm just hungry.",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_002"],
+      "featureVector": { "incongruity": 0.15, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.15, "embarrassment": 0.1, "wordplay": 0.0, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.45, "callbackStrength": 0.0, "predictability": 0.55, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.65, "pauseBefore": 0.05, "pauseAfter": 0.2, "volume": 0.6, "emotionalIntensity": 0.55, "facialExpression": 0.55, "gesture": 0.35, "confidence": 0.7 }
+    },
+    {
+      "id": "evt_004",
+      "startTime": 12.0,
+      "duration": 4.0,
+      "performerId": "perf_waiter",
+      "text": "Of course. Let me get you our finest table. (drags over a comically tiny stool) Right here. Center of the room. Everyone can see your courage.",
+      "eventType": "actOut",
+      "targetEventIds": ["evt_002"],
+      "featureVector": { "incongruity": 0.55, "surprise": 0.5, "comprehensibility": 0.85, "novelty": 0.5, "relatability": 0.45, "absurdity": 0.55, "aggression": 0.1, "embarrassment": 0.6, "wordplay": 0.0, "physicality": 0.75, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.25, "reliefPotential": 0.45, "callbackStrength": 0.0, "predictability": 0.25, "cognitiveLoad": 0.15 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.15, "pauseAfter": 0.35, "volume": 0.6, "emotionalIntensity": 0.65, "facialExpression": 0.7, "gesture": 0.8, "confidence": 0.75 }
+    },
+    {
+      "id": "evt_005",
+      "startTime": 16.5,
+      "duration": 2.5,
+      "performerId": "perf_customer",
+      "text": "Why is everyone looking at me? Can I just have a normal chair?",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_004"],
+      "featureVector": { "incongruity": 0.2, "surprise": 0.15, "comprehensibility": 0.95, "novelty": 0.15, "relatability": 0.55, "absurdity": 0.1, "aggression": 0.25, "embarrassment": 0.4, "wordplay": 0.0, "physicality": 0.2, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.5, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.7, "pauseBefore": 0.05, "pauseAfter": 0.2, "volume": 0.65, "emotionalIntensity": 0.6, "facialExpression": 0.6, "gesture": 0.4, "confidence": 0.7 }
+    },
+    {
+      "id": "evt_006",
+      "startTime": 19.5,
+      "duration": 4.0,
+      "performerId": "perf_waiter",
+      "text": "Absolutely. Here's the menu. Now, everything is very good, so take your time. Take all the time you need. Take years.",
+      "eventType": "escalation",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.5, "surprise": 0.45, "comprehensibility": 0.85, "novelty": 0.45, "relatability": 0.5, "absurdity": 0.5, "aggression": 0.05, "embarrassment": 0.15, "wordplay": 0.1, "physicality": 0.25, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.3, "reliefPotential": 0.4, "callbackStrength": 0.0, "predictability": 0.3, "cognitiveLoad": 0.15 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.15, "pauseAfter": 0.35, "volume": 0.6, "emotionalIntensity": 0.55, "facialExpression": 0.6, "gesture": 0.5, "confidence": 0.75 }
+    },
+    {
+      "id": "evt_007",
+      "startTime": 24.0,
+      "duration": 3.0,
+      "performerId": "perf_customer",
+      "text": "I'll just have the soup. That's it. Simple.",
+      "eventType": "premise",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.55, "absurdity": 0.05, "aggression": 0.05, "embarrassment": 0.05, "wordplay": 0.0, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.15, "reliefPotential": 0.1, "callbackStrength": 0.0, "predictability": 0.6, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.55, "pauseBefore": 0.1, "pauseAfter": 0.2, "volume": 0.6, "emotionalIntensity": 0.4, "facialExpression": 0.5, "gesture": 0.3, "confidence": 0.7 }
+    },
+    {
+      "id": "evt_008",
+      "startTime": 27.5,
+      "duration": 4.5,
+      "performerId": "perf_waiter",
+      "text": "The soup. (writes an entire page) Excellent. And would you like that... to feel something? Because I can bring it sad, or I can bring it hopeful.",
+      "eventType": "joke",
+      "targetEventIds": ["evt_007"],
+      "featureVector": { "incongruity": 0.65, "surprise": 0.6, "comprehensibility": 0.8, "novelty": 0.65, "relatability": 0.4, "absurdity": 0.7, "aggression": 0.0, "embarrassment": 0.15, "wordplay": 0.1, "physicality": 0.4, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.2, "reliefPotential": 0.5, "callbackStrength": 0.0, "predictability": 0.15, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.2, "pauseAfter": 0.4, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.7, "gesture": 0.55, "confidence": 0.8 }
+    },
+    {
+      "id": "evt_009",
+      "startTime": 32.5,
+      "duration": 2.5,
+      "performerId": "perf_customer",
+      "text": "Soup doesn't have feelings! Just... warm. Bring it warm.",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_008"],
+      "featureVector": { "incongruity": 0.2, "surprise": 0.15, "comprehensibility": 0.9, "novelty": 0.15, "relatability": 0.5, "absurdity": 0.1, "aggression": 0.3, "embarrassment": 0.05, "wordplay": 0.05, "physicality": 0.2, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.55, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.72, "pauseBefore": 0.05, "pauseAfter": 0.25, "volume": 0.7, "emotionalIntensity": 0.65, "facialExpression": 0.65, "gesture": 0.45, "confidence": 0.75 }
+    },
+    {
+      "id": "evt_010",
+      "startTime": 35.5,
+      "duration": 4.0,
+      "performerId": "perf_waiter",
+      "text": "Warm. Bold choice. (leans in, whispering) Between us — it's what I would have ordered. You have the soul of a regular.",
+      "eventType": "escalation",
+      "targetEventIds": ["evt_009"],
+      "featureVector": { "incongruity": 0.55, "surprise": 0.5, "comprehensibility": 0.85, "novelty": 0.5, "relatability": 0.45, "absurdity": 0.5, "aggression": 0.0, "embarrassment": 0.35, "wordplay": 0.05, "physicality": 0.45, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.25, "reliefPotential": 0.45, "callbackStrength": 0.0, "predictability": 0.25, "cognitiveLoad": 0.15 },
+      "delivery": { "tempo": 0.45, "pauseBefore": 0.2, "pauseAfter": 0.4, "volume": 0.45, "emotionalIntensity": 0.6, "facialExpression": 0.7, "gesture": 0.6, "confidence": 0.8 }
+    },
+    {
+      "id": "evt_011",
+      "startTime": 40.0,
+      "duration": 2.5,
+      "performerId": "perf_customer",
+      "text": "I've been here four minutes.",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_010"],
+      "featureVector": { "incongruity": 0.25, "surprise": 0.2, "comprehensibility": 0.95, "novelty": 0.2, "relatability": 0.5, "absurdity": 0.15, "aggression": 0.2, "embarrassment": 0.1, "wordplay": 0.0, "physicality": 0.1, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.55, "callbackStrength": 0.0, "predictability": 0.4, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.6, "pauseBefore": 0.15, "pauseAfter": 0.3, "volume": 0.6, "emotionalIntensity": 0.5, "facialExpression": 0.6, "gesture": 0.3, "confidence": 0.75 }
+    },
+    {
+      "id": "evt_012",
+      "startTime": 43.5,
+      "duration": 2.0,
+      "performerId": "perf_customer",
+      "text": "(silence — customer just stares at the waiter)",
+      "eventType": "silence",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.3, "surprise": 0.15, "comprehensibility": 0.9, "novelty": 0.2, "relatability": 0.45, "absurdity": 0.25, "aggression": 0.1, "embarrassment": 0.2, "wordplay": 0.0, "physicality": 0.4, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.35, "reliefPotential": 0.4, "callbackStrength": 0.0, "predictability": 0.35, "cognitiveLoad": 0.05 },
+      "delivery": { "tempo": 0.3, "pauseBefore": 0.5, "pauseAfter": 0.5, "volume": 0.3, "emotionalIntensity": 0.4, "facialExpression": 0.7, "gesture": 0.2, "confidence": 0.75 }
+    },
+    {
+      "id": "evt_013",
+      "startTime": 46.0,
+      "duration": 4.5,
+      "performerId": "perf_waiter",
+      "text": "(returns instantly with a bowl) Your soup. I told the chef it was for someone special. He also cried. It's been an emotional kitchen.",
+      "eventType": "escalation",
+      "targetEventIds": ["evt_008", "evt_002"],
+      "featureVector": { "incongruity": 0.6, "surprise": 0.55, "comprehensibility": 0.8, "novelty": 0.6, "relatability": 0.4, "absurdity": 0.65, "aggression": 0.0, "embarrassment": 0.3, "wordplay": 0.05, "physicality": 0.5, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.2, "reliefPotential": 0.5, "callbackStrength": 0.3, "predictability": 0.2, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.55, "pauseBefore": 0.15, "pauseAfter": 0.4, "volume": 0.6, "emotionalIntensity": 0.65, "facialExpression": 0.7, "gesture": 0.65, "confidence": 0.8 }
+    },
+    {
+      "id": "evt_014",
+      "startTime": 51.0,
+      "duration": 3.5,
+      "performerId": "perf_customer",
+      "text": "(tastes it) ...It's cold. The soup is cold.",
+      "eventType": "reveal",
+      "targetEventIds": ["evt_009", "evt_013"],
+      "featureVector": { "incongruity": 0.5, "surprise": 0.6, "comprehensibility": 0.9, "novelty": 0.4, "relatability": 0.55, "absurdity": 0.35, "aggression": 0.25, "embarrassment": 0.15, "wordplay": 0.0, "physicality": 0.35, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.1, "reliefPotential": 0.6, "callbackStrength": 0.3, "predictability": 0.3, "cognitiveLoad": 0.15 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.25, "pauseAfter": 0.4, "volume": 0.6, "emotionalIntensity": 0.55, "facialExpression": 0.6, "gesture": 0.4, "confidence": 0.7 }
+    },
+    {
+      "id": "evt_015",
+      "startTime": 55.0,
+      "duration": 4.5,
+      "performerId": "perf_waiter",
+      "text": "(nods slowly, proud) Yes. Gazpacho. ... It wasn't gazpacho. But you said warm, and I panicked, and now it's a story we share.",
+      "eventType": "joke",
+      "targetEventIds": ["evt_014", "evt_009"],
+      "featureVector": { "incongruity": 0.65, "surprise": 0.6, "comprehensibility": 0.8, "novelty": 0.6, "relatability": 0.45, "absurdity": 0.6, "aggression": 0.05, "embarrassment": 0.35, "wordplay": 0.1, "physicality": 0.35, "culturalDependency": 0.15, "knowledgeDependency": 0.1, "tensionBuild": 0.15, "reliefPotential": 0.65, "callbackStrength": 0.4, "predictability": 0.2, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.2, "pauseAfter": 0.45, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.7, "gesture": 0.5, "confidence": 0.8 }
+    },
+    {
+      "id": "evt_016",
+      "startTime": 60.0,
+      "duration": 3.5,
+      "performerId": "perf_customer",
+      "text": "Can I just get the check? Please. I want to go home.",
+      "eventType": "transition",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.15, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.6, "absurdity": 0.05, "aggression": 0.2, "embarrassment": 0.15, "wordplay": 0.0, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.1, "reliefPotential": 0.4, "callbackStrength": 0.0, "predictability": 0.55, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.6, "pauseBefore": 0.1, "pauseAfter": 0.25, "volume": 0.6, "emotionalIntensity": 0.5, "facialExpression": 0.55, "gesture": 0.3, "confidence": 0.7 }
+    },
+    {
+      "id": "evt_017",
+      "startTime": 64.0,
+      "duration": 4.5,
+      "performerId": "perf_waiter",
+      "text": "The check. (produces it on a velvet pillow) I've also added my number. Not romantic — I just think, after everything we've been through, we should stay in touch.",
+      "eventType": "escalation",
+      "targetEventIds": ["evt_013", "evt_015"],
+      "featureVector": { "incongruity": 0.6, "surprise": 0.55, "comprehensibility": 0.8, "novelty": 0.6, "relatability": 0.4, "absurdity": 0.65, "aggression": 0.0, "embarrassment": 0.5, "wordplay": 0.05, "physicality": 0.55, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.2, "reliefPotential": 0.5, "callbackStrength": 0.3, "predictability": 0.2, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.2, "pauseAfter": 0.45, "volume": 0.55, "emotionalIntensity": 0.6, "facialExpression": 0.7, "gesture": 0.65, "confidence": 0.8 }
+    },
+    {
+      "id": "evt_018",
+      "startTime": 69.0,
+      "duration": 3.5,
+      "performerId": "perf_customer",
+      "text": "(stands, gently) I'm going to leave now. Thank you. For... whatever this was.",
+      "eventType": "reveal",
+      "targetEventIds": ["evt_017"],
+      "featureVector": { "incongruity": 0.3, "surprise": 0.25, "comprehensibility": 0.9, "novelty": 0.25, "relatability": 0.55, "absurdity": 0.2, "aggression": 0.1, "embarrassment": 0.3, "wordplay": 0.0, "physicality": 0.35, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.1, "reliefPotential": 0.5, "callbackStrength": 0.2, "predictability": 0.4, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.2, "pauseAfter": 0.35, "volume": 0.55, "emotionalIntensity": 0.5, "facialExpression": 0.6, "gesture": 0.5, "confidence": 0.7 }
+    },
+    {
+      "id": "evt_019",
+      "startTime": 73.0,
+      "duration": 4.5,
+      "performerId": "perf_waiter",
+      "text": "(calls after, tearfully proud) Table for one! You came in alone — and you're leaving alone — but somehow, tonight, none of us were.",
+      "eventType": "callback",
+      "targetEventIds": ["evt_001", "evt_002"],
+      "featureVector": { "incongruity": 0.55, "surprise": 0.6, "comprehensibility": 0.8, "novelty": 0.6, "relatability": 0.5, "absurdity": 0.55, "aggression": 0.0, "embarrassment": 0.35, "wordplay": 0.1, "physicality": 0.45, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.2, "reliefPotential": 0.65, "callbackStrength": 0.85, "predictability": 0.2, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.25, "pauseAfter": 0.45, "volume": 0.65, "emotionalIntensity": 0.75, "facialExpression": 0.8, "gesture": 0.7, "confidence": 0.85 }
+    },
+    {
+      "id": "evt_020",
+      "startTime": 78.0,
+      "duration": 4.0,
+      "performerId": "perf_customer",
+      "text": "(stops at the door, sighs, half-smiles) ...I'm coming back Thursday, aren't I. (to audience) Thank you, goodnight.",
+      "eventType": "ending",
+      "targetEventIds": ["evt_019", "evt_001"],
+      "featureVector": { "incongruity": 0.45, "surprise": 0.5, "comprehensibility": 0.85, "novelty": 0.5, "relatability": 0.65, "absurdity": 0.4, "aggression": 0.05, "embarrassment": 0.25, "wordplay": 0.05, "physicality": 0.3, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.1, "reliefPotential": 0.7, "callbackStrength": 0.6, "predictability": 0.25, "cognitiveLoad": 0.15 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.25, "pauseAfter": 0.3, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.7, "gesture": 0.45, "confidence": 0.8 }
+    }
+  ],
+  "metadata": {
+    "author": "CAS project (original creation for simulator)",
+    "description": "Original English sketch (conte). An over-emotional waiter treats a customer's ordinary 'table for one' as an act of heroism, escalating through soup with feelings and a cold gazpacho excuse, with a callback to 'table for one'. Fully original; not derived from any real comedian's material or broadcast content.",
+    "language": "en",
+    "createdAt": "2026-07-19T00:00:00Z"
+  }
+}

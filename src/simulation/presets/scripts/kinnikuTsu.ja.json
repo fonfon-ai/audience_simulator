@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "id": "scr_kinniku_tsu",
+  "title": "筋肉痛",
+  "format": "manzai",
+  "durationSeconds": 120,
+  "performers": [
+    {
+      "id": "perf_fujita",
+      "name": "藤田颯太",
+      "role": "tsukkomi",
+      "basePopularity": 0.5
+    },
+    {
+      "id": "perf_ninomiya",
+      "name": "二宮蓮",
+      "role": "boke",
+      "basePopularity": 0.5
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_001",
+      "startTime": 0,
+      "duration": 3.0,
+      "performerId": "perf_fujita",
+      "text": "どうも、コトノハです。よろしくお願いします。",
+      "eventType": "setup",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.05, "surprise": 0.05, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.0, "aggression": 0.0, "embarrassment": 0.0, "wordplay": 0.0, "physicality": 0.1, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.05, "reliefPotential": 0.0, "callbackStrength": 0.0, "predictability": 0.9, "cognitiveLoad": 0.05 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.55, "emotionalIntensity": 0.3, "facialExpression": 0.4, "gesture": 0.2, "confidence": 0.7 }
+    },
+    {
+      "id": "evt_002",
+      "startTime": 3.3,
+      "duration": 1.5,
+      "performerId": "perf_ninomiya",
+      "text": "よろしくお願いします。",
+      "eventType": "setup",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.05, "surprise": 0.05, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.0, "aggression": 0.0, "embarrassment": 0.0, "wordplay": 0.0, "physicality": 0.1, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.05, "reliefPotential": 0.0, "callbackStrength": 0.0, "predictability": 0.9, "cognitiveLoad": 0.05 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.5, "emotionalIntensity": 0.3, "facialExpression": 0.4, "gesture": 0.2, "confidence": 0.6 }
+    },
+    {
+      "id": "evt_003",
+      "startTime": 5.1,
+      "duration": 3.0,
+      "performerId": "perf_fujita",
+      "text": "いやお前さ、最近運動始めたって言ってなかったっけ。",
+      "eventType": "premise",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.9, "novelty": 0.2, "relatability": 0.6, "absurdity": 0.0, "aggression": 0.0, "embarrassment": 0.0, "wordplay": 0.0, "physicality": 0.05, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.1, "reliefPotential": 0.0, "callbackStrength": 0.0, "predictability": 0.8, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.5, "emotionalIntensity": 0.35, "facialExpression": 0.4, "gesture": 0.2, "confidence": 0.65 }
+    },
+    {
+      "id": "evt_004",
+      "startTime": 8.4,
+      "duration": 1.5,
+      "performerId": "perf_ninomiya",
+      "text": "あ、始めました始めました。",
+      "eventType": "premise",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.9, "novelty": 0.2, "relatability": 0.55, "absurdity": 0.0, "aggression": 0.0, "embarrassment": 0.0, "wordplay": 0.0, "physicality": 0.05, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.1, "reliefPotential": 0.0, "callbackStrength": 0.0, "predictability": 0.8, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.5, "emotionalIntensity": 0.35, "facialExpression": 0.4, "gesture": 0.2, "confidence": 0.55 }
+    },
+    {
+      "id": "evt_005",
+      "startTime": 10.2,
+      "duration": 1.5,
+      "performerId": "perf_fujita",
+      "text": "どうよ調子は。",
+      "eventType": "exposition",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.9, "novelty": 0.2, "relatability": 0.6, "absurdity": 0.0, "aggression": 0.0, "embarrassment": 0.0, "wordplay": 0.0, "physicality": 0.05, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.1, "reliefPotential": 0.0, "callbackStrength": 0.0, "predictability": 0.8, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.5, "emotionalIntensity": 0.35, "facialExpression": 0.4, "gesture": 0.2, "confidence": 0.65 }
+    },
+    {
+      "id": "evt_006",
+      "startTime": 12.0,
+      "duration": 4.0,
+      "performerId": "perf_ninomiya",
+      "text": "いや、もうしんどくて。始めて三日目なんすけど、もう筋肉痛がすごくて。",
+      "eventType": "exposition",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.9, "novelty": 0.2, "relatability": 0.65, "absurdity": 0.0, "aggression": 0.0, "embarrassment": 0.0, "wordplay": 0.0, "physicality": 0.05, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.2, "reliefPotential": 0.0, "callbackStrength": 0.0, "predictability": 0.75, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.15, "pauseAfter": 0.2, "volume": 0.5, "emotionalIntensity": 0.4, "facialExpression": 0.45, "gesture": 0.25, "confidence": 0.6 }
+    },
+    {
+      "id": "evt_007",
+      "startTime": 16.3,
+      "duration": 1.2,
+      "performerId": "perf_ninomiya",
+      "text": "え、筋肉通?",
+      "eventType": "joke",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.5, "surprise": 0.45, "comprehensibility": 0.85, "novelty": 0.35, "relatability": 0.5, "absurdity": 0.15, "aggression": 0.05, "embarrassment": 0.1, "wordplay": 0.85, "physicality": 0.05, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.25, "reliefPotential": 0.05, "callbackStrength": 0.0, "predictability": 0.25, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.55, "pauseBefore": 0.05, "pauseAfter": 0.1, "volume": 0.55, "emotionalIntensity": 0.5, "facialExpression": 0.6, "gesture": 0.3, "confidence": 0.5 }
+    },
+    {
+      "id": "evt_008",
+      "startTime": 17.7,
+      "duration": 2.0,
+      "performerId": "perf_fujita",
+      "text": "いや筋肉痛。痛いって書く方。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_007"],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.3, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.5, "callbackStrength": 0.0, "predictability": 0.55, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.7, "pauseBefore": 0.05, "pauseAfter": 0.2, "volume": 0.75, "emotionalIntensity": 0.65, "facialExpression": 0.65, "gesture": 0.45, "confidence": 0.85 }
+    },
+    {
+      "id": "evt_009",
+      "startTime": 19.9,
+      "duration": 1.5,
+      "performerId": "perf_ninomiya",
+      "text": "ああ、筋肉通ってことですよね。",
+      "eventType": "joke",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.45, "surprise": 0.25, "comprehensibility": 0.85, "novelty": 0.15, "relatability": 0.5, "absurdity": 0.15, "aggression": 0.05, "embarrassment": 0.1, "wordplay": 0.8, "physicality": 0.05, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.3, "reliefPotential": 0.05, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.6, "pauseBefore": 0.05, "pauseAfter": 0.1, "volume": 0.55, "emotionalIntensity": 0.5, "facialExpression": 0.6, "gesture": 0.3, "confidence": 0.55 }
+    },
+    {
+      "id": "evt_010",
+      "startTime": 21.6,
+      "duration": 2.0,
+      "performerId": "perf_fujita",
+      "text": "通じゃない、痛。筋肉が痛いの。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_009"],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.32, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.5, "callbackStrength": 0.0, "predictability": 0.55, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.7, "pauseBefore": 0.05, "pauseAfter": 0.18, "volume": 0.75, "emotionalIntensity": 0.68, "facialExpression": 0.65, "gesture": 0.45, "confidence": 0.85 }
+    },
+    {
+      "id": "evt_011",
+      "startTime": 23.8,
+      "duration": 1.5,
+      "performerId": "perf_ninomiya",
+      "text": "なるほど、筋肉通ってことね。",
+      "eventType": "joke",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.4, "surprise": 0.15, "comprehensibility": 0.85, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.15, "aggression": 0.05, "embarrassment": 0.1, "wordplay": 0.75, "physicality": 0.05, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.35, "reliefPotential": 0.05, "callbackStrength": 0.0, "predictability": 0.65, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.65, "pauseBefore": 0.05, "pauseAfter": 0.1, "volume": 0.55, "emotionalIntensity": 0.5, "facialExpression": 0.55, "gesture": 0.3, "confidence": 0.6 }
+    },
+    {
+      "id": "evt_012",
+      "startTime": 25.6,
+      "duration": 2.5,
+      "performerId": "perf_fujita",
+      "text": "しつこいな。筋肉に詳しいわけじゃない、筋肉が痛いんだよ。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_007", "evt_009", "evt_011"],
+      "featureVector": { "incongruity": 0.15, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.4, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.2, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.65, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.75, "pauseBefore": 0.05, "pauseAfter": 0.25, "volume": 0.8, "emotionalIntensity": 0.75, "facialExpression": 0.75, "gesture": 0.55, "confidence": 0.9 }
+    },
+    {
+      "id": "evt_013",
+      "startTime": 28.5,
+      "duration": 4.5,
+      "performerId": "perf_ninomiya",
+      "text": "じゃあ聞いていいですか。僕最近ふくらはぎ張ってて、これ前と後ろどっちの筋肉鍛えたほうがいいですか。",
+      "eventType": "escalation",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.35, "surprise": 0.35, "comprehensibility": 0.8, "novelty": 0.4, "relatability": 0.4, "absurdity": 0.3, "aggression": 0.0, "embarrassment": 0.1, "wordplay": 0.1, "physicality": 0.1, "culturalDependency": 0.1, "knowledgeDependency": 0.1, "tensionBuild": 0.3, "reliefPotential": 0.05, "callbackStrength": 0.0, "predictability": 0.3, "cognitiveLoad": 0.3 },
+      "delivery": { "tempo": 0.55, "pauseBefore": 0.15, "pauseAfter": 0.15, "volume": 0.5, "emotionalIntensity": 0.5, "facialExpression": 0.55, "gesture": 0.35, "confidence": 0.5 }
+    },
+    {
+      "id": "evt_014",
+      "startTime": 33.3,
+      "duration": 2.5,
+      "performerId": "perf_fujita",
+      "text": "何で俺に聞くんだよ。俺筋肉痛なだけだから、専門家じゃねえから。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_013"],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.35, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.55, "callbackStrength": 0.0, "predictability": 0.55, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.7, "pauseBefore": 0.05, "pauseAfter": 0.2, "volume": 0.75, "emotionalIntensity": 0.7, "facialExpression": 0.7, "gesture": 0.5, "confidence": 0.85 }
+    },
+    {
+      "id": "evt_015",
+      "startTime": 36.1,
+      "duration": 2.0,
+      "performerId": "perf_ninomiya",
+      "text": "てっきり、筋肉に通じてる人なんだと思って。",
+      "eventType": "joke",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.4, "surprise": 0.35, "comprehensibility": 0.85, "novelty": 0.3, "relatability": 0.4, "absurdity": 0.2, "aggression": 0.0, "embarrassment": 0.1, "wordplay": 0.55, "physicality": 0.05, "culturalDependency": 0.1, "knowledgeDependency": 0.05, "tensionBuild": 0.2, "reliefPotential": 0.05, "callbackStrength": 0.1, "predictability": 0.4, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.55, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.5, "emotionalIntensity": 0.45, "facialExpression": 0.5, "gesture": 0.3, "confidence": 0.55 }
+    },
+    {
+      "id": "evt_016",
+      "startTime": 38.4,
+      "duration": 3.0,
+      "performerId": "perf_fujita",
+      "text": "通じてねえ、ただ痛いだけ。むしろ筋肉から見放されてるまである。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_015"],
+      "featureVector": { "incongruity": 0.15, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.3, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.55, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.7, "pauseBefore": 0.05, "pauseAfter": 0.2, "volume": 0.75, "emotionalIntensity": 0.7, "facialExpression": 0.7, "gesture": 0.45, "confidence": 0.85 }
+    },
+    {
+      "id": "evt_017",
+      "startTime": 42.0,
+      "duration": 3.0,
+      "performerId": "perf_ninomiya",
+      "text": "あ、待って。もしかして筋肉痛って場所の名前だったりします?",
+      "eventType": "joke",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.5, "surprise": 0.55, "comprehensibility": 0.8, "novelty": 0.55, "relatability": 0.3, "absurdity": 0.35, "aggression": 0.0, "embarrassment": 0.05, "wordplay": 0.45, "physicality": 0.05, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.3, "reliefPotential": 0.05, "callbackStrength": 0.0, "predictability": 0.2, "cognitiveLoad": 0.3 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.2, "pauseAfter": 0.15, "volume": 0.5, "emotionalIntensity": 0.5, "facialExpression": 0.55, "gesture": 0.3, "confidence": 0.5 }
+    },
+    {
+      "id": "evt_018",
+      "startTime": 45.3,
+      "duration": 1.5,
+      "performerId": "perf_fujita",
+      "text": "場所じゃない、痛みの種類。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_017"],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.25, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.1, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.4, "callbackStrength": 0.0, "predictability": 0.6, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.75, "pauseBefore": 0.05, "pauseAfter": 0.15, "volume": 0.7, "emotionalIntensity": 0.6, "facialExpression": 0.6, "gesture": 0.35, "confidence": 0.8 }
+    },
+    {
+      "id": "evt_019",
+      "startTime": 47.1,
+      "duration": 3.0,
+      "performerId": "perf_ninomiya",
+      "text": "いや、なんか響きが〇〇通りみたいじゃないですか。筋肉通り。",
+      "eventType": "joke",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.45, "surprise": 0.4, "comprehensibility": 0.8, "novelty": 0.5, "relatability": 0.3, "absurdity": 0.4, "aggression": 0.0, "embarrassment": 0.05, "wordplay": 0.5, "physicality": 0.05, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.3, "reliefPotential": 0.05, "callbackStrength": 0.15, "predictability": 0.25, "cognitiveLoad": 0.3 },
+      "delivery": { "tempo": 0.55, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.5, "emotionalIntensity": 0.5, "facialExpression": 0.55, "gesture": 0.35, "confidence": 0.55 }
+    },
+    {
+      "id": "evt_020",
+      "startTime": 50.3,
+      "duration": 1.2,
+      "performerId": "perf_fujita",
+      "text": "通りちゃうねん。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_019"],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.3, "embarrassment": 0.0, "wordplay": 0.15, "physicality": 0.1, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.45, "callbackStrength": 0.0, "predictability": 0.55, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.8, "pauseBefore": 0.05, "pauseAfter": 0.2, "volume": 0.75, "emotionalIntensity": 0.65, "facialExpression": 0.65, "gesture": 0.4, "confidence": 0.85 }
+    },
+    {
+      "id": "evt_021",
+      "startTime": 51.9,
+      "duration": 3.5,
+      "performerId": "perf_ninomiya",
+      "text": "筋肉通り商店街とかありそうっすよね。プロテイン屋さんとか、サポーター専門店とか。",
+      "eventType": "escalation",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.4, "surprise": 0.35, "comprehensibility": 0.78, "novelty": 0.5, "relatability": 0.35, "absurdity": 0.4, "aggression": 0.0, "embarrassment": 0.1, "wordplay": 0.15, "physicality": 0.1, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.35, "reliefPotential": 0.05, "callbackStrength": 0.1, "predictability": 0.3, "cognitiveLoad": 0.3 },
+      "delivery": { "tempo": 0.55, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.55, "emotionalIntensity": 0.55, "facialExpression": 0.6, "gesture": 0.45, "confidence": 0.55 }
+    },
+    {
+      "id": "evt_022",
+      "startTime": 55.7,
+      "duration": 2.0,
+      "performerId": "perf_fujita",
+      "text": "あるわけねえだろそんな通り。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_021"],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.35, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.5, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.75, "pauseBefore": 0.05, "pauseAfter": 0.2, "volume": 0.78, "emotionalIntensity": 0.7, "facialExpression": 0.68, "gesture": 0.45, "confidence": 0.85 }
+    },
+    {
+      "id": "evt_023",
+      "startTime": 58.1,
+      "duration": 3.5,
+      "performerId": "perf_ninomiya",
+      "text": "入り口に大きい看板出てて、祝開通筋肉通りみたいな。",
+      "eventType": "actOut",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.45, "surprise": 0.4, "comprehensibility": 0.75, "novelty": 0.5, "relatability": 0.25, "absurdity": 0.5, "aggression": 0.0, "embarrassment": 0.15, "wordplay": 0.2, "physicality": 0.6, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.35, "reliefPotential": 0.05, "callbackStrength": 0.1, "predictability": 0.25, "cognitiveLoad": 0.3 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.15, "pauseAfter": 0.2, "volume": 0.55, "emotionalIntensity": 0.6, "facialExpression": 0.7, "gesture": 0.75, "confidence": 0.5 }
+    },
+    {
+      "id": "evt_024",
+      "startTime": 61.9,
+      "duration": 2.5,
+      "performerId": "perf_fujita",
+      "text": "開通してんじゃねえ。開通してんのはお前の想像力だけだ。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_023"],
+      "featureVector": { "incongruity": 0.15, "surprise": 0.15, "comprehensibility": 0.9, "novelty": 0.15, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.38, "embarrassment": 0.0, "wordplay": 0.3, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.55, "callbackStrength": 0.0, "predictability": 0.4, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.72, "pauseBefore": 0.05, "pauseAfter": 0.22, "volume": 0.78, "emotionalIntensity": 0.72, "facialExpression": 0.7, "gesture": 0.5, "confidence": 0.87 }
+    },
+    {
+      "id": "evt_025",
+      "startTime": 64.8,
+      "duration": 3.0,
+      "performerId": "perf_ninomiya",
+      "text": "商店街の福引きで、一等が痛み止め10年分とか。",
+      "eventType": "escalation",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.45, "surprise": 0.4, "comprehensibility": 0.78, "novelty": 0.5, "relatability": 0.3, "absurdity": 0.5, "aggression": 0.0, "embarrassment": 0.1, "wordplay": 0.1, "physicality": 0.1, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.4, "reliefPotential": 0.05, "callbackStrength": 0.1, "predictability": 0.3, "cognitiveLoad": 0.3 },
+      "delivery": { "tempo": 0.55, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.55, "emotionalIntensity": 0.58, "facialExpression": 0.62, "gesture": 0.5, "confidence": 0.55 }
+    },
+    {
+      "id": "evt_026",
+      "startTime": 68.1,
+      "duration": 2.5,
+      "performerId": "perf_fujita",
+      "text": "なんちゅう商店街だよ。誰も得しねえよその福引き。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_025"],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.4, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.55, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.75, "pauseBefore": 0.05, "pauseAfter": 0.22, "volume": 0.8, "emotionalIntensity": 0.73, "facialExpression": 0.7, "gesture": 0.5, "confidence": 0.87 }
+    },
+    {
+      "id": "evt_027",
+      "startTime": 71.0,
+      "duration": 3.0,
+      "performerId": "perf_ninomiya",
+      "text": "ちなみに僕、その筋肉通りの名誉顧問とかにはなれますか。",
+      "eventType": "escalation",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.5, "surprise": 0.45, "comprehensibility": 0.8, "novelty": 0.5, "relatability": 0.25, "absurdity": 0.55, "aggression": 0.0, "embarrassment": 0.2, "wordplay": 0.1, "physicality": 0.05, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.4, "reliefPotential": 0.05, "callbackStrength": 0.15, "predictability": 0.25, "cognitiveLoad": 0.3 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.15, "pauseAfter": 0.15, "volume": 0.5, "emotionalIntensity": 0.55, "facialExpression": 0.6, "gesture": 0.4, "confidence": 0.55 }
+    },
+    {
+      "id": "evt_028",
+      "startTime": 74.3,
+      "duration": 2.0,
+      "performerId": "perf_fujita",
+      "text": "なれるかそんなもん。そもそも存在しねえんだから。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_027"],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.4, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.55, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.75, "pauseBefore": 0.05, "pauseAfter": 0.2, "volume": 0.78, "emotionalIntensity": 0.72, "facialExpression": 0.7, "gesture": 0.45, "confidence": 0.87 }
+    },
+    {
+      "id": "evt_029",
+      "startTime": 76.7,
+      "duration": 3.5,
+      "performerId": "perf_ninomiya",
+      "text": "名刺作っちゃったんですけど。筋肉通り名誉顧問二宮って。",
+      "eventType": "actOut",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.5, "surprise": 0.5, "comprehensibility": 0.8, "novelty": 0.5, "relatability": 0.25, "absurdity": 0.55, "aggression": 0.0, "embarrassment": 0.2, "wordplay": 0.15, "physicality": 0.55, "culturalDependency": 0.1, "knowledgeDependency": 0.05, "tensionBuild": 0.4, "reliefPotential": 0.05, "callbackStrength": 0.2, "predictability": 0.2, "cognitiveLoad": 0.3 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.15, "pauseAfter": 0.2, "volume": 0.55, "emotionalIntensity": 0.6, "facialExpression": 0.68, "gesture": 0.7, "confidence": 0.55 }
+    },
+    {
+      "id": "evt_030",
+      "startTime": 80.5,
+      "duration": 3.0,
+      "performerId": "perf_fujita",
+      "text": "早すぎるわ。まだ何も始まってねえのに肩書きだけ先行してる。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_029"],
+      "featureVector": { "incongruity": 0.15, "surprise": 0.15, "comprehensibility": 0.9, "novelty": 0.15, "relatability": 0.5, "absurdity": 0.1, "aggression": 0.38, "embarrassment": 0.0, "wordplay": 0.1, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.6, "callbackStrength": 0.0, "predictability": 0.4, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.72, "pauseBefore": 0.05, "pauseAfter": 0.25, "volume": 0.78, "emotionalIntensity": 0.73, "facialExpression": 0.72, "gesture": 0.5, "confidence": 0.88 }
+    },
+    {
+      "id": "evt_031",
+      "startTime": 84.1,
+      "duration": 3.0,
+      "performerId": "perf_ninomiya",
+      "text": "いや、だって最初に言ったじゃないですか、俺のこと筋肉通って。",
+      "eventType": "callback",
+      "targetEventIds": ["evt_007", "evt_009", "evt_011"],
+      "featureVector": { "incongruity": 0.35, "surprise": 0.5, "comprehensibility": 0.85, "novelty": 0.15, "relatability": 0.4, "absurdity": 0.2, "aggression": 0.0, "embarrassment": 0.05, "wordplay": 0.4, "physicality": 0.05, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.2, "reliefPotential": 0.15, "callbackStrength": 0.8, "predictability": 0.3, "cognitiveLoad": 0.2 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.25, "pauseAfter": 0.2, "volume": 0.55, "emotionalIntensity": 0.5, "facialExpression": 0.55, "gesture": 0.3, "confidence": 0.6 }
+    },
+    {
+      "id": "evt_032",
+      "startTime": 87.4,
+      "duration": 3.5,
+      "performerId": "perf_fujita",
+      "text": "言ってねえ。痛いって言ったの。ずっと聞き間違えてただけだから、お前。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_031"],
+      "featureVector": { "incongruity": 0.2, "surprise": 0.2, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.3, "embarrassment": 0.0, "wordplay": 0.15, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.6, "callbackStrength": 0.3, "predictability": 0.45, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.65, "pauseBefore": 0.1, "pauseAfter": 0.25, "volume": 0.7, "emotionalIntensity": 0.68, "facialExpression": 0.65, "gesture": 0.4, "confidence": 0.85 }
+    },
+    {
+      "id": "evt_033",
+      "startTime": 91.2,
+      "duration": 2.5,
+      "performerId": "perf_ninomiya",
+      "text": "あ、そうなんだ。じゃあこの名刺どうしよう。",
+      "eventType": "reveal",
+      "targetEventIds": ["evt_032"],
+      "featureVector": { "incongruity": 0.2, "surprise": 0.25, "comprehensibility": 0.9, "novelty": 0.1, "relatability": 0.4, "absurdity": 0.15, "aggression": 0.0, "embarrassment": 0.1, "wordplay": 0.1, "physicality": 0.05, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.5, "callbackStrength": 0.2, "predictability": 0.5, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.45, "pauseBefore": 0.15, "pauseAfter": 0.15, "volume": 0.45, "emotionalIntensity": 0.4, "facialExpression": 0.5, "gesture": 0.25, "confidence": 0.5 }
+    },
+    {
+      "id": "evt_034",
+      "startTime": 94.0,
+      "duration": 2.5,
+      "performerId": "perf_fujita",
+      "text": "知らねえよ。自分で刷ったんだから自分で処分しろ。",
+      "eventType": "tsukkomi",
+      "targetEventIds": ["evt_033"],
+      "featureVector": { "incongruity": 0.15, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.1, "relatability": 0.5, "absurdity": 0.05, "aggression": 0.32, "embarrassment": 0.0, "wordplay": 0.05, "physicality": 0.15, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.5, "callbackStrength": 0.0, "predictability": 0.55, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.68, "pauseBefore": 0.05, "pauseAfter": 0.2, "volume": 0.7, "emotionalIntensity": 0.6, "facialExpression": 0.6, "gesture": 0.35, "confidence": 0.82 }
+    },
+    {
+      "id": "evt_035",
+      "startTime": 97.1,
+      "duration": 2.0,
+      "performerId": "perf_ninomiya",
+      "text": "というわけで、名刺配りたい人います?",
+      "eventType": "transition",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.1, "surprise": 0.1, "comprehensibility": 0.9, "novelty": 0.1, "relatability": 0.3, "absurdity": 0.1, "aggression": 0.0, "embarrassment": 0.05, "wordplay": 0.05, "physicality": 0.05, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.05, "reliefPotential": 0.1, "callbackStrength": 0.1, "predictability": 0.6, "cognitiveLoad": 0.1 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.15, "pauseAfter": 0.1, "volume": 0.5, "emotionalIntensity": 0.35, "facialExpression": 0.45, "gesture": 0.25, "confidence": 0.55 }
+    },
+    {
+      "id": "evt_036",
+      "startTime": 99.4,
+      "duration": 3.0,
+      "performerId": "perf_fujita",
+      "text": "誰が受け取るんだよそんなもん。どうも、ありがとうございました。",
+      "eventType": "ending",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.15, "surprise": 0.1, "comprehensibility": 0.95, "novelty": 0.05, "relatability": 0.35, "absurdity": 0.1, "aggression": 0.2, "embarrassment": 0.0, "wordplay": 0.05, "physicality": 0.1, "culturalDependency": 0.05, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.4, "callbackStrength": 0.0, "predictability": 0.65, "cognitiveLoad": 0.05 },
+      "delivery": { "tempo": 0.55, "pauseBefore": 0.1, "pauseAfter": 0.15, "volume": 0.65, "emotionalIntensity": 0.45, "facialExpression": 0.5, "gesture": 0.3, "confidence": 0.8 }
+    },
+    {
+      "id": "evt_037",
+      "startTime": 102.7,
+      "duration": 1.5,
+      "performerId": "perf_ninomiya",
+      "text": "ありがとうございました。",
+      "eventType": "ending",
+      "targetEventIds": [],
+      "featureVector": { "incongruity": 0.02, "surprise": 0.02, "comprehensibility": 0.98, "novelty": 0.0, "relatability": 0.3, "absurdity": 0.0, "aggression": 0.0, "embarrassment": 0.0, "wordplay": 0.0, "physicality": 0.05, "culturalDependency": 0.0, "knowledgeDependency": 0.0, "tensionBuild": 0.0, "reliefPotential": 0.2, "callbackStrength": 0.0, "predictability": 0.95, "cognitiveLoad": 0.02 },
+      "delivery": { "tempo": 0.5, "pauseBefore": 0.1, "pauseAfter": 0.1, "volume": 0.5, "emotionalIntensity": 0.3, "facialExpression": 0.4, "gesture": 0.2, "confidence": 0.7 }
+    }
+  ],
+  "metadata": {
+    "author": "CAS project (original creation for simulator)",
+    "description": "「筋肉痛」を「筋肉通」と聞き間違え続けるところから、地名(筋肉通り)への聞き間違いへと発展していく完全新規オリジナル漫才。実在の演者・番組・既存作品とは一切無関係。CASの密テンポ・callback検証用サンプルとして作成。",
+    "language": "ja",
+    "createdAt": "2026-07-12T00:00:00Z"
+  }
+}

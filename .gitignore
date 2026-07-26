@@ -30,3 +30,7 @@ coverage
 *.sln
 *.sw?
 .claude/worktrees/
+
+# オーナーからの台本入稿用の受け渡しフォルダ（取り込み済みの正は
+# src/simulation/presets/scripts/*.json。二重管理を避けるため追跡しない）
+incoming-scripts/

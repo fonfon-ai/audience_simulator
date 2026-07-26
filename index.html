@@ -1,12 +1,17 @@
 <!doctype html>
+<!--
+  lang はマウント前の既定値。実際の表示言語は src/app/App.tsx が
+  document.documentElement.lang に反映する（ブラウザ言語 / 保存済みの選択に追従。P2-3）。
+-->
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 静的 HTML は言語切替に追従できないため両言語を併記する（P2-4） -->
     <meta
       name="description"
-      content="Hypothesis-driven audience reaction simulation — 台本に対する観客エージェント集団の反応を観察するシミュレーター"
+      content="Hypothesis-driven audience reaction simulation — observe how a simulated audience reacts to a comedy script. 台本に対する観客エージェント集団の反応を観察するシミュレーター"
     />
     <title>Comedy Audience Simulator</title>
   </head>

@@ -91,7 +91,9 @@ export const setup = {
     slotDeleted: (name: string): string => `スロット「${name}」を削除しました`,
     presetSectionHeading: '台本プリセット読込',
     presetSelectAriaLabel: '台本プリセット',
-    noPresetsForLocale: '日本語のサンプル台本は準備中です。台本は言語ごとに別内容のため、翻訳ではなく各言語のオリジナル台本を用意します（A23）。',
+    /** 表示言語に台本が 1 本も無いときだけ出る案内（P2-4 以降 ja/en では出ない） */
+    noPresetsForLocale:
+      'この言語のサンプル台本はまだありません。台本は言語ごとに別内容のため、翻訳ではなく各言語のオリジナル台本を用意します（A23）。',
     load: '読込',
     exportSectionHeading: 'JSON エクスポート',
     download: 'ダウンロード',

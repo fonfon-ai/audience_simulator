@@ -74,9 +74,12 @@ function leafStrings(node: unknown, prefix = '', out: { path: string; value: str
   return out
 }
 
+/** 日本語文字（ひらがな・カタカナ・漢字）の範囲 */
+const JAPANESE = /[぀-ゟ゠-ヿ一-鿿]/
+
 /** 日本語文字（ひらがな・カタカナ・漢字）を含むか */
 function hasJapanese(text: string): boolean {
-  return /[぀-ゟ゠-ヿ一-鿿]/.test(text)
+  return JAPANESE.test(text)
 }
 
 describe('i18n 辞書の整合性', () => {
@@ -184,28 +187,47 @@ describe('言語切替 UI', () => {
 // ---- 4. 台本の言語出し分け（A23） ---------------------------------------
 
 describe('台本プリセットの言語出し分け（A23）', () => {
-  it('同梱台本はすべて日本語（metadata.language = ja）', () => {
+  it('同梱台本の言語は ja / en のみで、どちらの言語にも台本がある（P2-4）', () => {
     expect(SCRIPT_PRESETS.length).toBeGreaterThan(0)
-    for (const preset of SCRIPT_PRESETS) expect(scriptPresetLanguage(preset)).toBe('ja')
+    for (const preset of SCRIPT_PRESETS) {
+      expect(['ja', 'en'], preset.id).toContain(scriptPresetLanguage(preset))
+    }
+    expect(scriptPresetsForLocale('ja').length).toBeGreaterThan(0)
+    expect(scriptPresetsForLocale('en').length).toBeGreaterThan(0)
   })
 
-  it('ja では日本語台本が出て、en では 0 件になる（日本語台本を英語 UI に出さない）', () => {
-    expect(scriptPresetsForLocale('ja')).toHaveLength(SCRIPT_PRESETS.length)
-    expect(scriptPresetsForLocale('en')).toHaveLength(0)
+  it('言語別の一覧が全体を漏れなく分割し、相手言語が混入しない', () => {
+    const ja = scriptPresetsForLocale('ja')
+    const en = scriptPresetsForLocale('en')
+    expect(ja.length + en.length).toBe(SCRIPT_PRESETS.length)
+    for (const preset of ja) expect(scriptPresetLanguage(preset)).toBe('ja')
+    for (const preset of en) expect(scriptPresetLanguage(preset)).toBe('en')
   })
 
-  it('en UI では台本セレクタの代わりに「準備中」の案内が出る', () => {
+  it('en UI では英語台本のみが選択肢になり、「準備中」の案内は出ない（DV27 クローズ）', () => {
     vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US'] })
     render(<App />)
-    expect(screen.getByText(/English sample scripts are in preparation/)).toBeInTheDocument()
-    expect(screen.queryByRole('combobox', { name: 'Script preset' })).not.toBeInTheDocument()
+    const select = screen.getByRole('combobox', { name: 'Script preset' })
+    const options = within(select).getAllByRole('option')
+    expect(options).toHaveLength(scriptPresetsForLocale('en').length)
+    // 選択肢に日本語が混入していないこと（値の中身の検査。型では防げない）
+    for (const option of options) expect(option.textContent ?? '').not.toMatch(JAPANESE)
+    expect(screen.queryByText(/no sample scripts for this language/i)).not.toBeInTheDocument()
   })
 
-  it('ja UI では従来どおり台本セレクタが出る（退行なし）', () => {
+  it('ja UI では日本語台本のみが選択肢になる（退行なし）', () => {
     vi.stubGlobal('navigator', { language: 'ja-JP', languages: ['ja-JP'] })
     render(<App />)
     const select = screen.getByRole('combobox', { name: '台本プリセット' })
-    expect(within(select).getAllByRole('option')).toHaveLength(SCRIPT_PRESETS.length)
+    expect(within(select).getAllByRole('option')).toHaveLength(scriptPresetsForLocale('ja').length)
+  })
+
+  it('en UI の初期台本は英語台本で、日本語の台詞が編集欄に出ない（DV27）', () => {
+    vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US'] })
+    render(<App />)
+    const title = screen.getByRole('textbox', { name: 'Script title' })
+    expect(title).toHaveValue(scriptPresetsForLocale('en')[0]?.script.title)
+    expect((title as HTMLInputElement).value).not.toMatch(JAPANESE)
   })
 })
 

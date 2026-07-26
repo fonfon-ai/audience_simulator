@@ -16,11 +16,11 @@ import { SCRIPT_PRESETS } from '../../simulation/presets/scriptPresets'
 /** metadata.language 未指定の台本を何語とみなすか（既存の日本語台本との後方互換） */
 export const DEFAULT_SCRIPT_LANGUAGE: Locale = 'ja'
 
-/** 台本の言語タグ（'ja-JP' 等のサブタグ付きも先頭のみで判定する） */
+/** 台本の言語タグ（'ja-JP' / 'ja_JP' 等のサブタグ付きも先頭のみで判定する） */
 export function scriptPresetLanguage(preset: ScriptPreset): string {
   const tag = preset.script.metadata?.language
   if (tag === undefined || tag === '') return DEFAULT_SCRIPT_LANGUAGE
-  return tag.toLowerCase().split('-')[0] ?? DEFAULT_SCRIPT_LANGUAGE
+  return tag.toLowerCase().split(/[-_]/)[0] ?? DEFAULT_SCRIPT_LANGUAGE
 }
 
 /**
@@ -29,4 +29,20 @@ export function scriptPresetLanguage(preset: ScriptPreset): string {
  */
 export function scriptPresetsForLocale(locale: Locale): readonly ScriptPreset[] {
   return SCRIPT_PRESETS.filter((preset) => scriptPresetLanguage(preset) === locale)
+}
+
+/**
+ * その言語の既定台本（一覧の先頭）。初期設定（makeDefaultConfig）で使う。
+ *
+ * en UI の初回訪問で日本語台本が既定として開かれるのを防ぐ（DV27）。その言語の台本が
+ * 1 本も無い場合のみ、アプリが台本無しで起動しないよう全体の先頭へフォールバックする
+ * （台本 0 本では Setup / Simulation が成立しないため。この経路に入るのは新しい言語を
+ * 追加して台本がまだ無い状態だけで、その場合は言語不一致より起動可能性を優先する）。
+ */
+export function defaultScriptPresetForLocale(locale: Locale): ScriptPreset {
+  const forLocale = scriptPresetsForLocale(locale)[0]
+  if (forLocale !== undefined) return forLocale
+  const fallback = SCRIPT_PRESETS[0]
+  if (fallback === undefined) throw new Error('台本プリセットが 1 本も定義されていません')
+  return fallback
 }

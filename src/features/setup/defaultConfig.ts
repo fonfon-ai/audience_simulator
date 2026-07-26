@@ -10,7 +10,9 @@ import type {
   ScriptEvent,
   SimulationConfig,
 } from '../../simulation/models/types'
-import { SCRIPT_PRESET_RUSUBAN } from '../../simulation/presets/scriptPresets'
+import { getActiveLocale } from '../../i18n/activeLocale'
+import type { Locale } from '../../i18n/dictionaries'
+import { defaultScriptPresetForLocale } from './scriptPresetLocale'
 
 /** 既定の観客・会場プリセット ID（存在するものを指す） */
 export const DEFAULT_AUDIENCE_PRESET_ID = 'aud_general_theater'
@@ -87,12 +89,22 @@ export function makeBlankEvent(events: readonly ScriptEvent[], performerId: stri
   }
 }
 
-/** 既定の SimulationConfig（RUSUBAN サンプル台本 + 既定プリセット）を作る。 */
-export function makeDefaultConfig(): SimulationConfig {
+/**
+ * 既定の SimulationConfig（表示言語に対応するサンプル台本 + 既定プリセット）を作る。
+ *
+ * 台本は表示言語で決まる（DV27 解消。P2-4）。en の初回訪問で日本語台本が既定として
+ * 開かれると、UI は英語・台本は日本語という不整合な初期状態になるため。
+ * locale を省略した場合は `getActiveLocale()`（LocaleProvider が同期済みの現在言語。
+ * Provider を描画しないテストでは既定の 'ja'）を使う。
+ *
+ * 言語トグルの切替時に既定へ作り直すことはしない（編集中の台本を失わせないため）。
+ * 切替後も編集中の台本はそのまま残る。
+ */
+export function makeDefaultConfig(locale: Locale = getActiveLocale()): SimulationConfig {
   return {
     schemaVersion: 1,
     seed: DEFAULT_SEED,
-    script: structuredClone(SCRIPT_PRESET_RUSUBAN.script),
+    script: structuredClone(defaultScriptPresetForLocale(locale).script),
     audienceSpec: {
       presetId: DEFAULT_AUDIENCE_PRESET_ID,
       size: DEFAULT_AUDIENCE_SIZE,

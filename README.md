@@ -88,7 +88,7 @@ npm run test
 | 60 人 × 20 イベント（既定サンプル規模） | 約 7 ms | |
 | 5 人 × 10 イベント（最小） | 約 0.5 ms | |
 
-**非機能要件（[product_spec.md](docs/product_spec.md) §6）との対応**: 現実的な利用規模（同梱サンプル台本は 20〜32 イベント、既定 60 人）では目標を 1〜2 桁下回る。一方、**規模上限（300 人 × 200 イベント）は目標 1000ms の境界**にあり、開発機の測定では median が僅かに超過した（600,000 agent-event の全計算を主スレッドで実行するため）。product_spec §6 はこの場合の対応として「達成できない場合は Phase 2 の Web Worker 化を前倒し」と定めており、本件は [docs/deviations.md](docs/deviations.md) DV25 に記録している。Monte Carlo の複数 run は進捗バー＋中断つきの明示的操作として提供する（DV23）。
+**非機能要件（[product_spec.md](docs/product_spec.md) §6）との対応**: 現実的な利用規模（同梱サンプル台本は 20〜37 イベント、既定 60 人）では目標を 1〜2 桁下回る。一方、**規模上限（300 人 × 200 イベント）は目標 1000ms の境界**にあり、開発機の測定では median が僅かに超過した（600,000 agent-event の全計算を主スレッドで実行するため）。product_spec §6 はこの場合の対応として「達成できない場合は Phase 2 の Web Worker 化を前倒し」と定めており、本件は [docs/deviations.md](docs/deviations.md) DV25 に記録している。Monte Carlo の複数 run は進捗バー＋中断つきの明示的操作として提供する（DV23）。
 
 ## ビルド
 

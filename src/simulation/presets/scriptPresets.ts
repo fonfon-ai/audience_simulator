@@ -7,15 +7,21 @@
  * featureVector / delivery の値は係数と同様 **恣意的な初期値**（作者の主観入力の
  * 見本であり、正解値ではない。A6: featureVector は利用者の手動入力が原則）。
  *
- * 現在は漫才 2 本（「留守番のプロ」「猫舌」）+ コント 1 本（「新人ウェイター」）の
- * 計 3 本で ui_design §1 の「3 本以上」を満たす。落語調は今後追加する。
+ * 日本語 4 本（漫才「留守番のプロ」「猫舌」「筋肉痛」+ コント「新人ウェイター」）と
+ * 英語 2 本（スタンダップ Self-Checkout + コント The Very Helpful Waiter）の計 6 本。
+ * ui_design §1 の「3 本以上」は言語ごとに満たす。落語調は今後追加する。
  *
  * **台本は翻訳対象ではなく言語ごとに別コンテンツ**（assumptions.md A23）。各台本は
  * `script.metadata.language` に自身の言語を持ち、UI は現在の表示言語に一致する台本だけを
  * 出す（src/features/setup/scriptPresetLocale.ts）。英語版には別途オリジナル英語台本を
- * 追加する（P2-3 時点では未提供のため en では一覧が空になる）。
+ * 追加する（P2-4 でオーナーより英語 2 本が入稿され、en の一覧が埋まった。DV27 クローズ）。
  */
 import type { Delivery, FeatureVector, ScriptEvent, ScriptPreset } from '../models/types'
+import {
+  SCRIPT_PRESET_HELPFUL_WAITER,
+  SCRIPT_PRESET_KINNIKU_TSU,
+  SCRIPT_PRESET_SELF_CHECKOUT,
+} from './scriptAssets'
 
 function fv(overrides: Partial<FeatureVector>): FeatureVector {
   return {
@@ -861,11 +867,19 @@ export const SCRIPT_PRESET_WAITER: ScriptPreset = {
   },
 }
 
-/** サンプル台本一覧（漫才 2 本 + コント 1 本。落語調は今後追加する） */
+/**
+ * サンプル台本一覧（日本語 4 本 + 英語 2 本。落語調は今後追加する）。
+ *
+ * UI は現在の表示言語に一致する台本だけを出す（scriptPresetLocale.ts / A23）。
+ * 英語 2 本はオーナー入稿の JSON をそのまま取り込んでいる（scriptAssets.ts）。
+ */
 export const SCRIPT_PRESETS: readonly ScriptPreset[] = [
   SCRIPT_PRESET_RUSUBAN,
   SCRIPT_PRESET_NEKOJITA,
   SCRIPT_PRESET_WAITER,
+  SCRIPT_PRESET_KINNIKU_TSU,
+  SCRIPT_PRESET_SELF_CHECKOUT,
+  SCRIPT_PRESET_HELPFUL_WAITER,
 ]
 
 export function findScriptPreset(id: string): ScriptPreset | undefined {

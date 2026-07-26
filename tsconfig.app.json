@@ -9,6 +9,9 @@
 
     /* Bundler mode */
     "moduleResolution": "bundler",
+    // 台本プリセットの一部はオーナー入稿の JSON をそのまま資産として取り込む
+    // （src/simulation/presets/scripts/*.json。docs/i18n.md §4 / A23）
+    "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
