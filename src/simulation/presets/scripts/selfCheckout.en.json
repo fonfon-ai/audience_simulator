@@ -3,7 +3,7 @@
   "id": "scrp_self_checkout",
   "title": "Self-Checkout",
   "format": "pin",
-  "durationSeconds": 130,
+  "durationSeconds": 90.5,
   "performers": [
     {
       "id": "perf_comic",
@@ -21,8 +21,35 @@
       "text": "So I did the self-checkout at the grocery store today. Which, let's be honest, is just unpaid work.",
       "eventType": "setup",
       "targetEventIds": [],
-      "featureVector": { "incongruity": 0.3, "surprise": 0.35, "comprehensibility": 0.9, "novelty": 0.3, "relatability": 0.75, "absurdity": 0.15, "aggression": 0.1, "embarrassment": 0.05, "wordplay": 0.1, "physicality": 0.1, "culturalDependency": 0.25, "knowledgeDependency": 0.05, "tensionBuild": 0.1, "reliefPotential": 0.1, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
-      "delivery": { "tempo": 0.5, "pauseBefore": 0.1, "pauseAfter": 0.25, "volume": 0.55, "emotionalIntensity": 0.35, "facialExpression": 0.45, "gesture": 0.3, "confidence": 0.65 }
+      "featureVector": {
+        "incongruity": 0.3,
+        "surprise": 0.35,
+        "comprehensibility": 0.9,
+        "novelty": 0.3,
+        "relatability": 0.75,
+        "absurdity": 0.15,
+        "aggression": 0.1,
+        "embarrassment": 0.05,
+        "wordplay": 0.1,
+        "physicality": 0.1,
+        "culturalDependency": 0.25,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.1,
+        "reliefPotential": 0.1,
+        "callbackStrength": 0.0,
+        "predictability": 0.5,
+        "cognitiveLoad": 0.1
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.1,
+        "pauseAfter": 0.25,
+        "volume": 0.55,
+        "emotionalIntensity": 0.35,
+        "facialExpression": 0.45,
+        "gesture": 0.3,
+        "confidence": 0.65
+      }
     },
     {
       "id": "evt_002",
@@ -31,9 +58,38 @@
       "performerId": "perf_comic",
       "text": "They fired a cashier so I could stand there and scan my own cereal like it's a career.",
       "eventType": "joke",
-      "targetEventIds": ["evt_001"],
-      "featureVector": { "incongruity": 0.5, "surprise": 0.45, "comprehensibility": 0.85, "novelty": 0.4, "relatability": 0.7, "absurdity": 0.3, "aggression": 0.2, "embarrassment": 0.05, "wordplay": 0.1, "physicality": 0.2, "culturalDependency": 0.25, "knowledgeDependency": 0.05, "tensionBuild": 0.1, "reliefPotential": 0.3, "callbackStrength": 0.0, "predictability": 0.35, "cognitiveLoad": 0.15 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.1, "pauseAfter": 0.35, "volume": 0.6, "emotionalIntensity": 0.5, "facialExpression": 0.55, "gesture": 0.45, "confidence": 0.7 }
+      "targetEventIds": [
+        "evt_001"
+      ],
+      "featureVector": {
+        "incongruity": 0.5,
+        "surprise": 0.45,
+        "comprehensibility": 0.85,
+        "novelty": 0.4,
+        "relatability": 0.7,
+        "absurdity": 0.3,
+        "aggression": 0.2,
+        "embarrassment": 0.05,
+        "wordplay": 0.1,
+        "physicality": 0.2,
+        "culturalDependency": 0.25,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.1,
+        "reliefPotential": 0.3,
+        "callbackStrength": 0.0,
+        "predictability": 0.35,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.1,
+        "pauseAfter": 0.35,
+        "volume": 0.6,
+        "emotionalIntensity": 0.5,
+        "facialExpression": 0.55,
+        "gesture": 0.45,
+        "confidence": 0.7
+      }
     },
     {
       "id": "evt_003",
@@ -43,8 +99,35 @@
       "text": "And the machine talks to you. It's got that calm little voice.",
       "eventType": "premise",
       "targetEventIds": [],
-      "featureVector": { "incongruity": 0.25, "surprise": 0.2, "comprehensibility": 0.9, "novelty": 0.3, "relatability": 0.7, "absurdity": 0.15, "aggression": 0.0, "embarrassment": 0.05, "wordplay": 0.05, "physicality": 0.2, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.2, "reliefPotential": 0.05, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
-      "delivery": { "tempo": 0.45, "pauseBefore": 0.15, "pauseAfter": 0.2, "volume": 0.5, "emotionalIntensity": 0.4, "facialExpression": 0.5, "gesture": 0.35, "confidence": 0.65 }
+      "featureVector": {
+        "incongruity": 0.25,
+        "surprise": 0.2,
+        "comprehensibility": 0.9,
+        "novelty": 0.3,
+        "relatability": 0.7,
+        "absurdity": 0.15,
+        "aggression": 0.0,
+        "embarrassment": 0.05,
+        "wordplay": 0.05,
+        "physicality": 0.2,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.05,
+        "callbackStrength": 0.0,
+        "predictability": 0.5,
+        "cognitiveLoad": 0.1
+      },
+      "delivery": {
+        "tempo": 0.45,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.2,
+        "volume": 0.5,
+        "emotionalIntensity": 0.4,
+        "facialExpression": 0.5,
+        "gesture": 0.35,
+        "confidence": 0.65
+      }
     },
     {
       "id": "evt_004",
@@ -54,8 +137,35 @@
       "text": "\"Please place the item in the bagging area.\" Okay. I did.",
       "eventType": "exposition",
       "targetEventIds": [],
-      "featureVector": { "incongruity": 0.2, "surprise": 0.15, "comprehensibility": 0.9, "novelty": 0.2, "relatability": 0.75, "absurdity": 0.1, "aggression": 0.0, "embarrassment": 0.1, "wordplay": 0.05, "physicality": 0.35, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.3, "reliefPotential": 0.05, "callbackStrength": 0.0, "predictability": 0.5, "cognitiveLoad": 0.1 },
-      "delivery": { "tempo": 0.45, "pauseBefore": 0.1, "pauseAfter": 0.25, "volume": 0.5, "emotionalIntensity": 0.45, "facialExpression": 0.55, "gesture": 0.5, "confidence": 0.6 }
+      "featureVector": {
+        "incongruity": 0.2,
+        "surprise": 0.15,
+        "comprehensibility": 0.9,
+        "novelty": 0.2,
+        "relatability": 0.75,
+        "absurdity": 0.1,
+        "aggression": 0.0,
+        "embarrassment": 0.1,
+        "wordplay": 0.05,
+        "physicality": 0.35,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.3,
+        "reliefPotential": 0.05,
+        "callbackStrength": 0.0,
+        "predictability": 0.5,
+        "cognitiveLoad": 0.1
+      },
+      "delivery": {
+        "tempo": 0.45,
+        "pauseBefore": 0.1,
+        "pauseAfter": 0.25,
+        "volume": 0.5,
+        "emotionalIntensity": 0.45,
+        "facialExpression": 0.55,
+        "gesture": 0.5,
+        "confidence": 0.6
+      }
     },
     {
       "id": "evt_005",
@@ -64,9 +174,38 @@
       "performerId": "perf_comic",
       "text": "\"Unexpected item in the bagging area.\" ... It's the item. It's the one you wanted.",
       "eventType": "joke",
-      "targetEventIds": ["evt_004"],
-      "featureVector": { "incongruity": 0.6, "surprise": 0.5, "comprehensibility": 0.85, "novelty": 0.45, "relatability": 0.8, "absurdity": 0.4, "aggression": 0.15, "embarrassment": 0.15, "wordplay": 0.05, "physicality": 0.3, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.2, "reliefPotential": 0.5, "callbackStrength": 0.0, "predictability": 0.3, "cognitiveLoad": 0.15 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.2, "pauseAfter": 0.4, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.65, "gesture": 0.55, "confidence": 0.7 }
+      "targetEventIds": [
+        "evt_004"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.5,
+        "comprehensibility": 0.85,
+        "novelty": 0.45,
+        "relatability": 0.8,
+        "absurdity": 0.4,
+        "aggression": 0.15,
+        "embarrassment": 0.15,
+        "wordplay": 0.05,
+        "physicality": 0.3,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.5,
+        "callbackStrength": 0.0,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.55,
+        "confidence": 0.7
+      }
     },
     {
       "id": "evt_006",
@@ -75,9 +214,38 @@
       "performerId": "perf_comic",
       "text": "Now the light's flashing. Red light. And a teenager in a vest has to walk over and confirm that I'm not a criminal.",
       "eventType": "escalation",
-      "targetEventIds": ["evt_005"],
-      "featureVector": { "incongruity": 0.5, "surprise": 0.4, "comprehensibility": 0.85, "novelty": 0.4, "relatability": 0.75, "absurdity": 0.4, "aggression": 0.2, "embarrassment": 0.5, "wordplay": 0.05, "physicality": 0.4, "culturalDependency": 0.25, "knowledgeDependency": 0.05, "tensionBuild": 0.4, "reliefPotential": 0.3, "callbackStrength": 0.0, "predictability": 0.3, "cognitiveLoad": 0.15 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.15, "pauseAfter": 0.35, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.6, "gesture": 0.55, "confidence": 0.7 }
+      "targetEventIds": [
+        "evt_005"
+      ],
+      "featureVector": {
+        "incongruity": 0.5,
+        "surprise": 0.4,
+        "comprehensibility": 0.85,
+        "novelty": 0.4,
+        "relatability": 0.75,
+        "absurdity": 0.4,
+        "aggression": 0.2,
+        "embarrassment": 0.5,
+        "wordplay": 0.05,
+        "physicality": 0.4,
+        "culturalDependency": 0.25,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.4,
+        "reliefPotential": 0.3,
+        "callbackStrength": 0.0,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.35,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.6,
+        "gesture": 0.55,
+        "confidence": 0.7
+      }
     },
     {
       "id": "evt_007",
@@ -86,9 +254,38 @@
       "performerId": "perf_comic",
       "text": "He doesn't even look. He just does the little wave with his badge. Like a bored wizard.",
       "eventType": "actOut",
-      "targetEventIds": ["evt_006"],
-      "featureVector": { "incongruity": 0.55, "surprise": 0.55, "comprehensibility": 0.8, "novelty": 0.6, "relatability": 0.55, "absurdity": 0.55, "aggression": 0.05, "embarrassment": 0.2, "wordplay": 0.1, "physicality": 0.7, "culturalDependency": 0.25, "knowledgeDependency": 0.1, "tensionBuild": 0.2, "reliefPotential": 0.5, "callbackStrength": 0.0, "predictability": 0.2, "cognitiveLoad": 0.2 },
-      "delivery": { "tempo": 0.5, "pauseBefore": 0.15, "pauseAfter": 0.4, "volume": 0.6, "emotionalIntensity": 0.65, "facialExpression": 0.7, "gesture": 0.8, "confidence": 0.75 }
+      "targetEventIds": [
+        "evt_006"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.55,
+        "comprehensibility": 0.8,
+        "novelty": 0.6,
+        "relatability": 0.55,
+        "absurdity": 0.55,
+        "aggression": 0.05,
+        "embarrassment": 0.2,
+        "wordplay": 0.1,
+        "physicality": 0.7,
+        "culturalDependency": 0.25,
+        "knowledgeDependency": 0.1,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.5,
+        "callbackStrength": 0.0,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.65,
+        "facialExpression": 0.7,
+        "gesture": 0.8,
+        "confidence": 0.75
+      }
     },
     {
       "id": "evt_008",
@@ -97,9 +294,38 @@
       "performerId": "perf_comic",
       "text": "And I feel guilty. For no reason. I start sweating like I smuggled a yogurt.",
       "eventType": "joke",
-      "targetEventIds": ["evt_006"],
-      "featureVector": { "incongruity": 0.55, "surprise": 0.45, "comprehensibility": 0.85, "novelty": 0.5, "relatability": 0.7, "absurdity": 0.45, "aggression": 0.05, "embarrassment": 0.6, "wordplay": 0.1, "physicality": 0.35, "culturalDependency": 0.15, "knowledgeDependency": 0.05, "tensionBuild": 0.25, "reliefPotential": 0.5, "callbackStrength": 0.0, "predictability": 0.25, "cognitiveLoad": 0.15 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.15, "pauseAfter": 0.4, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.7, "gesture": 0.5, "confidence": 0.7 }
+      "targetEventIds": [
+        "evt_006"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.45,
+        "comprehensibility": 0.85,
+        "novelty": 0.5,
+        "relatability": 0.7,
+        "absurdity": 0.45,
+        "aggression": 0.05,
+        "embarrassment": 0.6,
+        "wordplay": 0.1,
+        "physicality": 0.35,
+        "culturalDependency": 0.15,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.25,
+        "reliefPotential": 0.5,
+        "callbackStrength": 0.0,
+        "predictability": 0.25,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.7,
+        "gesture": 0.5,
+        "confidence": 0.7
+      }
     },
     {
       "id": "evt_009",
@@ -108,9 +334,38 @@
       "performerId": "perf_comic",
       "text": "Meanwhile the machine is still going. \"Please wait for assistance.\" I am waiting. That's all I'm doing.",
       "eventType": "escalation",
-      "targetEventIds": ["evt_006"],
-      "featureVector": { "incongruity": 0.45, "surprise": 0.35, "comprehensibility": 0.85, "novelty": 0.35, "relatability": 0.75, "absurdity": 0.4, "aggression": 0.25, "embarrassment": 0.3, "wordplay": 0.05, "physicality": 0.2, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.45, "reliefPotential": 0.2, "callbackStrength": 0.0, "predictability": 0.35, "cognitiveLoad": 0.15 },
-      "delivery": { "tempo": 0.6, "pauseBefore": 0.1, "pauseAfter": 0.3, "volume": 0.65, "emotionalIntensity": 0.65, "facialExpression": 0.6, "gesture": 0.5, "confidence": 0.7 }
+      "targetEventIds": [
+        "evt_006"
+      ],
+      "featureVector": {
+        "incongruity": 0.45,
+        "surprise": 0.35,
+        "comprehensibility": 0.85,
+        "novelty": 0.35,
+        "relatability": 0.75,
+        "absurdity": 0.4,
+        "aggression": 0.25,
+        "embarrassment": 0.3,
+        "wordplay": 0.05,
+        "physicality": 0.2,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.45,
+        "reliefPotential": 0.2,
+        "callbackStrength": 0.0,
+        "predictability": 0.35,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.6,
+        "pauseBefore": 0.1,
+        "pauseAfter": 0.3,
+        "volume": 0.65,
+        "emotionalIntensity": 0.65,
+        "facialExpression": 0.6,
+        "gesture": 0.5,
+        "confidence": 0.7
+      }
     },
     {
       "id": "evt_010",
@@ -119,9 +374,38 @@
       "performerId": "perf_comic",
       "text": "It says \"assistance\" like help is coming. No. A guy named Kyle is coming. Kyle does not want to be here.",
       "eventType": "joke",
-      "targetEventIds": ["evt_009"],
-      "featureVector": { "incongruity": 0.5, "surprise": 0.5, "comprehensibility": 0.85, "novelty": 0.5, "relatability": 0.6, "absurdity": 0.4, "aggression": 0.15, "embarrassment": 0.15, "wordplay": 0.15, "physicality": 0.2, "culturalDependency": 0.3, "knowledgeDependency": 0.1, "tensionBuild": 0.2, "reliefPotential": 0.55, "callbackStrength": 0.0, "predictability": 0.25, "cognitiveLoad": 0.15 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.2, "pauseAfter": 0.4, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.65, "gesture": 0.5, "confidence": 0.75 }
+      "targetEventIds": [
+        "evt_009"
+      ],
+      "featureVector": {
+        "incongruity": 0.5,
+        "surprise": 0.5,
+        "comprehensibility": 0.85,
+        "novelty": 0.5,
+        "relatability": 0.6,
+        "absurdity": 0.4,
+        "aggression": 0.15,
+        "embarrassment": 0.15,
+        "wordplay": 0.15,
+        "physicality": 0.2,
+        "culturalDependency": 0.3,
+        "knowledgeDependency": 0.1,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.55,
+        "callbackStrength": 0.0,
+        "predictability": 0.25,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.5,
+        "confidence": 0.75
+      }
     },
     {
       "id": "evt_011",
@@ -131,8 +415,35 @@
       "text": "(silence — comic just stares out, deadpan)",
       "eventType": "silence",
       "targetEventIds": [],
-      "featureVector": { "incongruity": 0.3, "surprise": 0.2, "comprehensibility": 0.9, "novelty": 0.2, "relatability": 0.4, "absurdity": 0.3, "aggression": 0.0, "embarrassment": 0.15, "wordplay": 0.0, "physicality": 0.5, "culturalDependency": 0.1, "knowledgeDependency": 0.0, "tensionBuild": 0.35, "reliefPotential": 0.4, "callbackStrength": 0.0, "predictability": 0.3, "cognitiveLoad": 0.05 },
-      "delivery": { "tempo": 0.3, "pauseBefore": 0.5, "pauseAfter": 0.6, "volume": 0.3, "emotionalIntensity": 0.4, "facialExpression": 0.75, "gesture": 0.2, "confidence": 0.8 }
+      "featureVector": {
+        "incongruity": 0.3,
+        "surprise": 0.2,
+        "comprehensibility": 0.9,
+        "novelty": 0.2,
+        "relatability": 0.4,
+        "absurdity": 0.3,
+        "aggression": 0.0,
+        "embarrassment": 0.15,
+        "wordplay": 0.0,
+        "physicality": 0.5,
+        "culturalDependency": 0.1,
+        "knowledgeDependency": 0.0,
+        "tensionBuild": 0.35,
+        "reliefPotential": 0.4,
+        "callbackStrength": 0.0,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.05
+      },
+      "delivery": {
+        "tempo": 0.3,
+        "pauseBefore": 0.5,
+        "pauseAfter": 0.6,
+        "volume": 0.3,
+        "emotionalIntensity": 0.4,
+        "facialExpression": 0.75,
+        "gesture": 0.2,
+        "confidence": 0.8
+      }
     },
     {
       "id": "evt_012",
@@ -141,9 +452,38 @@
       "performerId": "perf_comic",
       "text": "So now Kyle's typing a secret code. There's always a code. Six digits to prove I can buy bananas.",
       "eventType": "escalation",
-      "targetEventIds": ["evt_010"],
-      "featureVector": { "incongruity": 0.55, "surprise": 0.45, "comprehensibility": 0.85, "novelty": 0.45, "relatability": 0.65, "absurdity": 0.5, "aggression": 0.15, "embarrassment": 0.2, "wordplay": 0.1, "physicality": 0.35, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.35, "reliefPotential": 0.45, "callbackStrength": 0.0, "predictability": 0.3, "cognitiveLoad": 0.15 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.15, "pauseAfter": 0.35, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.6, "gesture": 0.55, "confidence": 0.75 }
+      "targetEventIds": [
+        "evt_010"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.45,
+        "comprehensibility": 0.85,
+        "novelty": 0.45,
+        "relatability": 0.65,
+        "absurdity": 0.5,
+        "aggression": 0.15,
+        "embarrassment": 0.2,
+        "wordplay": 0.1,
+        "physicality": 0.35,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.35,
+        "reliefPotential": 0.45,
+        "callbackStrength": 0.0,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.35,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.6,
+        "gesture": 0.55,
+        "confidence": 0.75
+      }
     },
     {
       "id": "evt_013",
@@ -152,9 +492,38 @@
       "performerId": "perf_comic",
       "text": "And I want to say sorry to him. \"Sorry you had to walk over.\" He wants to say sorry to me. Two strangers apologizing for a machine that's technically winning.",
       "eventType": "reveal",
-      "targetEventIds": ["evt_012"],
-      "featureVector": { "incongruity": 0.55, "surprise": 0.5, "comprehensibility": 0.8, "novelty": 0.55, "relatability": 0.7, "absurdity": 0.4, "aggression": 0.1, "embarrassment": 0.4, "wordplay": 0.1, "physicality": 0.25, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.2, "reliefPotential": 0.6, "callbackStrength": 0.0, "predictability": 0.25, "cognitiveLoad": 0.2 },
-      "delivery": { "tempo": 0.5, "pauseBefore": 0.2, "pauseAfter": 0.45, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.65, "gesture": 0.5, "confidence": 0.75 }
+      "targetEventIds": [
+        "evt_012"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.5,
+        "comprehensibility": 0.8,
+        "novelty": 0.55,
+        "relatability": 0.7,
+        "absurdity": 0.4,
+        "aggression": 0.1,
+        "embarrassment": 0.4,
+        "wordplay": 0.1,
+        "physicality": 0.25,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.6,
+        "callbackStrength": 0.0,
+        "predictability": 0.25,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.45,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.5,
+        "confidence": 0.75
+      }
     },
     {
       "id": "evt_014",
@@ -163,9 +532,38 @@
       "performerId": "perf_comic",
       "text": "He finally fixes it, walks away. Machine goes: \"Thank you. Please take your items.\" Oh, NOW we're friends?",
       "eventType": "joke",
-      "targetEventIds": ["evt_005"],
-      "featureVector": { "incongruity": 0.55, "surprise": 0.55, "comprehensibility": 0.85, "novelty": 0.5, "relatability": 0.7, "absurdity": 0.45, "aggression": 0.35, "embarrassment": 0.15, "wordplay": 0.1, "physicality": 0.3, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.15, "reliefPotential": 0.6, "callbackStrength": 0.3, "predictability": 0.25, "cognitiveLoad": 0.15 },
-      "delivery": { "tempo": 0.6, "pauseBefore": 0.2, "pauseAfter": 0.45, "volume": 0.65, "emotionalIntensity": 0.7, "facialExpression": 0.7, "gesture": 0.6, "confidence": 0.8 }
+      "targetEventIds": [
+        "evt_005"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.55,
+        "comprehensibility": 0.85,
+        "novelty": 0.5,
+        "relatability": 0.7,
+        "absurdity": 0.45,
+        "aggression": 0.35,
+        "embarrassment": 0.15,
+        "wordplay": 0.1,
+        "physicality": 0.3,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.15,
+        "reliefPotential": 0.6,
+        "callbackStrength": 0.3,
+        "predictability": 0.25,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.6,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.45,
+        "volume": 0.65,
+        "emotionalIntensity": 0.7,
+        "facialExpression": 0.7,
+        "gesture": 0.6,
+        "confidence": 0.8
+      }
     },
     {
       "id": "evt_015",
@@ -174,9 +572,38 @@
       "performerId": "perf_comic",
       "text": "And it prints a receipt the length of my arm. For three things. It's got coupons, a survey, a little map of my feelings.",
       "eventType": "escalation",
-      "targetEventIds": ["evt_014"],
-      "featureVector": { "incongruity": 0.6, "surprise": 0.55, "comprehensibility": 0.8, "novelty": 0.6, "relatability": 0.65, "absurdity": 0.6, "aggression": 0.1, "embarrassment": 0.1, "wordplay": 0.15, "physicality": 0.5, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.2, "reliefPotential": 0.45, "callbackStrength": 0.1, "predictability": 0.2, "cognitiveLoad": 0.2 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.15, "pauseAfter": 0.4, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.65, "gesture": 0.7, "confidence": 0.75 }
+      "targetEventIds": [
+        "evt_014"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.55,
+        "comprehensibility": 0.8,
+        "novelty": 0.6,
+        "relatability": 0.65,
+        "absurdity": 0.6,
+        "aggression": 0.1,
+        "embarrassment": 0.1,
+        "wordplay": 0.15,
+        "physicality": 0.5,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.45,
+        "callbackStrength": 0.1,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.7,
+        "confidence": 0.75
+      }
     },
     {
       "id": "evt_016",
@@ -185,9 +612,39 @@
       "performerId": "perf_comic",
       "text": "The survey says \"How was your experience today?\" Well, I got accused of theft by a fridge and comforted by a teenager, so... mixed.",
       "eventType": "joke",
-      "targetEventIds": ["evt_015", "evt_006"],
-      "featureVector": { "incongruity": 0.6, "surprise": 0.55, "comprehensibility": 0.8, "novelty": 0.6, "relatability": 0.65, "absurdity": 0.55, "aggression": 0.2, "embarrassment": 0.3, "wordplay": 0.15, "physicality": 0.3, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.15, "reliefPotential": 0.65, "callbackStrength": 0.4, "predictability": 0.2, "cognitiveLoad": 0.2 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.2, "pauseAfter": 0.5, "volume": 0.65, "emotionalIntensity": 0.7, "facialExpression": 0.7, "gesture": 0.55, "confidence": 0.8 }
+      "targetEventIds": [
+        "evt_015",
+        "evt_006"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.55,
+        "comprehensibility": 0.8,
+        "novelty": 0.6,
+        "relatability": 0.65,
+        "absurdity": 0.55,
+        "aggression": 0.2,
+        "embarrassment": 0.3,
+        "wordplay": 0.15,
+        "physicality": 0.3,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.15,
+        "reliefPotential": 0.65,
+        "callbackStrength": 0.4,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.5,
+        "volume": 0.65,
+        "emotionalIntensity": 0.7,
+        "facialExpression": 0.7,
+        "gesture": 0.55,
+        "confidence": 0.8
+      }
     },
     {
       "id": "evt_017",
@@ -196,9 +653,39 @@
       "performerId": "perf_comic",
       "text": "And you know what the worst part is? Next week I'll do it again. Voluntarily. I'll walk past a human cashier — free, available, smiling —",
       "eventType": "callback",
-      "targetEventIds": ["evt_001", "evt_002"],
-      "featureVector": { "incongruity": 0.5, "surprise": 0.55, "comprehensibility": 0.85, "novelty": 0.5, "relatability": 0.8, "absurdity": 0.4, "aggression": 0.1, "embarrassment": 0.35, "wordplay": 0.1, "physicality": 0.25, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.35, "reliefPotential": 0.3, "callbackStrength": 0.8, "predictability": 0.3, "cognitiveLoad": 0.2 },
-      "delivery": { "tempo": 0.5, "pauseBefore": 0.2, "pauseAfter": 0.45, "volume": 0.6, "emotionalIntensity": 0.6, "facialExpression": 0.65, "gesture": 0.5, "confidence": 0.8 }
+      "targetEventIds": [
+        "evt_001",
+        "evt_002"
+      ],
+      "featureVector": {
+        "incongruity": 0.5,
+        "surprise": 0.55,
+        "comprehensibility": 0.85,
+        "novelty": 0.5,
+        "relatability": 0.8,
+        "absurdity": 0.4,
+        "aggression": 0.1,
+        "embarrassment": 0.35,
+        "wordplay": 0.1,
+        "physicality": 0.25,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.35,
+        "reliefPotential": 0.3,
+        "callbackStrength": 0.8,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.45,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.5,
+        "confidence": 0.8
+      }
     },
     {
       "id": "evt_018",
@@ -207,9 +694,39 @@
       "performerId": "perf_comic",
       "text": "— and I'll choose the machine. Because at this point it's personal. That fridge insulted me, and I need to prove I can scan a cereal box.",
       "eventType": "escalation",
-      "targetEventIds": ["evt_017", "evt_002"],
-      "featureVector": { "incongruity": 0.55, "surprise": 0.5, "comprehensibility": 0.8, "novelty": 0.55, "relatability": 0.7, "absurdity": 0.55, "aggression": 0.3, "embarrassment": 0.3, "wordplay": 0.1, "physicality": 0.4, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.45, "reliefPotential": 0.4, "callbackStrength": 0.5, "predictability": 0.2, "cognitiveLoad": 0.2 },
-      "delivery": { "tempo": 0.6, "pauseBefore": 0.15, "pauseAfter": 0.45, "volume": 0.7, "emotionalIntensity": 0.75, "facialExpression": 0.75, "gesture": 0.65, "confidence": 0.85 }
+      "targetEventIds": [
+        "evt_017",
+        "evt_002"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.5,
+        "comprehensibility": 0.8,
+        "novelty": 0.55,
+        "relatability": 0.7,
+        "absurdity": 0.55,
+        "aggression": 0.3,
+        "embarrassment": 0.3,
+        "wordplay": 0.1,
+        "physicality": 0.4,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.45,
+        "reliefPotential": 0.4,
+        "callbackStrength": 0.5,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.6,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.45,
+        "volume": 0.7,
+        "emotionalIntensity": 0.75,
+        "facialExpression": 0.75,
+        "gesture": 0.65,
+        "confidence": 0.85
+      }
     },
     {
       "id": "evt_019",
@@ -218,9 +735,39 @@
       "performerId": "perf_comic",
       "text": "It's not shopping anymore. It's a rematch. Me versus the bagging area. And so far, the bagging area is undefeated.",
       "eventType": "reveal",
-      "targetEventIds": ["evt_018", "evt_005"],
-      "featureVector": { "incongruity": 0.6, "surprise": 0.55, "comprehensibility": 0.8, "novelty": 0.6, "relatability": 0.65, "absurdity": 0.55, "aggression": 0.25, "embarrassment": 0.2, "wordplay": 0.2, "physicality": 0.35, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.15, "reliefPotential": 0.7, "callbackStrength": 0.6, "predictability": 0.2, "cognitiveLoad": 0.2 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.25, "pauseAfter": 0.5, "volume": 0.65, "emotionalIntensity": 0.7, "facialExpression": 0.7, "gesture": 0.55, "confidence": 0.85 }
+      "targetEventIds": [
+        "evt_018",
+        "evt_005"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.55,
+        "comprehensibility": 0.8,
+        "novelty": 0.6,
+        "relatability": 0.65,
+        "absurdity": 0.55,
+        "aggression": 0.25,
+        "embarrassment": 0.2,
+        "wordplay": 0.2,
+        "physicality": 0.35,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.15,
+        "reliefPotential": 0.7,
+        "callbackStrength": 0.6,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.25,
+        "pauseAfter": 0.5,
+        "volume": 0.65,
+        "emotionalIntensity": 0.7,
+        "facialExpression": 0.7,
+        "gesture": 0.55,
+        "confidence": 0.85
+      }
     },
     {
       "id": "evt_020",
@@ -229,9 +776,39 @@
       "performerId": "perf_comic",
       "text": "Anyway. Please place your applause in the applause area. ... Unexpected laughter in the laughter area. Thank you, you've been great.",
       "eventType": "ending",
-      "targetEventIds": ["evt_005", "evt_004"],
-      "featureVector": { "incongruity": 0.55, "surprise": 0.6, "comprehensibility": 0.8, "novelty": 0.6, "relatability": 0.6, "absurdity": 0.5, "aggression": 0.05, "embarrassment": 0.1, "wordplay": 0.35, "physicality": 0.3, "culturalDependency": 0.2, "knowledgeDependency": 0.05, "tensionBuild": 0.1, "reliefPotential": 0.7, "callbackStrength": 0.7, "predictability": 0.2, "cognitiveLoad": 0.2 },
-      "delivery": { "tempo": 0.55, "pauseBefore": 0.2, "pauseAfter": 0.3, "volume": 0.65, "emotionalIntensity": 0.65, "facialExpression": 0.7, "gesture": 0.55, "confidence": 0.85 }
+      "targetEventIds": [
+        "evt_005",
+        "evt_004"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.6,
+        "comprehensibility": 0.8,
+        "novelty": 0.6,
+        "relatability": 0.6,
+        "absurdity": 0.5,
+        "aggression": 0.05,
+        "embarrassment": 0.1,
+        "wordplay": 0.35,
+        "physicality": 0.3,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.1,
+        "reliefPotential": 0.7,
+        "callbackStrength": 0.7,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.3,
+        "volume": 0.65,
+        "emotionalIntensity": 0.65,
+        "facialExpression": 0.7,
+        "gesture": 0.55,
+        "confidence": 0.85
+      }
     }
   ],
   "metadata": {

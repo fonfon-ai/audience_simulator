@@ -21,6 +21,24 @@
 import { scriptSchema } from '../../schemas/script'
 import type { Script, ScriptPreset } from '../models/types'
 
+/**
+ * 入稿時点のファイルの sha256（入稿の来歴記録）。
+ *
+ * 「入稿ファイルとバイト単位で同一」であることが内容無改変の保証そのものなので、
+ * 受け取ったときのハッシュをここに固定し、`src/test/scriptAssets.test.ts` が
+ * 同梱 JSON を再ハッシュして一致を検証する。整形ツールや一括置換で台本が
+ * 意図せず書き換わった場合、CI がそれを検出する（.gitattributes で `-text` を
+ * 指定し、git にも改行変換をさせていない）。
+ *
+ * 台本を差し替えたときは、差し替え版のハッシュへ更新すること。
+ * 履歴: P2-4 初回入稿 → durationSeconds 修正版（DV28 解消、2026-07-26）。
+ */
+export const SCRIPT_ASSET_SHA256 = {
+  'selfCheckout.en.json': '673d27d14850d5a920b074b8f953bdebdd0d27c1c17f3fd08b200ea364c30bc5',
+  'helpfulWaiter.en.json': '431d0c50136aa5a3cd1704efb3c3bb5bec028b543ba7daa27bfd7918a7af4575',
+  'kinnikuTsu.ja.json': 'dec376159be1c60095e9230be8865ea77de4d106457c2e7c887816b5ec0b601e',
+}
+
 import helpfulWaiterEn from './scripts/helpfulWaiter.en.json'
 import kinnikuTsuJa from './scripts/kinnikuTsu.ja.json'
 import selfCheckoutEn from './scripts/selfCheckout.en.json'
