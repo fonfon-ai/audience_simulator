@@ -678,3 +678,14 @@ worktree 隔離の 5 観点レビュー → 敵対的検証（27 エージェン
     自動的に含まれることを確認済み（`presets` を `Dictionary` に足すだけで対象になる）。
 - **影響範囲**: `src/simulation/presets/audiencePresets.ts`/`venuePresets.ts` の
   `traits`/`paramDistributions` 等のモデルパラメータは非対象のまま変更なし。
+- **worktree 隔離レビューで発覚した見落とし（同一コミット内で追加修正）**: 当初の修正は
+  `RunConditionsPanel.tsx`（Setup 画面）のみで、`RunHeader.tsx`（Results 画面、
+  product_spec.md F11）と `monteCarloRun.ts` の `summarizeCondition()`（Monte Carlo 画面の
+  条件サマリ・A/B 比較、product_spec.md F13）が `condition.audiencePreset.name` 等モデルの
+  値を直接参照したままで、en 画面で日本語のプリセット名が残っていた。レビュー指摘で発覚し、
+  両箇所を `presetDisplay.ts` 経由に修正（`RunHeader.tsx` は `useT()` 経由、
+  `monteCarloRun.ts` は非 React モジュールのため既存の `activeDict()` パターンを踏襲）。
+  `i18n.test.tsx` に Results / Monte Carlo それぞれのレンダーテストを追加して回帰を防止する。
+  ja のみで確認して終わりにせず、同じ表示ロジックが複数画面に重複していないか（このアプリでは
+  Setup / Results / Monte Carlo の 3 箇所が同じプリセット名を表示する）を横断的に確認する
+  必要があった、という教訓として記録する。

@@ -1,8 +1,7 @@
 import type { ReactElement } from 'react'
 import type { SimulationResult } from '../../simulation/models/types'
-import { findAudiencePreset } from '../../simulation/presets/audiencePresets'
-import { findVenuePreset } from '../../simulation/presets/venuePresets'
 import { useT } from '../../i18n/locale'
+import { audiencePresetDisplay, venuePresetDisplay } from '../setup/presetDisplay'
 
 /** Results ヘッダ: 実行条件と整合表示（docs/ui_design.md §3、product_spec F11） */
 export function RunHeader({
@@ -15,8 +14,9 @@ export function RunHeader({
   const t = useT()
   const rh = t.results.runHeader
   const { config, modelVersion, warnings } = result
-  const audienceName = findAudiencePreset(config.audiencePresetId)?.name ?? config.audiencePresetId
-  const venueName = findVenuePreset(config.venuePresetId)?.name ?? config.venuePresetId
+  // 未知の presetId の場合、presetDisplay のフォールバックが id をそのまま返す（従来と同じ表示）
+  const audienceName = audiencePresetDisplay(t, config.audiencePresetId).name
+  const venueName = venuePresetDisplay(t, config.venuePresetId).name
 
   return (
     <div className="results-header">

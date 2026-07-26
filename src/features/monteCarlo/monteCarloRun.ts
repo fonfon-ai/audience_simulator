@@ -31,6 +31,7 @@ import { resolveCoefficients } from '../../simulation/playback'
 import { deriveRunSeed } from '../../simulation/rng/rng'
 import { runSimulation } from '../../simulation/runSimulation'
 import { activeDict } from '../../i18n/activeLocale'
+import { audiencePresetDisplay, venuePresetDisplay } from '../setup/presetDisplay'
 
 /** 条件の人間可読サマリ（A/B 表示・条件変更検知の表示用） */
 export interface ConditionSummary {
@@ -71,15 +72,21 @@ export function resolveRunCondition(config: SimulationConfig): ResolveConditionR
   }
 }
 
-/** RunCondition のサマリを作る。 */
+/**
+ * RunCondition のサマリを作る。
+ * 観客・会場プリセットの表示名は言語切替に追従させる必要があるため、`condition.*.name`
+ * （モデル側の日本語固定値）ではなく `activeDict()` 経由で辞書から引く（P2-5 レビュー、
+ * RunConditionsPanel 修正時に Results / Monte Carlo 側が漏れていた指摘の是正）。
+ */
 export function summarizeCondition(condition: RunCondition): ConditionSummary {
+  const t = activeDict()
   return {
     scriptTitle: condition.script.title,
     audiencePresetId: condition.audiencePreset.id,
-    audienceName: condition.audiencePreset.name,
+    audienceName: audiencePresetDisplay(t, condition.audiencePreset.id).name,
     audienceSize: condition.audienceSize,
     venuePresetId: condition.venuePreset.id,
-    venueName: condition.venuePreset.name,
+    venueName: venuePresetDisplay(t, condition.venuePreset.id).name,
     coeffHash: hashCoefficients(condition.coeff),
   }
 }

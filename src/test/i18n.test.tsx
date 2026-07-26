@@ -26,6 +26,10 @@ import { ConfigProvider } from '../app/store/configStore'
 import { LocaleProvider } from '../i18n/locale'
 import { RunConditionsPanel } from '../features/setup/RunConditionsPanel'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
+import { ResultsScreen } from '../features/results/ResultsScreen'
+import { MonteCarloScreen } from '../features/monteCarlo/MonteCarloScreen'
+import { MonteCarloProvider, makeInitialMcState } from '../features/monteCarlo/monteCarloStore'
+import { NavigationProvider } from '../app/navigation'
 
 beforeEach(() => {
   localStorage.clear()
@@ -396,6 +400,44 @@ describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）',
     ]) {
       expect(option.textContent ?? '', option.textContent ?? '').not.toMatch(JAPANESE)
     }
+  })
+
+  // Setup 以外の画面も同じ辞書を経由することの回帰テスト（レビュー指摘: RunHeader.tsx /
+  // monteCarloRun.ts の summarizeCondition が preset.name を直接読んでいて漏れていた）
+
+  it('Results 画面のヘッダも en では英語のプリセット名で表示される', () => {
+    render(
+      <LocaleProvider initialLocale="en" persist={false}>
+        <ConfigProvider initialConfig={makeDefaultConfig('en')}>
+          <ResultsScreen />
+        </ConfigProvider>
+      </LocaleProvider>,
+    )
+    expect(screen.getByText(/General theatergoers/)).toBeInTheDocument()
+    expect(screen.getByText('Large hall')).toBeInTheDocument()
+    expect(screen.queryByText('一般劇場客')).not.toBeInTheDocument()
+    expect(screen.queryByText('大ホール')).not.toBeInTheDocument()
+  })
+
+  it('Monte Carlo 画面のサマリ行も en では英語のプリセット名で表示される', () => {
+    render(
+      <LocaleProvider initialLocale="en" persist={false}>
+        <ConfigProvider initialConfig={makeDefaultConfig('en')}>
+          <MonteCarloProvider initialState={makeInitialMcState()}>
+            <NavigationProvider navigate={() => {}}>
+              <MonteCarloScreen />
+            </NavigationProvider>
+          </MonteCarloProvider>
+        </ConfigProvider>
+      </LocaleProvider>,
+    )
+    // 「B: 現在の設定」のサマリ行は A/B モードで、run を実行しなくても現在の条件から
+    // 即座に描画される（MonteCarloScreen.tsx の live summary）
+    fireEvent.click(screen.getByRole('button', { name: 'A/B comparison' }))
+    expect(screen.getByText(/General theatergoers/)).toBeInTheDocument()
+    expect(screen.getByText(/Large hall/)).toBeInTheDocument()
+    expect(screen.queryByText(/一般劇場客/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/大ホール/)).not.toBeInTheDocument()
   })
 })
 

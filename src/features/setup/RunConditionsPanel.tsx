@@ -24,6 +24,10 @@ export function RunConditionsPanel(): ReactElement {
 
   const audiencePreset = findAudiencePreset(audienceSpec.presetId)
   const venuePreset = findVenuePreset(venuePresetId)
+  const audienceDescription =
+    audiencePreset !== undefined ? audiencePresetDisplay(t, audiencePreset.id).description : ''
+  const venueDescription =
+    venuePreset !== undefined ? venuePresetDisplay(t, venuePreset.id).description : ''
 
   return (
     <div className="setup-panel" aria-labelledby="run-conditions-heading">
@@ -122,7 +126,9 @@ export function RunConditionsPanel(): ReactElement {
         </select>
       </label>
       {audiencePreset !== undefined ? (
-        <p className="field-desc">{audiencePresetDisplay(t, audiencePreset.id).description}</p>
+        // 辞書に対応エントリが無い場合（本来起きない。i18n.test.tsx の完全性テストで検出する）
+        // 空文字が返るため、空の <p> を出さないよう明示的にガードする
+        audienceDescription !== '' && <p className="field-desc">{audienceDescription}</p>
       ) : (
         <p className="field-warning" role="note">
           {rc.unknownAudiencePreset(audienceSpec.presetId)}
@@ -143,7 +149,7 @@ export function RunConditionsPanel(): ReactElement {
         </select>
       </label>
       {venuePreset !== undefined ? (
-        <p className="field-desc">{venuePresetDisplay(t, venuePreset.id).description}</p>
+        venueDescription !== '' && <p className="field-desc">{venueDescription}</p>
       ) : (
         <p className="field-warning" role="note">
           {rc.unknownVenuePreset(venuePresetId)}
