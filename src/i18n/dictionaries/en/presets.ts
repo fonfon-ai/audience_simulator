@@ -50,6 +50,26 @@ export const presets: typeof jaPresets = {
       description:
         'Mostly people straight from work — more sensitive to fatigue and prone to losing attention. Expression runs a bit more subdued too.',
     },
+    aud_us_general: {
+      name: 'US general audience',
+      description:
+        'Leans toward observational humor, irony and self-deprecation, and laughs out loud readily. Little familiarity with Japan-specific context. An arbitrary starting assumption, not a description of any real group.',
+    },
+    aud_gb_general: {
+      name: 'UK general audience',
+      description:
+        'Leans toward irony, absurdity and self-deprecation, and tends to laugh quietly rather than out loud. Little familiarity with Japan-specific context. An arbitrary starting assumption, not a description of any real group.',
+    },
+    aud_cn_general: {
+      name: 'Chinese general audience',
+      description:
+        'Familiar with paired back-and-forth formats and fond of wordplay, but less drawn to aggressive or cringe humor. An arbitrary starting assumption, not a description of any real group.',
+    },
+    aud_in_general: {
+      name: 'Indian general audience',
+      description:
+        'Responds strongly to physical and broad performance and expresses laughter openly; less drawn to cringe or risque material. An arbitrary starting assumption, not a description of any real group.',
+    },
   },
   venue: {
     ven_small_warm: {

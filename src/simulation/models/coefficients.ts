@@ -405,3 +405,44 @@ export const defaultCoefficients: ModelCoefficients = {
   },
   metric: { amusedThreshold: 0.35, laughThresholdFraction: 0.1 },
 }
+
+// ---------------------------------------------------------------------------
+// 文化別係数セット（国別対応の準備。docs/deviations.md DV34）
+// ---------------------------------------------------------------------------
+
+/**
+ * 文化（国・地域）の識別子。
+ *
+ * **現時点では 'universal' のみ**で、係数の中身は文化間で分けていない。
+ * 観客プリセット（AudiencePreset）は文化差を trait 分布で表現しており、
+ * 係数（モデルの式に掛かる重み）まで文化別にする必要はまだ生じていない。
+ *
+ * このラッパを先に入れておく目的は、**後から係数を文化別にしたくなったときに
+ * 型と参照経路の変更を伴わずに済ませる**こと。将来 'us' / 'gb' 等を足す場合は、
+ * この Union と `coefficientsByCulture` にエントリを追加するだけでよい。
+ */
+export type CultureId = 'universal'
+
+/** 文化未指定時に使う係数セット */
+export const DEFAULT_CULTURE_ID: CultureId = 'universal'
+
+export type CoefficientsByCulture = Record<CultureId, ModelCoefficients>
+
+/**
+ * 文化 → 係数セットの登録簿。
+ * `Record<CultureId, ...>` により、CultureId を増やしたのに係数を足し忘れると
+ * コンパイルエラーになる（キー漏れの検出）。
+ */
+export const coefficientsByCulture: CoefficientsByCulture = {
+  universal: defaultCoefficients,
+}
+
+/**
+ * 文化に対応する係数セットを引く。
+ * 未指定・未知の文化は既定（'universal'）へフォールバックする。
+ * 現時点ではどの文化を渡しても `defaultCoefficients` と同一オブジェクトが返る
+ * （＝挙動は Worker 化以前とまったく変わらない）。
+ */
+export function coefficientsForCulture(cultureId: CultureId = DEFAULT_CULTURE_ID): ModelCoefficients {
+  return coefficientsByCulture[cultureId] ?? defaultCoefficients
+}

@@ -6,6 +6,7 @@ import { ConfigProvider } from '../app/store/configStore'
 import { LocaleProvider } from '../i18n/locale'
 import { LOCALE_STORAGE_KEY } from '../i18n/localeStorage'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
+import { AUDIENCE_PRESETS } from '../simulation/presets/audiencePresets'
 
 function renderSetup() {
   return render(
@@ -36,10 +37,10 @@ describe('Setup 画面（F1〜F4）', () => {
     expect(screen.getByRole('heading', { level: 3, name: '保存とデータ' })).toBeInTheDocument()
   })
 
-  it('観客プリセット 8 種・会場プリセット 6 種が選べる', () => {
+  it('観客プリセット・会場プリセットが登録簿の件数どおり選べる', () => {
     renderSetup()
     const audience = screen.getByRole('combobox', { name: /観客プリセット/ })
-    expect(within(audience).getAllByRole('option')).toHaveLength(8)
+    expect(within(audience).getAllByRole('option')).toHaveLength(AUDIENCE_PRESETS.length)
     const venue = screen.getByRole('combobox', { name: /会場プリセット/ })
     expect(within(venue).getAllByRole('option')).toHaveLength(6)
   })

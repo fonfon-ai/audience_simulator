@@ -404,13 +404,14 @@ describe('generateAudience: 実プリセットの値域', () => {
 // ---------------------------------------------------------------------------
 
 describe('presets: スキーマ適合と一意性', () => {
-  it('観客プリセットは 8 種で、すべて audiencePresetSchema に適合する', () => {
-    expect(AUDIENCE_PRESETS.length).toBe(8)
+  it('観客プリセットは 8 種以上で、すべて audiencePresetSchema に適合する', () => {
+    // 国別プリセット追加で件数は増えうる（DV34）。下限と全件適合を見る。
+    expect(AUDIENCE_PRESETS.length).toBeGreaterThanOrEqual(8)
     for (const preset of AUDIENCE_PRESETS) {
       const result = audiencePresetSchema.safeParse(preset)
       expect(result.success, `${preset.id}: ${JSON.stringify(result.error?.issues)}`).toBe(true)
     }
-    expect(new Set(AUDIENCE_PRESETS.map((p) => p.id)).size).toBe(8)
+    expect(new Set(AUDIENCE_PRESETS.map((p) => p.id)).size).toBe(AUDIENCE_PRESETS.length)
   })
 
   it('会場プリセットは 6 種で、すべて venuePresetSchema に適合する', () => {

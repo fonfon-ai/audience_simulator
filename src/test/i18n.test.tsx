@@ -318,8 +318,9 @@ function renderRunConditions(locale: Locale) {
 }
 
 describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）', () => {
-  it('観客プリセット 8 種・会場プリセット 6 種すべてに ja/en 両方の辞書エントリがある', () => {
-    expect(AUDIENCE_PRESETS).toHaveLength(8)
+  it('全観客プリセット・全会場プリセットに ja/en 両方の辞書エントリがある', () => {
+    // 件数は増えうる（国別プリセット追加等）。ここでは「登録簿の全件に辞書がある」ことを見る。
+    expect(AUDIENCE_PRESETS.length).toBeGreaterThanOrEqual(8)
     expect(VENUE_PRESETS).toHaveLength(6)
     for (const locale of LOCALES) {
       const t = dictionaries[locale]

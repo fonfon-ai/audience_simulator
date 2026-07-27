@@ -742,3 +742,44 @@ Worker 化にあたり「共有結果キャッシュ」を入れるべきか判�
   ja のみで確認して終わりにせず、同じ表示ロジックが複数画面に重複していないか（このアプリでは
   Setup / Results / Monte Carlo の 3 箇所が同じプリセット名を表示する）を横断的に確認する
   必要があった、という教訓として記録する。
+
+## DV34. 国別観客プリセットの試作と「文化差が表現しきれない」判定（国別対応タスク5、2026-07-28）
+
+- **やったこと**:
+  - `ModelCoefficients` を `Record<CultureId, ModelCoefficients>` でラップ（`coefficientsByCulture` /
+    `coefficientsForCulture()`）。**現時点で `CultureId` は `'universal'` のみで係数の中身は
+    文化間で分けていない**（挙動は完全に不変。既存テスト green のまま）。後から係数を文化別に
+    したくなったときに型と参照経路を変えずに済ませるための準備。
+  - 観客プリセットを 4 件追加（US / GB / CN / IN）。**既存の `AudiencePresetParams` の枠内だけ**で
+    定義し、型・パイプライン・台本には一切手を入れていない。
+- **結果（観客 120 人・seed 12 本・`ven_large_hall`）**:
+  - **表出（expressed）は明確に差が出た**。IN 27.6% > US 26.5% > CN 23.9% ≒ JP一般 23.8% > GB 21.4%。
+    これは `expressiveness` / `inhibition` の設定どおりで、trait だけで十分に表現できている。
+  - **理解率（comprehension）はほぼ差が出ない**。国差は 0.99〜1.59pp で、
+    **seed ノイズ（sd 0.75〜1.24pp）と同程度**（国差 / ノイズ = 1.08〜1.44）。
+  - さらに**期待と逆順**になった。オーナーの想定は「猫舌（言葉遊び）で理解率が下がり、
+    Self-Checkout（observational）は安定」だったが、実測は猫舌 0.99pp（最小）／
+    Self-Checkout 1.59pp（最大）。
+- **原因（3 点）**:
+  1. **`wordplay` は理解の式に入っていない**。Stage 3 は
+     `knowledgeFit = 1 − knowledgeDependency×(1−general) − culturalDependency×(1−subculture)` で、
+     `wordplay` は Stage 5（評価）にしか効かない。つまり「言葉遊びだから理解できない」は
+     現行モデルでは**構造的に表現できない**。
+  2. **`culturalDependency` は文化タグを持たない単一スカラー**。「どの文化の文脈か」の区別がなく、
+     「文脈依存度がどれくらいか」しか表せない。そのため「日本の台本は日本人が理解しやすい」は
+     表現できず、`subculture` の低い観客は**自国の台本でも同じだけ理解が落ちる**。
+  3. **同梱台本の `culturalDependency` が軒並み低い**（0.063〜0.208、最大は英語の Self-Checkout）。
+     理論上の差は `culturalDependency × Δsubculture` なので、Δsubculture=0.2 では最大 4.15pp、
+     猫舌では 2.00pp が上限。ノイズに埋もれる水準。
+- **判定**: 事前に定めた続行条件のうち
+  **「台本側にも文化対応の変更（featureVector の意味づけ変更等）が必要だと分かった」に該当**。
+  意味のある文化差を出すには、(a) 台本の `culturalDependency` を引き上げる（台本側の変更）か、
+  (b) `culturalDependency` を文化タグ付きにする（型・パイプラインの変更）が要る。
+  よって**タスク6・7へは進まず停止**した。
+- **進め方の誤り（記録）**: 判定を確定させる前に 4 カ国分のプリセットを書いてしまった。
+  タスク5 は「アメリカ1件で判定する」設計だったので、US だけ作って測るべきだった。
+  成果物は残してあるが、採否はオーナー判断とする。
+- **参考（対応する場合の目安）**: Δsubculture = 0.2 のままなら、10pp の差を出すには
+  `culturalDependency ≈ 0.5` が必要。あるいは JP 0.7 / 外国 0.1（Δ=0.6）まで広げれば
+  `culturalDependency = 0.3` で 18pp。いずれも**同梱台本の featureVector を書き換える**ことになり、
+  A23（台本はオーナーの著作物）と DV28 の「内容無改変」方針に触れるため、オーナー判断が要る。
