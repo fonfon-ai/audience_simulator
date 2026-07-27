@@ -63,6 +63,18 @@ export interface PlaybackAgent {
   finalState: PlaybackAgentState
 }
 
+/**
+ * Worker 境界を跨ぐ「重い実行結果」だけを取り出した純データ（DV25 / Phase 2 Worker 化）。
+ *
+ * `PlaybackModel` は `Map` や `LaughSchedule[]` といった**派生構造**を含むが、それらは
+ * `result` と `agents` から決定的に再構築できる。境界を跨がせるのはこの 2 つだけにして、
+ * 派生は受信側の `derivePlaybackModel()` に任せる（転送量と組み立てコストの分離）。
+ */
+export interface PlaybackCore {
+  result: SimulationResult
+  agents: PlaybackAgent[]
+}
+
 export interface PlaybackModel {
   audienceSize: number
   durationSeconds: number
@@ -145,8 +157,14 @@ export interface BuildPlaybackResult {
   error?: string
 }
 
-/** SimulationConfig から再生モデルを構築する（プリセット解決 + シミュレーション実行）。 */
-export function buildPlaybackModelFromConfig(config: SimulationConfig): BuildPlaybackResult {
+/**
+ * SimulationConfig をプリセット解決済みの実行入力へ変換する。
+ * 非 Worker 経路と Worker 経路の**両方がこの同一関数を通る**ことで、入力の作り方が
+ * 経路によって食い違わないことを構造的に保証する（I2 の前提）。
+ */
+export function resolveBuildInput(
+  config: SimulationConfig,
+): { ok: true; input: BuildPlaybackInput } | { ok: false; error: string } {
   const audiencePreset = findAudiencePreset(config.audienceSpec.presetId)
   if (audiencePreset === undefined) {
     return { ok: false, error: `未知の観客プリセット: ${config.audienceSpec.presetId}` }
@@ -155,8 +173,9 @@ export function buildPlaybackModelFromConfig(config: SimulationConfig): BuildPla
   if (venuePreset === undefined) {
     return { ok: false, error: `未知の会場プリセット: ${config.venuePresetId}` }
   }
-  try {
-    const model = buildPlaybackModel({
+  return {
+    ok: true,
+    input: {
       seed: config.seed,
       script: config.script,
       audiencePreset,
@@ -164,8 +183,25 @@ export function buildPlaybackModelFromConfig(config: SimulationConfig): BuildPla
       venuePreset,
       coeff: resolveCoefficients(config),
       tickSeconds: config.tickSeconds,
-    })
-    return { ok: true, model }
+    },
+  }
+}
+
+/** config から派生入力だけを取り出す（Worker から core を受け取った側で使う）。 */
+export function deriveInputFromConfig(config: SimulationConfig): PlaybackDeriveInput {
+  return {
+    script: config.script,
+    audienceSize: config.audienceSpec.size,
+    tickSeconds: config.tickSeconds,
+  }
+}
+
+/** SimulationConfig から再生モデルを構築する（プリセット解決 + シミュレーション実行）。 */
+export function buildPlaybackModelFromConfig(config: SimulationConfig): BuildPlaybackResult {
+  const resolved = resolveBuildInput(config)
+  if (!resolved.ok) return { ok: false, error: resolved.error }
+  try {
+    return { ok: true, model: buildPlaybackModel(resolved.input) }
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) }
   }
@@ -181,9 +217,22 @@ export interface BuildPlaybackInput {
   tickSeconds: number
 }
 
-export function buildPlaybackModel(input: BuildPlaybackInput): PlaybackModel {
+/**
+ * 派生モデルの組み立てに必要な入力だけを取り出したもの。
+ * `BuildPlaybackInput` は構造的にこれを満たす（seed / preset / coeff は派生には不要）。
+ */
+export interface PlaybackDeriveInput {
+  script: SimulationConfig['script']
+  audienceSize: number
+  tickSeconds: number
+}
+
+/**
+ * 重い実行部（generate → engine → metrics）。Worker 化するのはここだけ。
+ * 300 人 × 200 イベントで約 2.5 秒かかる部分（実測。DV25）。
+ */
+export function runPlaybackCore(input: BuildPlaybackInput): PlaybackCore {
   const { result, agents } = runSimulationInternal(input)
-  const { script } = input
 
   const playbackAgents: PlaybackAgent[] = agents.map((agent, index) => ({
     id: agent.id,
@@ -213,6 +262,17 @@ export function buildPlaybackModel(input: BuildPlaybackInput): PlaybackModel {
       laughterReadiness: agent.state.laughterReadiness,
     },
   }))
+
+  return { result, agents: playbackAgents }
+}
+
+/**
+ * 軽い派生部（索引・笑いスケジュールの組み立て）。Worker から受け取った core に対して
+ * メインスレッドで実行する。ここは実行順・数値に依存しない純粋な再構築のみ。
+ */
+export function derivePlaybackModel(core: PlaybackCore, input: PlaybackDeriveInput): PlaybackModel {
+  const { result, agents: playbackAgents } = core
+  const { script } = input
 
   const indexById = new Map<string, number>(playbackAgents.map((a) => [a.id, a.index]))
 
@@ -256,6 +316,14 @@ export function buildPlaybackModel(input: BuildPlaybackInput): PlaybackModel {
     reactionsByEvent,
     schedules,
   }
+}
+
+/**
+ * 実行 + 派生をまとめた従来 API（非 Worker 経路）。
+ * `derivePlaybackModel(runPlaybackCore(input), input)` と厳密に等価。
+ */
+export function buildPlaybackModel(input: BuildPlaybackInput): PlaybackModel {
+  return derivePlaybackModel(runPlaybackCore(input), input)
 }
 
 export interface PlaybackFrame {
