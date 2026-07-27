@@ -1,5 +1,5 @@
 /**
- * 観客プリセット 8 種（implementation_plan.md S4、docs/domain_model.md §6）。
+ * 観客プリセット 13 種（既存 8 種 + 国・地域別 5 種。implementation_plan.md S4、docs/domain_model.md §6）。
  *
  * **すべての分布値（mean / sd / カテゴリ重み）は恣意的な初期値であり、
  * 実証的根拠はない**（docs/simulation_model.md 冒頭・design_review.md R9 と
@@ -374,7 +374,7 @@ const inGeneral: AudiencePreset = {
   },
 }
 
-/** 観客プリセット一覧（既存 8 種 + 国・地域別 4 種、docs/product_spec.md F1） */
+/** 観客プリセット一覧（既存 8 種 + 国・地域別 5 種＝計 13 種、docs/product_spec.md F1） */
 export const AUDIENCE_PRESETS: readonly AudiencePreset[] = [
   youngHeavy,
   generalTheater,

@@ -50,7 +50,7 @@ Status: Draft v0.1 / 2026-07-11
 
 | # | 機能 | MVP | Phase 2 | Phase 3 |
 | --- | --- | :-: | :-: | :-: |
-| F1 | Setup: プリセット選択（観客8種・会場6種・台本サンプル） | ● | | |
+| F1 | Setup: プリセット選択（観客13種・会場6種・台本サンプル） | ● | | |
 | F2 | Setup: ScriptEvent編集（表形式の追加/編集/削除/並べ替え） | ● | | |
 | F3 | Setup: JSON import/export + スキーマ検証 | ● | | |
 | F4 | Setup: 設定のlocalStorage保存/読込/削除 | ● | | |

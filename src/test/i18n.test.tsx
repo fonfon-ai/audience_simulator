@@ -345,7 +345,7 @@ describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）',
     }
   })
 
-  it('en の観客・会場プリセット名/説明（14 件）に日本語が残っていない', () => {
+  it('en の観客・会場プリセット名/説明（全件）に日本語が残っていない', () => {
     const leaked = [
       ...AUDIENCE_PRESETS.flatMap((preset) => {
         const entry = audiencePresetDisplay(dictionaries.en, preset.id)

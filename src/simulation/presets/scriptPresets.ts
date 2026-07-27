@@ -336,7 +336,8 @@ export const SCRIPT_PRESET_NEKOJITA: ScriptPreset = {
       ev('evt_n03', 16, 3, NEKO_BOKE, 'premise', '猫舌。', {
         incongruity: 0.3,
         comprehensibility: 1,
-        wordplay: 0.3, culturalDependency: 0.45,
+        wordplay: 0.3,
+        culturalDependency: 0.45,
         predictability: 0.2,
       }),
       ev('evt_n04', 19, 3, NEKO_TSU, 'exposition', 'そう、猫舌。', {
@@ -420,14 +421,16 @@ export const SCRIPT_PRESET_NEKOJITA: ScriptPreset = {
         incongruity: 0.5,
         surprise: 0.4,
         comprehensibility: 1,
-        wordplay: 0.3, culturalDependency: 0.45,
+        wordplay: 0.3,
+        culturalDependency: 0.45,
         tensionBuild: 0.3,
       }),
       ev('evt_n14', 72, 4, NEKO_TSU, 'exposition', '反対…犬舌とか？', {
         incongruity: 0.5,
         surprise: 0.5,
         comprehensibility: 0.95,
-        wordplay: 0.4, culturalDependency: 0.75,
+        wordplay: 0.4,
+        culturalDependency: 0.75,
       }),
       ev(
         'evt_n15',
@@ -495,7 +498,8 @@ export const SCRIPT_PRESET_NEKOJITA: ScriptPreset = {
           incongruity: 0.75,
           surprise: 0.7,
           comprehensibility: 0.9,
-          wordplay: 0.7, culturalDependency: 0.75,
+          wordplay: 0.7,
+          culturalDependency: 0.75,
           callbackStrength: 0.7,
           absurdity: 0.5,
         },
@@ -517,7 +521,8 @@ export const SCRIPT_PRESET_NEKOJITA: ScriptPreset = {
         incongruity: 0.55,
         surprise: 0.5,
         comprehensibility: 1,
-        wordplay: 0.35, culturalDependency: 0.45,
+        wordplay: 0.35,
+        culturalDependency: 0.45,
         tensionBuild: 0.25,
       }),
       ev('evt_n25', 132, 3, NEKO_TSU, 'exposition', 'え、それ関係ある？', {

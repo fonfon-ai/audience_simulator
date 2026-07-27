@@ -438,11 +438,13 @@ export const coefficientsByCulture: CoefficientsByCulture = {
 }
 
 /**
- * 文化に対応する係数セットを引く。
- * 未指定・未知の文化は既定（'universal'）へフォールバックする。
- * 現時点ではどの文化を渡しても `defaultCoefficients` と同一オブジェクトが返る
- * （＝挙動は Worker 化以前とまったく変わらない）。
+ * 文化に対応する係数セットを引く。未指定なら既定（'universal'）。
+ *
+ * `CultureId` は閉じた Union で `Record<CultureId, ...>` は全域なので、
+ * 見つからないケースは型上ありえない（フォールバックは書かない）。
+ * 現時点ではどの文化を渡しても `defaultCoefficients` と**同一オブジェクト**が返る
+ * （＝挙動は従来とまったく変わらない。src/test/coefficientsCulture.test.ts で固定）。
  */
 export function coefficientsForCulture(cultureId: CultureId = DEFAULT_CULTURE_ID): ModelCoefficients {
-  return coefficientsByCulture[cultureId] ?? defaultCoefficients
+  return coefficientsByCulture[cultureId]
 }

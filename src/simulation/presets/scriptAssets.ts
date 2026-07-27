@@ -37,8 +37,23 @@ import type { Script, ScriptPreset } from '../models/types'
  */
 export const SCRIPT_ASSET_SHA256 = {
   'selfCheckout.en.json': '2dba463fb31ebd958124a3610e530f6c9812d011555d13ee0b00203ab051ce3c',
-  'helpfulWaiter.en.json': '431d0c50136aa5a3cd1704efb3c3bb5bec028b543ba7daa27bfd7918a7af4575',
+  'helpfulWaiter.en.json': '3f1a20cd52702ab232b5a1c0eb728f1d38177918d29e85f550339c60d5258732',
   'kinnikuTsu.ja.json': '7b3caf6a839fabd58e04d9880a680c112d56e2508e2350528420880e325aeca3',
+}
+
+/**
+ * **入稿時点（オーナーから受け取った時点）のハッシュ**。DV35 でリポジトリ内の値を
+ * 編集したため `SCRIPT_ASSET_SHA256` とは一致しなくなったが、`incoming-scripts/` の
+ * 原本まで来歴を遡れるようここに凍結しておく（この値は今後も変更しない）。
+ *
+ * つまり検証は 2 段になる:
+ *   - `SCRIPT_ASSET_SHA256` … 現在の同梱ファイルが「意図した状態」から動いていないこと
+ *   - 本定数              … 現在の同梱ファイルが「入稿版から何をどれだけ変えたか」の起点
+ */
+export const SCRIPT_ASSET_SHA256_AS_SUBMITTED = {
+  'selfCheckout.en.json': '673d27d14850d5a920b074b8f953bdebdd0d27c1c17f3fd08b200ea364c30bc5',
+  'helpfulWaiter.en.json': '431d0c50136aa5a3cd1704efb3c3bb5bec028b543ba7daa27bfd7918a7af4575',
+  'kinnikuTsu.ja.json': 'dec376159be1c60095e9230be8865ea77de4d106457c2e7c887816b5ec0b601e',
 }
 
 import helpfulWaiterEn from './scripts/helpfulWaiter.en.json'

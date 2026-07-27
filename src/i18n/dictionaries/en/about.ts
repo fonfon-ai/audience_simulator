@@ -27,7 +27,7 @@ export const about: typeof jaAbout = {
   modelLimits: [
     'The coefficients are not calibrated against measured data. The output is the behaviour of a hypothetical model, not a prediction of real audience reactions.',
     'featureVector values are entered subjectively by the user and are never derived automatically from the text (the Phase 2 drafting aid will only offer rule-based templates). The same script yields different results depending on how the person entering it reads the material.',
-    'Differences by attribute (age band, gender) arise from assumptions baked into the presets; they are not descriptions of any real population.',
+    'Differences by attribute (age band, gender, country/region) arise from assumptions baked into the presets; they are not descriptions of any real population.',
     'Reactions other than laughter (applause, murmuring, sighs) are not modelled.',
     'Performer feedback is a limited approximation and does not represent a real comedian’s ability to adjust.',
   ],
@@ -57,8 +57,9 @@ export const about: typeof jaAbout = {
   },
   ethicsHeading: 'A note on ethics',
   ethicsBody:
-    'Differences in reaction by attribute such as age band or gender are values set as assumptions within the presets;' +
-    ' they make no claim about any real population. They cannot be used to generalise that some attribute “laughs more” or “laughs less”.',
+    'Differences in reaction by attribute such as age band, gender or country/region are values set as assumptions within the presets;' +
+    ' they make no claim about any real population. They cannot be used to generalise that some attribute “laughs more” or “laughs less”.' +
+    ' The same applies to presets named after a country: they do not represent that country’s audiences.',
   licenseHeading: 'License',
   licensePre: 'The source code of this app is published under the MIT license (see',
   licensePost: 'in the repository).',
