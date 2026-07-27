@@ -88,7 +88,16 @@ npm run test
 | 60 人 × 20 イベント（既定サンプル規模） | 約 7 ms | |
 | 5 人 × 10 イベント（最小） | 約 0.5 ms | |
 
-**非機能要件（[product_spec.md](docs/product_spec.md) §6）との対応**: 現実的な利用規模（同梱サンプル台本は 20〜37 イベント、既定 60 人）では目標を 1〜2 桁下回る。一方、**規模上限（300 人 × 200 イベント）は目標 1000ms の境界**にあり、開発機の測定では median が僅かに超過した（600,000 agent-event の全計算を主スレッドで実行するため）。product_spec §6 はこの場合の対応として「達成できない場合は Phase 2 の Web Worker 化を前倒し」と定めており、本件は [docs/deviations.md](docs/deviations.md) DV25 に記録している。Monte Carlo の複数 run は進捗バー＋中断つきの明示的操作として提供する（DV23）。
+**非機能要件（[product_spec.md](docs/product_spec.md) §6）との対応**: 現実的な利用規模（同梱サンプル台本は 20〜37 イベント、既定 60 人）では目標を 1〜2 桁下回る。一方、**規模上限（300 人 × 200 イベント）は目標 1000ms の境界**にあり、開発機の測定では median が僅かに超過した（600,000 agent-event の全計算を主スレッドで実行するため）。product_spec §6 はこの場合の対応として「達成できない場合は Phase 2 の Web Worker 化を前倒し」と定めており、これを **Phase 2 で実施した**（[docs/deviations.md](docs/deviations.md) DV25 クローズ）。
+
+**Phase 2: Web Worker 化（実施済み）**: 単発シミュレーションと Monte Carlo の実行を Web Worker へ移し、**主スレッドの占有をほぼ解消**した。上表は単発 run の計算時間そのもの（Worker 化しても総 CPU 時間は変わらない）で、変わったのは「その間 UI が固まるかどうか」である。同一機での前後比:
+
+| 対象 | 主スレッド占有（前） | 主スレッド占有（後） |
+| --- | --- | --- |
+| 単発 300 人 × 200 イベント | 1,490 ms | 概ね 190〜360 ms |
+| Monte Carlo 200 run × 300 人 | 16,761 ms | 3 ms |
+
+Monte Carlo の中断は `worker.terminate()` によりスレッドごと停止するため、**run の実行途中でも効く**（完了分の集計は失われない）。Worker 非対応環境では同じ処理を主スレッドで実行するフォールバックへ倒れる。設計・メッセージ契約・決定性（I2/I9）の検証方法は [docs/worker.md](docs/worker.md) を参照。
 
 ## ビルド
 
@@ -130,7 +139,9 @@ main ブランチへの push で GitHub Actions（[.github/workflows/pages.yml](
 | [docs/assumptions.md](docs/assumptions.md) | 仮定一覧（A1〜A22） |
 | [docs/design_review.md](docs/design_review.md) | 設計自己レビュー（矛盾・過剰設計・係数根拠の点検） |
 | [docs/ugs_analysis.md](docs/ugs_analysis.md) | 先行プロジェクト UGS の調査と再利用方針 |
-| [docs/deviations.md](docs/deviations.md) | 設計書と実装の差異記録（DV1〜DV25） |
+| [docs/i18n.md](docs/i18n.md) | i18n（辞書のキー体系・ロケール追加手順・翻訳漏れ検出） |
+| [docs/worker.md](docs/worker.md) | Web Worker 化（メッセージ契約・決定性の検証・中断・フォールバック・実測） |
+| [docs/deviations.md](docs/deviations.md) | 設計書と実装の差異記録（DV1〜DV33） |
 
 ## ロードマップ
 
@@ -150,7 +161,15 @@ main ブランチへの push で GitHub Actions（[.github/workflows/pages.yml](
 - [x] S12: Monte Carlo 画面（分布集計・A/B 比較・条件変更警告）
 - [x] S13: About・プライバシー・README 整備、性能ベンチ、UI スタイリング、リリース整備
 
-MVP 以降は Phase 2（PWA・fast-check・Web Worker 化など）、Phase 3（係数校正・感度分析・英語 UI など）を予定しています（[docs/product_spec.md](docs/product_spec.md) §5）。
+MVP 以降は Phase 2、Phase 3（係数校正・感度分析など）を予定しています（[docs/product_spec.md](docs/product_spec.md) §5）。
+
+Phase 2 の進捗:
+
+- [x] fast-check によるプロパティベーステスト（不変条件 I1〜I10）
+- [x] i18n 基盤と英語 UI（[docs/i18n.md](docs/i18n.md)）
+- [x] 英語オリジナル台本の同梱（ja 4 本 / en 2 本）
+- [x] Web Worker 化（[docs/worker.md](docs/worker.md)、DV25 クローズ）
+- [ ] PWA 対応
 
 ## ライセンス
 
