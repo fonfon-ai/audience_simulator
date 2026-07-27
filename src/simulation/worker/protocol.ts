@@ -58,6 +58,13 @@ export type WorkerResponse =
   | { kind: 'runDone'; id: number; index: number; seed: number; a: RunMetrics; b: RunMetrics | null }
   /** Monte Carlo の終端 */
   | { kind: 'completed'; id: number }
+  /**
+   * 中断による終端。**Worker からは送られず、`terminate()` を受けたクライアントが生成する**
+   * （Worker はスレッドごと止まるので自分では何も送れない）。
+   * 異常終了（`failed`）と区別できるようにすることで、呼び出し側は
+   * 「完了済み run だけで集計して中断表示にする」か「エラー表示にする」かを判断できる。
+   */
+  | { kind: 'aborted'; id: number }
   /** 全リクエスト共通の異常終端 */
   | { kind: 'failed'; id: number; message: string }
 

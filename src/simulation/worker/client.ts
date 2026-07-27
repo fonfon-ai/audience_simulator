@@ -36,7 +36,8 @@ export interface SimulationWorkerClient {
   send(request: WorkerRequestPayload, onResponse?: Subscriber): Promise<WorkerResponse>
   /**
    * 実行中のリクエストを Worker ごと即座に停止する（中断）。
-   * 未解決の Promise は `failed` で解決される。次回 send で Worker は再生成される。
+   * 未解決の Promise は `aborted` で解決される（異常終了 `failed` とは区別する）。
+   * 次回 send で Worker は再生成される。
    */
   terminate(): void
 }
@@ -140,7 +141,7 @@ export function createSimulationWorkerClient(
       // コストを無駄に払うことになる。実行中が無い＝Worker は待機中なので使い回せる。
       const hadPending = subscribers.size > 0
       for (const [id, entry] of subscribers) {
-        entry.settle({ kind: 'failed', id, message: 'aborted' })
+        entry.settle({ kind: 'aborted', id })
       }
       subscribers.clear()
       if (hadPending) detach()

@@ -243,6 +243,32 @@ describe('Monte Carlo: 境界経由 + 組み立てが既存実装と一致', () 
     expect(assembled).toEqual(compareConditions(a.condition, b.condition, 4, 777))
   })
 
+  /**
+   * 上の roundTrip 経由のテストは境界（structuredClone）が守ってくれるため、
+   * handler 自身が入力を mutate しても落ちない。しかし client のフォールバック経路は
+   * **生のオブジェクトを handleRequest に渡す**ので、そこでは handler の非破壊性が
+   * そのまま I7 の成否になる。ここでは境界を通さず直接呼んで検出力を確保する。
+   */
+  it('I7: handleRequest は渡されたリクエストを一切 mutate しない（境界を通さず直接呼ぶ）', () => {
+    const cond = resolveRunCondition(makeDefaultConfig('ja'))
+    if (!cond.ok) throw new Error('resolve failed')
+    const request: WorkerRequest = {
+      kind: 'monteCarlo',
+      id: 1,
+      input: { ...cond.condition, runs: 2, baseSeed: 5 },
+    }
+    const snapshot = structuredClone(request)
+    handleRequest(request, () => {})
+    expect(request).toEqual(snapshot)
+  })
+
+  it('I7: simulate でも handleRequest が config を mutate しない', () => {
+    const request: WorkerRequest = { kind: 'simulate', id: 1, config: makeDefaultConfig('ja') }
+    const snapshot = structuredClone(request)
+    handleRequest(request, () => {})
+    expect(request).toEqual(snapshot)
+  })
+
   it('I7: MC を境界経由で回しても呼び出し側の condition が変化しない', () => {
     fc.assert(
       fc.property(arbConfig, (config) => {

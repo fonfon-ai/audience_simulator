@@ -89,13 +89,14 @@ describe('Worker クライアント（Worker 利用時）', () => {
     expect(a.id).not.toBe(b.id)
   })
 
-  it('terminate は未解決の Promise を failed で解決し、Worker を破棄する', async () => {
+  it('terminate は未解決の Promise を aborted で解決し、Worker を破棄する', async () => {
     const { client, workers } = clientWithFake()
     const pending = client.send({ kind: 'simulate', config: makeDefaultConfig('ja') })
     client.terminate()
     const response = await pending
-    expect(response.kind).toBe('failed')
-    if (response.kind === 'failed') expect(response.message).toBe('aborted')
+    // 異常終了（failed）と中断（aborted）は区別する。呼び出し側が
+    // 「完了分で集計して中断表示」か「エラー表示」かを判断できるようにするため。
+    expect(response.kind).toBe('aborted')
     expect(workers[0]?.terminated).toBe(true)
   })
 
@@ -135,7 +136,7 @@ describe('Worker クライアント（Worker 利用時）', () => {
       },
     )
     const terminal = await pending
-    expect(terminal.kind).toBe('failed')
+    expect(terminal.kind).toBe('aborted')
     // 2 件受け取った時点で止めたので、8 run 分は配送されていない
     expect(seen.filter((r) => r.kind === 'runDone').length).toBeLessThan(8)
     expect(workers[0]?.suppressedAfterTerminate).toBeGreaterThan(0)
