@@ -405,7 +405,8 @@ describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）',
   // Setup 以外の画面も同じ辞書を経由することの回帰テスト（レビュー指摘: RunHeader.tsx /
   // monteCarloRun.ts の summarizeCondition が preset.name を直接読んでいて漏れていた）
 
-  it('Results 画面のヘッダも en では英語のプリセット名で表示される', () => {
+  // DV25 段階 1 で再生モデルの構築が非同期になったため、到着を待ってから検証する
+  it('Results 画面のヘッダも en では英語のプリセット名で表示される', async () => {
     render(
       <LocaleProvider initialLocale="en" persist={false}>
         <ConfigProvider initialConfig={makeDefaultConfig('en')}>
@@ -413,7 +414,7 @@ describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）',
         </ConfigProvider>
       </LocaleProvider>,
     )
-    expect(screen.getByText(/General theatergoers/)).toBeInTheDocument()
+    expect(await screen.findByText(/General theatergoers/)).toBeInTheDocument()
     expect(screen.getByText('Large hall')).toBeInTheDocument()
     expect(screen.queryByText('一般劇場客')).not.toBeInTheDocument()
     expect(screen.queryByText('大ホール')).not.toBeInTheDocument()

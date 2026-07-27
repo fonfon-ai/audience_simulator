@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { useConfigState } from '../../app/store/configStore'
 import { validateSimulationConfig } from '../../schemas'
-import { buildPlaybackModelFromConfig, frameAt } from '../../simulation/playback'
+import { frameAt } from '../../simulation/playback'
+import { usePlaybackModel } from '../../app/usePlaybackModel'
 import { useT } from '../../i18n/locale'
 import { usePlayback } from './usePlayback'
 import { ControlBar } from './ControlBar'
@@ -20,11 +21,9 @@ export function SimulationScreen(): ReactElement {
   const ss = t.simulation.screen
   const { config } = useConfigState()
   const validation = useMemo(() => validateSimulationConfig(config), [config])
-  const build = useMemo(
-    () => (validation.ok ? buildPlaybackModelFromConfig(config) : null),
-    [config, validation],
-  )
-  const model = build?.ok === true ? (build.model ?? null) : null
+  // 重い実行は Worker へ（DV25 段階 1）。従来は useMemo 内で同期実行しており、
+  // 300 人 × 200 イベントで描画のたびに約 2.5 秒ブロックしていた。
+  const { model, error, computing } = usePlaybackModel(config, validation.ok)
 
   const controls = usePlayback(model?.totalTicks ?? 0, model?.tickSeconds ?? 0.25)
   const [toggles, setToggles] = useState<VenueToggles>({
@@ -40,16 +39,16 @@ export function SimulationScreen(): ReactElement {
   )
 
   return (
-    <section className="screen sim-screen" aria-labelledby="simulation-heading">
+    <section className="screen sim-screen" aria-labelledby="simulation-heading" aria-busy={computing}>
       <h2 id="simulation-heading">{ss.heading}</h2>
 
       {!validation.ok ? (
         <p className="field-warning" role="alert">
           {ss.configError}
         </p>
-      ) : build?.ok === false ? (
+      ) : error !== null ? (
         <p className="field-warning" role="alert">
-          {ss.buildError(build.error)}
+          {ss.buildError(error)}
         </p>
       ) : model !== null && frame !== null ? (
         <>

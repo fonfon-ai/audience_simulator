@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { useConfigState } from '../../app/store/configStore'
 import { validateSimulationConfig } from '../../schemas'
-import { buildPlaybackModelFromConfig } from '../../simulation/playback'
+import { usePlaybackModel } from '../../app/usePlaybackModel'
 import { useT } from '../../i18n/locale'
 import { RunHeader } from './RunHeader'
 import { ExportPanel } from './ExportPanel'
@@ -22,11 +22,9 @@ export function ResultsScreen(): ReactElement {
   const rs = t.results.screen
   const { config } = useConfigState()
   const validation = useMemo(() => validateSimulationConfig(config), [config])
-  const build = useMemo(
-    () => (validation.ok ? buildPlaybackModelFromConfig(config) : null),
-    [config, validation],
-  )
-  const model = build?.ok === true ? (build.model ?? null) : null
+  // 重い実行は Worker へ（DV25 段階 1）。従来は useMemo 内で同期実行しており、
+  // 300 人 × 200 イベントで描画のたびに約 2.5 秒ブロックしていた。
+  const { model, error, computing } = usePlaybackModel(config, validation.ok)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
 
   const selectedEvent =
@@ -39,16 +37,16 @@ export function ResultsScreen(): ReactElement {
       : undefined
 
   return (
-    <section className="screen results-screen" aria-labelledby="results-heading">
+    <section className="screen results-screen" aria-labelledby="results-heading" aria-busy={computing}>
       <h2 id="results-heading">{rs.heading}</h2>
 
       {!validation.ok ? (
         <p className="field-warning" role="alert">
           {rs.configError}
         </p>
-      ) : build?.ok === false ? (
+      ) : error !== null ? (
         <p className="field-warning" role="alert">
-          {rs.buildError(build.error)}
+          {rs.buildError(error)}
         </p>
       ) : model !== null ? (
         <>

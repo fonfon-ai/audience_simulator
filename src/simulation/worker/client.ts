@@ -135,11 +135,15 @@ export function createSimulationWorkerClient(
     },
 
     terminate(): void {
+      // 実行中のものが無ければ Worker は破棄しない。設定を 1 文字編集するたびに
+      // supersede（terminate → send）が走るため、毎回作り直すと Worker の再初期化
+      // コストを無駄に払うことになる。実行中が無い＝Worker は待機中なので使い回せる。
+      const hadPending = subscribers.size > 0
       for (const [id, entry] of subscribers) {
         entry.settle({ kind: 'failed', id, message: 'aborted' })
       }
       subscribers.clear()
-      detach()
+      if (hadPending) detach()
     },
   }
 }

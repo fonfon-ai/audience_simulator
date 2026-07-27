@@ -99,14 +99,27 @@ describe('Worker クライアント（Worker 利用時）', () => {
     expect(workers[0]?.terminated).toBe(true)
   })
 
-  it('terminate 後の次の send では Worker が作り直される', async () => {
+  it('実行中に terminate したら、次の send では Worker が作り直される', async () => {
     const { client, workers } = clientWithFake()
-    await client.send({ kind: 'simulate', config: makeDefaultConfig('ja') })
-    client.terminate()
+    const pending = client.send({ kind: 'simulate', config: makeDefaultConfig('ja') })
+    client.terminate() // 実行中なので Worker ごと破棄される
+    await pending
     await client.send({ kind: 'simulate', config: makeDefaultConfig('ja') })
     expect(workers).toHaveLength(2)
     expect(workers[0]?.terminated).toBe(true)
     expect(workers[1]?.terminated).toBe(false)
+  })
+
+  it('実行中でなければ terminate は Worker を破棄しない（supersede の無駄な作り直しを避ける）', async () => {
+    // 台本を 1 文字編集するたびに supersede（terminate → send）が走るため、
+    // 実行中が無いときまで作り直すと Worker の再初期化コストを無駄に払うことになる。
+    const { client, workers } = clientWithFake()
+    await client.send({ kind: 'simulate', config: makeDefaultConfig('ja') })
+    client.terminate()
+    client.terminate()
+    await client.send({ kind: 'simulate', config: makeDefaultConfig('ja') })
+    expect(workers).toHaveLength(1)
+    expect(workers[0]?.terminated).toBe(false)
   })
 
   it('terminate は実行途中の run 配送を止める（中断の実効性）', async () => {

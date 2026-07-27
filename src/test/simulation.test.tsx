@@ -7,21 +7,28 @@ import { makeDefaultConfig } from '../features/setup/defaultConfig'
 import { buildPlaybackModelFromConfig, classifyReaction, frameAt } from '../simulation/playback'
 import { LocaleProvider } from '../i18n/locale'
 
-function renderSim(size = 20) {
+/**
+ * DV25 段階 1 で再生モデルの構築が非同期になったため（Worker 経由。jsdom では
+ * 同期フォールバックだが Promise で受けるので状態遷移は非同期）、
+ * ヘルパー側でモデル到着（＝コントロールバーの描画）まで待つ。
+ */
+async function renderSim(size = 20) {
   const config = makeDefaultConfig()
   config.audienceSpec.size = size
-  return render(
+  const rendered = render(
     <LocaleProvider initialLocale="ja" persist={false}>
       <ConfigProvider initialConfig={config}>
         <SimulationScreen />
       </ConfigProvider>
     </LocaleProvider>,
   )
+  await screen.findByRole('button', { name: /Start/ })
+  return rendered
 }
 
 describe('Simulation 画面（F5〜F9）', () => {
-  it('コントロールバー（Start/Step/Reset・速度）が表示される', () => {
-    renderSim()
+  it('コントロールバー（Start/Step/Reset・速度）が表示される', async () => {
+    await renderSim()
     expect(screen.getByRole('button', { name: /Start/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Step/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Reset/ })).toBeInTheDocument()
@@ -30,8 +37,8 @@ describe('Simulation 画面（F5〜F9）', () => {
     }
   })
 
-  it('会場ビュー・時系列・イベントログ・インスペクターが揃う（F6〜F9）', () => {
-    renderSim()
+  it('会場ビュー・時系列・イベントログ・インスペクターが揃う（F6〜F9）', async () => {
+    await renderSim()
     expect(screen.getByRole('group', { name: /会場の座席ビュー/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: '時系列' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: '会場の笑い量の時系列' })).toBeInTheDocument()
@@ -39,15 +46,15 @@ describe('Simulation 画面（F5〜F9）', () => {
     expect(screen.getByRole('heading', { level: 3, name: '観客インスペクター' })).toBeInTheDocument()
   })
 
-  it('表示切替トグル（理解できない/不快/注意逸れ）がある（F6・a11y 冗長表示）', () => {
-    renderSim()
+  it('表示切替トグル（理解できない/不快/注意逸れ）がある（F6・a11y 冗長表示）', async () => {
+    await renderSim()
     expect(screen.getByRole('checkbox', { name: /理解できなかった観客/ })).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: /不快反応/ })).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: /注意逸れ/ })).toBeInTheDocument()
   })
 
-  it('Step で時刻が進み、Reset で 00:00 に戻る（F5）', () => {
-    renderSim()
+  it('Step で時刻が進み、Reset で 00:00 に戻る（F5）', async () => {
+    await renderSim()
     const stepBtn = screen.getByRole('button', { name: /Step/ })
     for (let i = 0; i < 4; i++) fireEvent.click(stepBtn) // 4 tick = 1 秒
     expect(screen.getByText(/^00:01 \//)).toBeInTheDocument()
@@ -55,8 +62,8 @@ describe('Simulation 画面（F5〜F9）', () => {
     expect(screen.getByText(/^00:00 \//)).toBeInTheDocument()
   })
 
-  it('座席クリックでインスペクターに観客が表示される（F9）', () => {
-    renderSim()
+  it('座席クリックでインスペクターに観客が表示される（F9）', async () => {
+    await renderSim()
     // 選択前はヒント
     expect(screen.getByText(/座席をクリック/)).toBeInTheDocument()
     const seats = screen.getAllByRole('button', { name: /座席.*選択/ })
@@ -69,8 +76,8 @@ describe('Simulation 画面（F5〜F9）', () => {
     expect(screen.queryByText(/座席をクリック/)).not.toBeInTheDocument()
   })
 
-  it('イベントログのフィルタが適用され、全てで戻る（F8）', () => {
-    renderSim()
+  it('イベントログのフィルタが適用され、全てで戻る（F8）', async () => {
+    await renderSim()
     const logPanel = screen
       .getByRole('heading', { level: 3, name: 'イベントログ' })
       .closest('.event-log') as HTMLElement
