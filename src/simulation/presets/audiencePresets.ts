@@ -226,6 +226,31 @@ const tiredWeeknight: AudiencePreset = {
 //   - expressiveness / inhibition … 笑いを外に出すか
 //   - offenseSensitivity          … 攻撃性・気まずさへの耐性
 
+/**
+ * 日本の観客（母語話者）。国別プリセットの比較基準になる。
+ *
+ * `aud_general_theater`（既定・golden テストの基準）とは別に用意した。あちらは
+ * 「文化を特定しない標準的な劇場客」として据え置き、こちらを「日本語の言葉遊びを
+ * 共有している観客」として subculture を高く置く。
+ */
+const jpGeneral: AudiencePreset = {
+  id: 'aud_jp_general',
+  name: '日本の一般観客（母語話者）',
+  description:
+    '日本語の言葉遊び・文脈を共有している観客の仮定。国別プリセットとの比較基準。恣意的初期値。',
+  paramDistributions: {
+    ...baseParams(),
+    knowledgeProfile: { general: d(0.62, 0.15), subculture: d(0.85, 0.1), wordSense: d(0.7, 0.13) },
+    genrePreferences: {
+      manzai: d(0.75, 0.12),
+      conte: d(0.65, 0.15),
+      pin: d(0.5, 0.15),
+      rakugo: d(0.5, 0.18),
+      other: d(0.45, 0.15),
+    },
+  },
+}
+
 /** アメリカの観客（試作）。observational/relatability 志向・表出が大きい仮定 */
 const usGeneral: AudiencePreset = {
   id: 'aud_us_general',
@@ -359,6 +384,7 @@ export const AUDIENCE_PRESETS: readonly AudiencePreset[] = [
   relatabilityLovers,
   absurdityLovers,
   tiredWeeknight,
+  jpGeneral,
   usGeneral,
   gbGeneral,
   cnGeneral,

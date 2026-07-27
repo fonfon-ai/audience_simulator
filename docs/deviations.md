@@ -783,3 +783,71 @@ Worker 化にあたり「共有結果キャッシュ」を入れるべきか判�
   `culturalDependency ≈ 0.5` が必要。あるいは JP 0.7 / 外国 0.1（Δ=0.6）まで広げれば
   `culturalDependency = 0.3` で 18pp。いずれも**同梱台本の featureVector を書き換える**ことになり、
   A23（台本はオーナーの著作物）と DV28 の「内容無改変」方針に触れるため、オーナー判断が要る。
+
+## DV35. 台本の culturalDependency 見直しと国別プリセットの成立（国別対応タスク5〜7、2026-07-28）
+
+DV34 で「台本側の変更が必要」と判定し停止したのに対し、**オーナーが台本の書き換えを承認**した
+ため、`culturalDependency` のみを見直して国別対応を成立させた。
+
+### 何を変えたか（変更は culturalDependency のみ）
+
+`culturalDependency` を「その台詞を理解するのに、どれだけ特定文化の文脈・言語感覚を
+共有している必要があるか」と読み、**既存の `wordplay` 値から機械的な規則で決めた**:
+
+| wordplay | culturalDependency |
+|---|---|
+| ≥ 0.4（言葉遊びそのものが笑い） | 0.75 |
+| 0.2〜0.4 | 0.45 |
+| < 0.2 | 0.10（従来どおり） |
+
+観察型（observational）の英語台本は日本語文脈に依存しないため一律 0.10 へ**下げた**
+（`scrp_self_checkout` は従来 0.20〜0.30 で、皮肉にも同梱台本中で最も高かった）。
+
+- 対象: `scrp_nekojita`（TS、12 箇所）/ `scrp_kinniku_tsu`（JSON、29/37）/
+  `scrp_self_checkout`（JSON、19/20）
+- **台詞・delivery・`culturalDependency` 以外の featureVector は 1 箇所も変えていない**
+  （適用スクリプトが変更後に全イベントを突き合わせて検証。JSON は sha256 を更新し、
+  `scriptAssets.test.ts` の来歴検証も更新済み）
+- **`scrp_rusuban_no_pro` と `aud_general_theater` は意図的に据え置いた**。golden テスト
+  （`runSimulation.test.ts` / `pipeline.test.ts`）がこの組み合わせを使っており、
+  モデル挙動の指紋を台本データの変更で動かしたくないため。結果、golden は無改変で green。
+
+### 観客プリセット
+
+国別 4 件（US / GB / CN / IN、`subculture` 0.18〜0.22）に加え、比較基準として
+**`aud_jp_general`（母語話者、`subculture` 0.85）を新設**した。
+`aud_general_theater` は「文化を特定しない標準的な劇場客」として据え置く（既定・golden の基準）。
+
+### 結果（観客 120 人・seed 8 本・`ven_large_hall`）
+
+| 台本 | cd 平均 | JP母語 | 外国最低 | 差 | 差/ノイズ |
+|---|---|---|---|---|---|
+| `scrp_nekojita`（言葉遊び） | 0.306 | 41.9% | 32.5% | **9.48pp** | **16.4** |
+| `scrp_kinniku_tsu`（同音異義） | 0.242 | 31.5% | 26.3% | **5.25pp** | **12.5** |
+| `scrp_waiter` | 0.100 | 49.1% | 45.4% | 3.64pp | 4.3 |
+| `scrp_rusuban_no_pro` | 0.100 | 55.6% | 51.9% | 3.66pp | 3.0 |
+| `scrp_self_checkout`（observational） | 0.100 | 36.5% | 33.8% | 2.66pp | 2.5 |
+| `scrp_helpful_waiter`（observational） | 0.063 | 41.3% | 39.5% | **1.84pp** | 1.8 |
+
+- **文化依存度の高い台本ほど非母語話者で理解率が下がる**という順序が完全に一致した
+  （DV34 時点では逆順だった）。
+- **observational は国を問わず安定**（差 1.8〜2.7pp）。
+- 4 カ国間の差は小さい（0.1〜0.6pp）。これは 4 カ国の `subculture` を 0.18〜0.22 と
+  近い値に置いているためで、意図どおり（「日本語文脈を共有しない」という点では同程度）。
+  国ごとの差は**理解ではなく表出・嗜好**に出る（下記）。
+- 表出（expressed）は IN 27.6% > US 26.5% > CN 23.9% > GB 21.4% と明確に分かれる
+  （`expressiveness` / `inhibition` の設定どおり）。
+- 退化（0% / 100% 張り付き）は 1 件も無し。
+
+### 残る制約（重要）
+
+**`culturalDependency` は依然として文化タグを持たない単一スカラー**である。上記が機能するのは
+「同梱台本が主に日本語で、`subculture` を『日本語文脈への親しみ』と読む」という
+**運用上の約束**に依存している。将来 en 以外の言語の台本や、米国固有の文脈に強く依存する
+英語台本を追加する場合、この読み替えは破綻する（例: 米国ローカルな台本に高い cd を付けると、
+US プリセットも同じだけ理解率が落ちる）。その時点で `culturalDependency` を
+文化タグ付き（`Record<CultureId, number>` 等）にする型・パイプライン変更が必要になる。
+**現時点では実施しない**（DV34 の判断を維持）。
+
+なお `ModelCoefficients` の `Record<CultureId, ModelCoefficients>` ラップ（DV34）は
+入れてあるので、係数を文化別にする側の準備はできている。

@@ -31,12 +31,14 @@ import type { Script, ScriptPreset } from '../models/types'
  * 指定し、git にも改行変換をさせていない）。
  *
  * 台本を差し替えたときは、差し替え版のハッシュへ更新すること。
- * 履歴: P2-4 初回入稿 → durationSeconds 修正版（DV28 解消、2026-07-26）。
+ * 履歴: P2-4 初回入稿 → durationSeconds 修正版（DV28 解消、2026-07-26）
+ *       → culturalDependency 見直し（DV35、2026-07-28。オーナー承認済みの改変で、
+ *          変更したのは culturalDependency のみ。台詞・他の featureVector・delivery は無改変）。
  */
 export const SCRIPT_ASSET_SHA256 = {
-  'selfCheckout.en.json': '673d27d14850d5a920b074b8f953bdebdd0d27c1c17f3fd08b200ea364c30bc5',
+  'selfCheckout.en.json': '2dba463fb31ebd958124a3610e530f6c9812d011555d13ee0b00203ab051ce3c',
   'helpfulWaiter.en.json': '431d0c50136aa5a3cd1704efb3c3bb5bec028b543ba7daa27bfd7918a7af4575',
-  'kinnikuTsu.ja.json': 'dec376159be1c60095e9230be8865ea77de4d106457c2e7c887816b5ec0b601e',
+  'kinnikuTsu.ja.json': '7b3caf6a839fabd58e04d9880a680c112d56e2508e2350528420880e325aeca3',
 }
 
 import helpfulWaiterEn from './scripts/helpfulWaiter.en.json'

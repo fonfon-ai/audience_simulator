@@ -50,6 +50,11 @@ export const presets: typeof jaPresets = {
       description:
         'Mostly people straight from work — more sensitive to fatigue and prone to losing attention. Expression runs a bit more subdued too.',
     },
+    aud_jp_general: {
+      name: 'Japanese general audience (native)',
+      description:
+        'An audience that shares Japanese wordplay and context. Serves as the reference point for the country presets. An arbitrary starting assumption, not a description of any real group.',
+    },
     aud_us_general: {
       name: 'US general audience',
       description:

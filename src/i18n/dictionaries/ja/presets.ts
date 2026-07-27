@@ -45,6 +45,11 @@ export const presets = {
       name: '疲労した平日夜',
       description: '仕事帰り中心で疲労への感受性が高く、注意が落ちやすい層。表出もやや控えめになる仮定。',
     },
+    aud_jp_general: {
+      name: '日本の一般観客（母語話者）',
+      description:
+        '日本語の言葉遊び・文脈を共有している観客の仮定。国別プリセットとの比較基準。恣意的初期値であり、実在集団の性質の記述ではない。',
+    },
     aud_us_general: {
       name: 'アメリカの一般観客',
       description:
