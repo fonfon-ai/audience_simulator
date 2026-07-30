@@ -65,7 +65,7 @@ Status: Draft v0.1 / 2026-07-11
 | F13 | Monte Carlo: 条件A/B比較（差分と不確実性の併記）、条件変更警告 | ● | | |
 | F14 | 演者フィードバック（反応→delivery限定補正） | ●(簡易) | 精緻化 | |
 | F15 | 台本テキストからのイベント下書き支援（ルールベースの雛形生成） | | ● | |
-| F16 | PWA（manifest + SW、オフライン起動） | | ● | |
+| F16 | PWA（manifest + SW、オフライン起動） | | ● | Phase 2 で実装（DV36。手書き manifest + SW、precache なし） |
 | F17 | プロパティベーステスト（fast-check） | | ● | |
 | F18 | Web Worker化（大人数・多run時のUIブロック回避） | | ● | |
 | F19 | CSP・セキュリティ強化の適用 | 検討/最低限 | ● | |
