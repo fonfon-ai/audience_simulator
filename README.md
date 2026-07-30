@@ -169,6 +169,7 @@ Phase 2 の進捗:
 - [x] i18n 基盤と英語 UI（[docs/i18n.md](docs/i18n.md)）
 - [x] 英語オリジナル台本の同梱（ja 4 本 / en 2 本）
 - [x] Web Worker 化（[docs/worker.md](docs/worker.md)、DV25 クローズ）
+- [x] バンドルのコード分割（画面の遅延読み込み・Worker からの辞書除去、DV31 クローズ）
 - [ ] PWA 対応
 
 ## ライセンス

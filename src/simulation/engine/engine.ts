@@ -19,7 +19,6 @@
  * 入力の agents / venueState は run 中に engine が更新する（呼び出し側は
  * run ごとに生成し直すこと）。
  */
-import { activeDict } from '../../i18n/activeLocale'
 import { deepFreeze } from '../../utils/freeze'
 import { seatColumns } from '../generate/generateAudience'
 import type { ModelCoefficients } from '../models/coefficients'
@@ -32,6 +31,7 @@ import type {
   TimelinePoint,
   VenueState,
   VenueTraits,
+  RunWarningCode,
 } from '../models/types'
 import { amusementWithoutCallback } from '../pipeline/counterfactual'
 import { evaluateReaction } from '../pipeline/evaluateReaction'
@@ -88,7 +88,7 @@ export interface EngineRunResult {
   eventOutcomes: EventOutcome[]
   callbackCounterfactuals: CallbackCounterfactual[]
   finalVenueState: VenueState
-  warnings: string[]
+  warnings: RunWarningCode[]
 }
 
 interface PendingEventEnd {
@@ -102,8 +102,9 @@ export function runEngine(input: EngineInput): EngineRunResult {
   const tickSeconds = coeff.time.tickSeconds
   const size = agents.length
 
-  const warnings: string[] = []
-  if (size === 0) warnings.push(activeDict().results.runWarnings.emptyAudience)
+  const warnings: RunWarningCode[] = []
+  // 文言ではなくコードを積む（表示は UI 層。DV31）
+  if (size === 0) warnings.push('emptyAudience')
 
   // I10: traits は run 中に不変（凍結して検証可能にする）
   for (const agent of agents) deepFreeze(agent.traits)

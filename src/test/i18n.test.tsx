@@ -446,15 +446,16 @@ describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）',
 // ---- 5. 全ロケールでの描画健全性 ----------------------------------------
 
 describe('全ロケールでの描画', () => {
-  it.each(LOCALES)('%s でアプリが破綻せず主要タブが描画できる', (locale: Locale) => {
+  it.each(LOCALES)('%s でアプリが破綻せず主要タブが描画できる', async (locale: Locale) => {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale)
     render(<App />)
     for (const tab of ['Setup', 'Simulation', 'Results', 'Monte Carlo', 'About']) {
       expect(screen.getByRole('button', { name: tab })).toBeInTheDocument()
     }
     // About まで開いて長文（限界・プライバシー等）が描画できることを確認
+    // DV31: About は React.lazy なのでチャンク解決を待つ
     fireEvent.click(screen.getByRole('button', { name: 'About' }))
-    expect(screen.getByRole('heading', { level: 2, name: 'About' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'About' })).toBeInTheDocument()
     expect(screen.getByText(dictionaries[locale].about.modelLimits[0] as string)).toBeInTheDocument()
   })
 })

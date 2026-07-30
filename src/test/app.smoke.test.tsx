@@ -28,16 +28,18 @@ describe('App smoke test', () => {
     }
   })
 
-  it('初期表示は Setup 画面で、タブクリックで画面が切り替わる', () => {
+  // DV31: Setup 以外は React.lazy なので、切替後はチャンク解決を待ってから検証する
+  it('初期表示は Setup 画面で、タブクリックで画面が切り替わる', async () => {
     render(<App />)
+    // Setup は eager なので同期で出る
     expect(screen.getByRole('heading', { level: 2, name: 'Setup' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Monte Carlo' }))
-    expect(screen.getByRole('heading', { level: 2, name: 'Monte Carlo' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Monte Carlo' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { level: 2, name: 'Setup' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'About' }))
-    expect(screen.getByRole('heading', { level: 2, name: 'About' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'About' })).toBeInTheDocument()
   })
 
   it('全画面共通フッター（免責と modelVersion）が表示される', () => {

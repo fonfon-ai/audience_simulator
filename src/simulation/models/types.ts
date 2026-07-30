@@ -376,6 +376,18 @@ export interface SimulationConfigDigest {
   coefficientsHash: string
 }
 
+/**
+ * エンジンが積む実行時警告のコード（docs/deviations.md DV31）。
+ *
+ * **文言ではなくコードを持つ理由**:
+ * - `src/simulation/**` はモデル層であり、表示言語を知るべきではない。文言を持たせると
+ *   engine が i18n 辞書に依存し、Worker チャンクへ辞書ツリー全体が同梱されてしまう
+ *   （実測 82 KiB。DV31）。
+ * - export される result JSON が UI 言語で変わってしまうのを防ぐ。同じ実行は
+ *   どの言語で開いていても同じ JSON になるべき（再現性）。
+ */
+export type RunWarningCode = 'emptyAudience'
+
 export interface SimulationResult {
   schemaVersion: 1
   /** 例 'cas-model-0.1.0' */
@@ -393,8 +405,11 @@ export interface SimulationResult {
   segmentMetrics: SegmentMetrics[]
   /** tick サンプリング */
   performerTrace: PerformerState[][]
-  /** 例: '観客0人のため集計は空です' */
-  warnings: string[]
+  /**
+  * 実行時警告の**コード**（表示文言そのものではない）。
+  * 表示は UI 層で `t.results.runWarnings[code]` を引いて行う（DV31）。
+  */
+  warnings: RunWarningCode[]
 }
 
 /**

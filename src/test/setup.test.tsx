@@ -147,10 +147,11 @@ describe('App 統合（Setup が既定描画される）', () => {
     expect(screen.getByRole('heading', { level: 3, name: '実行条件' })).toBeInTheDocument()
   })
 
-  it('About タブでプライバシー・ライセンス・限界が表示される', () => {
+  // DV31: About は React.lazy なのでチャンク解決を待つ
+  it('About タブでプライバシー・ライセンス・限界が表示される', async () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'About' }))
-    expect(screen.getByRole('heading', { level: 3, name: 'プライバシー' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 3, name: 'プライバシー' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: 'ライセンス' })).toBeInTheDocument()
     expect(screen.getByText(/係数は実測データで校正されていない/)).toBeInTheDocument()
     expect(screen.getByText(/入力内容（台本・設定）は外部に送信されません/)).toBeInTheDocument()

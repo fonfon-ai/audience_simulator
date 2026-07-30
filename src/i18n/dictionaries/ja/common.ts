@@ -12,6 +12,8 @@ export const common = {
     monteCarlo: 'Monte Carlo',
     about: 'About',
   },
+  /** 画面コードの遅延読み込み中（DV31 の React.lazy）。計算中の表示とは別フェーズ */
+  screenLoading: '画面を読み込んでいます。',
   tabNavAriaLabel: '画面切り替え',
   infoTipAriaLabel: (label: string): string => `${label}の説明`,
   footerDisclaimer: '本アプリは仮説モデルによるシミュレーターであり、ネタの面白さを判定するものではありません',

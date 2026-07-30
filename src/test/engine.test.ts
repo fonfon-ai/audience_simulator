@@ -673,7 +673,8 @@ describe('engine: 不変条件（I1〜I10）', () => {
 
   it('観客 0 人でも完走し、警告と null 指標を返す（A10）', () => {
     const result = runEngine(makeEngineInput({ size: 0 }))
-    expect(result.warnings.some((w) => w.includes('観客0人'))).toBe(true)
+    // engine は文言ではなくコードを積む（表示は UI 層で和訳。DV31）
+    expect(result.warnings).toContain('emptyAudience')
     expect(result.reactions).toEqual([])
     expect(result.eventOutcomes.every((o) => o.expressedLaughRate === null)).toBe(true)
     expect(result.timeline.length).toBeGreaterThan(0)

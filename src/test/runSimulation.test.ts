@@ -39,7 +39,8 @@ describe('runSimulation: 構造と決定性', () => {
 
   it('観客 0 人: 完走し warning・null 指標・空 segment を返す（A10）', () => {
     const result = run(0)
-    expect(result.warnings.some((w) => w.includes('観客0人'))).toBe(true)
+    // engine は文言ではなくコードを積む（表示は UI 層で和訳。DV31）
+    expect(result.warnings).toContain('emptyAudience')
     expect(result.eventMetrics.every((m) => m.expressedLaughRate === null)).toBe(true)
     expect(result.segmentMetrics).toEqual([])
     expect(result.scriptMetrics.cognitiveLoadCurve.length).toBeGreaterThan(0)

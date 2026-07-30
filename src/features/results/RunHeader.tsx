@@ -51,8 +51,9 @@ export function RunHeader({
       </p>
       {warnings.length > 0 ? (
         <ul className="results-warnings" role="note">
-          {warnings.map((w) => (
-            <li key={w}>{w}</li>
+          {/* engine はコードを積むだけで、和訳はここで行う（DV31） */}
+          {warnings.map((code) => (
+            <li key={code}>{t.results.runWarnings[code]}</li>
           ))}
         </ul>
       ) : null}

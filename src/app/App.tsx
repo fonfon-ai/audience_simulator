@@ -1,24 +1,34 @@
-import { useEffect, useState, type ComponentType, type ReactElement } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactElement } from 'react'
 import { AppFooter } from '../components/AppFooter'
 import { LanguageToggle } from '../components/LanguageToggle'
 import { TabNav } from '../components/TabNav'
-import { AboutScreen } from '../features/about/AboutScreen'
-import { MonteCarloScreen } from '../features/monteCarlo/MonteCarloScreen'
-import { ResultsScreen } from '../features/results/ResultsScreen'
 import { SetupScreen } from '../features/setup/SetupScreen'
-import { SimulationScreen } from '../features/simulation/SimulationScreen'
 import { ConfigProvider } from './store/configStore'
 import { NavigationProvider } from './navigation'
 import { MonteCarloProvider } from '../features/monteCarlo/monteCarloStore'
 import { LocaleProvider, useLocale, useT } from '../i18n/locale'
 import { SCREEN_IDS, type ScreenId } from './screens'
 
+/**
+ * 初期表示の Setup だけを eager に持ち、残り 4 画面は遅延読み込みにする（DV31）。
+ *
+ * 画面は常に 1 つしかマウントされないため（下の `<ActiveScreen />`）、初回に 5 画面ぶんの
+ * コードを読む必要がない。実測でエントリチャンクから約 52 KiB（gzip 約 12 KiB）が外れる。
+ *
+ * 各画面は名前付き export なので、`lazy` が要求する `default` へ詰め替える。
+ */
 const SCREEN_COMPONENTS: Record<ScreenId, ComponentType> = {
   setup: SetupScreen,
-  simulation: SimulationScreen,
-  results: ResultsScreen,
-  monteCarlo: MonteCarloScreen,
-  about: AboutScreen,
+  simulation: lazy(() =>
+    import('../features/simulation/SimulationScreen').then((m) => ({ default: m.SimulationScreen })),
+  ),
+  results: lazy(() =>
+    import('../features/results/ResultsScreen').then((m) => ({ default: m.ResultsScreen })),
+  ),
+  monteCarlo: lazy(() =>
+    import('../features/monteCarlo/MonteCarloScreen').then((m) => ({ default: m.MonteCarloScreen })),
+  ),
+  about: lazy(() => import('../features/about/AboutScreen').then((m) => ({ default: m.AboutScreen }))),
 }
 
 function AppShell(): ReactElement {
@@ -50,7 +60,14 @@ function AppShell(): ReactElement {
             </header>
             <TabNav tabs={SCREEN_IDS} activeScreen={activeScreen} onSelect={setActiveScreen} />
             <main className="app-main">
-              <ActiveScreen />
+              {/*
+                遅延読み込み中の待機表示。既存の「計算中」表示（rs.computing /
+                ss.preparing）と同じ体裁にして、タブ切替時の見え方を揃える。
+                チャンク読込は計算とは別フェーズなので文言は専用のものを使う。
+              */}
+              <Suspense fallback={<p className="field-hint">{t.common.screenLoading}</p>}>
+                <ActiveScreen />
+              </Suspense>
             </main>
             <AppFooter />
           </div>

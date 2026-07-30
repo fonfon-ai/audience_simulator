@@ -15,6 +15,7 @@ export const common: typeof jaCommon = {
     monteCarlo: 'Monte Carlo',
     about: 'About',
   },
+  screenLoading: 'Loading the screen.',
   tabNavAriaLabel: 'Switch screen',
   infoTipAriaLabel: (label: string): string => `About ${label}`,
   footerDisclaimer:
