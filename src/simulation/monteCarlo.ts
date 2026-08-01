@@ -24,6 +24,7 @@ import type {
   ScriptMetrics,
   SimulationResult,
   VenuePreset,
+  RegionPreset,
 } from './models/types'
 import { runSimulation } from './runSimulation'
 
@@ -158,7 +159,10 @@ export function distributionStats(values: readonly (number | null)[]): Distribut
 /** 単発 run の実行条件（seed 以外。seed は MC が run ごとに導出する） */
 export interface RunCondition {
   script: Script
-  audiencePreset: AudiencePreset
+  /** 観客タイプ（docs/deviations.md DV38 の 2 軸化） */
+  audienceTypePreset: AudiencePreset
+  /** 国・言語圏。null は「国を指定しない」 */
+  audienceRegionPreset: RegionPreset | null
   audienceSize: number
   venuePreset: VenuePreset
   coeff: ModelCoefficients

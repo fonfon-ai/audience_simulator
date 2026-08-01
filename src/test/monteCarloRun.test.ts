@@ -6,7 +6,7 @@ import {
   type MonteCarloInput,
   type RunCondition,
 } from '../simulation/monteCarlo'
-import { findAudiencePreset } from '../simulation/presets/audiencePresets'
+import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { findVenuePreset } from '../simulation/presets/venuePresets'
 import { SCRIPT_PRESET_RUSUBAN } from '../simulation/presets/scriptPresets'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
@@ -21,12 +21,13 @@ import {
 const SCRIPT = SCRIPT_PRESET_RUSUBAN.script
 
 function condition(overrides: Partial<RunCondition> = {}): RunCondition {
-  const audiencePreset = findAudiencePreset('aud_general_theater')
+  const audiencePreset = findAudienceTypePreset('aud_general_theater')
   const venuePreset = findVenuePreset('ven_large_hall')
   if (!audiencePreset || !venuePreset) throw new Error('preset missing')
   return {
     script: SCRIPT,
-    audiencePreset,
+    audienceTypePreset: audiencePreset,
+    audienceRegionPreset: null,
     audienceSize: 8,
     venuePreset,
     coeff: defaultCoefficients,
@@ -119,7 +120,7 @@ describe('resolveRunCondition', () => {
 
   it('未知プリセットはエラーを返す', () => {
     const cfg = makeDefaultConfig()
-    cfg.audienceSpec.presetId = 'aud_does_not_exist'
+    cfg.audienceSpec.typePresetId = 'aud_does_not_exist'
     const r = resolveRunCondition(cfg)
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.error).toMatch(/観客プリセット/)

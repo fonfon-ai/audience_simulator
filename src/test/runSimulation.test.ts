@@ -2,20 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { defaultCoefficients, MODEL_VERSION } from '../simulation/models/coefficients'
 import type { AudiencePreset, SegmentAxis } from '../simulation/models/types'
 import { runSimulation } from '../simulation/runSimulation'
-import { findAudiencePreset } from '../simulation/presets/audiencePresets'
+import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { SCRIPT_PRESET_RUSUBAN } from '../simulation/presets/scriptPresets'
 import { findVenuePreset } from '../simulation/presets/venuePresets'
 
 const SCRIPT = SCRIPT_PRESET_RUSUBAN.script
 
 function run(size: number, seed = 42) {
-  const audiencePreset = findAudiencePreset('aud_general_theater')
+  const audiencePreset = findAudienceTypePreset('aud_general_theater')
   const venuePreset = findVenuePreset('ven_large_hall')
   if (!audiencePreset || !venuePreset) throw new Error('preset missing')
   return runSimulation({
     seed,
     script: SCRIPT,
-    audiencePreset,
+    audienceTypePreset: audiencePreset,
+    audienceRegionPreset: null,
     audienceSize: size,
     venuePreset,
     coeff: defaultCoefficients,
@@ -82,7 +83,7 @@ describe('runSimulation: segment 指標', () => {
       name: 't',
       description: 't',
       paramDistributions: {
-        ...(findAudiencePreset('aud_general_theater') as AudiencePreset).paramDistributions,
+        ...(findAudienceTypePreset('aud_general_theater') as AudiencePreset).paramDistributions,
         ageBand: { '10s': 0, '20s': 0, '30s': 1, '40s': 0, '50s': 0, '60s+': 0 },
       },
     }
@@ -91,7 +92,8 @@ describe('runSimulation: segment 指標', () => {
     const result = runSimulation({
       seed: 1,
       script: SCRIPT,
-      audiencePreset: uniform,
+      audienceTypePreset: uniform,
+      audienceRegionPreset: null,
       audienceSize: 3,
       venuePreset,
       coeff: defaultCoefficients,
@@ -160,13 +162,14 @@ describe('offenseRate: 不快の実量を伴う場合だけ立つ（DV37）', ()
   })
 
   it('負のコントロール: 下限を 0 に戻すと silence の offenseRate が復活する', () => {
-    const audiencePreset = findAudiencePreset('aud_general_theater')
+    const audiencePreset = findAudienceTypePreset('aud_general_theater')
     const venuePreset = findVenuePreset('ven_large_hall')
     if (!audiencePreset || !venuePreset) throw new Error('preset missing')
     const result = runSimulation({
       seed: 42,
       script: SCRIPT,
-      audiencePreset,
+      audienceTypePreset: audiencePreset,
+      audienceRegionPreset: null,
       audienceSize: 60,
       venuePreset,
       coeff: {
@@ -179,10 +182,17 @@ describe('offenseRate: 不快の実量を伴う場合だけ立つ（DV37）', ()
   })
 
   it('下限は laughed / 乱数消費に影響しない（分類だけが変わる）', () => {
-    const audiencePreset = findAudiencePreset('aud_general_theater')
+    const audiencePreset = findAudienceTypePreset('aud_general_theater')
     const venuePreset = findVenuePreset('ven_large_hall')
     if (!audiencePreset || !venuePreset) throw new Error('preset missing')
-    const base = { seed: 42, script: SCRIPT, audiencePreset, audienceSize: 60, venuePreset }
+    const base = {
+      seed: 42,
+      script: SCRIPT,
+      audienceTypePreset: audiencePreset,
+      audienceRegionPreset: null,
+      audienceSize: 60,
+      venuePreset,
+    }
     const withFloor = runSimulation({ ...base, coeff: defaultCoefficients })
     const withoutFloor = runSimulation({
       ...base,

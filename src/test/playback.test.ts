@@ -57,10 +57,10 @@ describe('buildPlaybackModelFromConfig', () => {
 
   it('未知プリセットは ok:false でエラーを返す（例外を投げない）', () => {
     const config = makeDefaultConfig()
-    config.audienceSpec.presetId = 'aud_does_not_exist'
+    config.audienceSpec.typePresetId = 'aud_does_not_exist'
     const res = buildPlaybackModelFromConfig(config)
     expect(res.ok).toBe(false)
-    expect(res.error).toContain('観客プリセット')
+    expect(res.error).toContain('観客タイプ')
   })
 
   it('決定的（同一 config で reactions / schedules 数が一致）', () => {

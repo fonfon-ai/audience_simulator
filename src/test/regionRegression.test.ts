@@ -12,7 +12,7 @@
 import { describe, expect, it } from 'vitest'
 import { runSimulation } from '../simulation/runSimulation'
 import { defaultCoefficients } from '../simulation/models/coefficients'
-import { findAudiencePreset } from '../simulation/presets/audiencePresets'
+import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { findRegionPreset } from '../simulation/presets/regionPresets'
 import { composeAudienceParams } from '../simulation/presets/composeAudience'
 import { findVenuePreset } from '../simulation/presets/venuePresets'
@@ -54,7 +54,7 @@ const SIZE = 60
 const SEEDS = [1, 2, 3, 4]
 
 function composed(typeId: string, regionId: string): AudiencePreset {
-  const type = findAudiencePreset(typeId)
+  const type = findAudienceTypePreset(typeId)
   const region = findRegionPreset(regionId)
   if (!type || !region) throw new Error(`preset missing: ${typeId} / ${regionId}`)
   return {
@@ -90,7 +90,8 @@ function measureUncached(script: Script, preset: AudiencePreset): Measured {
     runSimulation({
       seed,
       script,
-      audiencePreset: preset,
+      audienceTypePreset: preset,
+      audienceRegionPreset: null,
       audienceSize: SIZE,
       venuePreset: VENUE,
       coeff: defaultCoefficients,

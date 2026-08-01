@@ -1430,3 +1430,103 @@ clamp 後 1.00 と素の値とで入れ替える）:
   （`src/schemas/presets.ts`）。`deltas` は必須にしてある。zod 4 の `z.number()` は
   NaN / ±Infinity を拒否するため、実行時ガードと二重に塞ぐ形になる。
 
+## 段階 3: スキーマ・ストア・移行処理
+
+### 設定形式の変更
+
+```
+audienceSpec.presetId: string
+  → audienceSpec.typePresetId: string + audienceSpec.regionPresetId: string
+
+SimulationConfigDigest.audiencePresetId
+  → audienceTypePresetId + audienceRegionPresetId
+```
+
+`schemaVersion` は 1 のまま据え置いた。2 軸化は**保存形式の非互換変更ではなく**、
+旧形式も読める上位互換の拡張として扱う（旧 JSON は今後も読める。書き出しは常に新形式）。
+
+### 移行規則（`src/schemas/migrateConfig.ts`）
+
+| 旧 presetId | 新 typePresetId | 新 regionPresetId |
+| --- | --- | --- |
+| 国別 5 種（`aud_jp_general` 等） | `aud_general_theater` | 対応する `rgn_*` |
+| タイプ 8 種（`aud_young_heavy` 等） | そのまま | `rgn_jp` |
+| 未知の id | そのまま（id 検証で落とす） | `rgn_jp` |
+
+移行は `simulationConfigSchema` の `z.preprocess` に挿してある。スロット読み込み
+（`storage.ts` → `validateSimulationConfig`）も JSON import（`configIo.ts` → 同）も
+このスキーマを通るため、**1 か所で両経路を覆える**。
+
+### 移行に伴う挙動変化（重要）
+
+国別 5 種の移行は**分布を再現する**（合成が旧プリセットに一致することをテストで表明済み）。
+
+一方、**タイプ 8 種の移行は結果が変わる**。旧 8 種は「文化を特定しない」設定だったが、
+移行先には日本の差分（`subculture` +0.45 等）が乗るため、
+**保存済みスロットを開き直すと数値が変わる**。実測（`scr_rusuban_no_pro`、60 人 × 4 seed、
+`ven_large_hall`）:
+
+| タイプ | 理解率（旧＝国なし → 新＝×日本） | subculture mean |
+| --- | --- | --- |
+| 一般劇場客 | 53.6% → 56.6%（+3.04pp） | 0.40 → 0.85 |
+| 共感ネタ好き | 53.6% → 56.6%（+3.04pp） | 0.40 → 0.85 |
+| 疲労した平日夜 | 53.4% → 56.4%（+3.00pp） | 0.40 → 0.85 |
+| ライト層 | 52.0% → 54.9%（+2.94pp） | 0.25 → 0.70 |
+| 演者ファン | 53.5% → 56.4%（+2.92pp） | 0.40 → 0.85 |
+| 言葉遊び好き | 53.5% → 56.3%（+2.77pp） | 0.45 → 0.90 |
+| 不条理好き | 55.5% → 57.3%（+1.79pp） | 0.70 → 1.00（clamp） |
+| 若年ヘビー | 53.4% → 54.4%（+0.96pp） | 0.75 → 1.00（clamp） |
+
+表出率も +0.6〜1.2pp 動く。同梱台本が日本語であることを踏まえたオーナー指示による規則。
+
+`composeAudienceParams` は `region == null` を「国を指定しない」として受け付けるため、
+**旧 8 種の分布を完全に保つ移行先（国なし）も技術的には可能**である。現状は
+UI の国セレクタを必須にする前提で `rgn_jp` を割り当てている。
+保存済みスロットの数値保存を優先したくなった場合はここが変更点になる。
+
+### 観客プリセットの再編
+
+- `AUDIENCE_PRESETS`（13 種）→ **`AUDIENCE_TYPE_PRESETS`（8 種）**。
+  `findAudiencePreset` → `findAudienceTypePreset`
+- 旧・絶対値の国別 5 種は `LEGACY_ABSOLUTE_REGION_PRESETS` として残すが
+  **選択肢としては提供しない**（移行の正解データとしてのみ使う）
+- i18n 辞書（ja/en）の `presets.audience` から国別 5 種を削除し、`presets.region` を新設
+
+### UI
+
+`RunConditionsPanel` を「観客タイプ」「国・言語圏」の 2 セレクタに分離した。
+Results ヘッダは `タイプ × 国 / N 人` の形で両方を表示する。
+本格的な i18n 整理と表示の作り込みは段階 4。
+
+### 入力ガードが永続化ラウンドトリップでも効くことの確認
+
+段階 1+2 のレビューで見つかった 2 件について、実際に JSON を往復させて検証した
+（`src/test/migrateConfig.test.ts`）:
+
+- **NaN**: `JSON.stringify` は NaN を `null` にする（静かに壊れる典型）。
+  `null` も NaN も `distributionDeltaSchema` が拒否することを表明。
+  ±Infinity・負の `sdScale` も同様。合成器側の `Number.isFinite` ガードと二重。
+- **`deltas` 欠落**: `JSON.stringify` は `undefined` のフィールドをキーごと落とす。
+  その形を `regionPresetSchema` が拒否すること、`deltas: null` も拒否することを表明。
+  合成器側も「未知のキー」で投げる。
+- 全 5 国の差分が `regionPresetDeltasSchema` を通り、JSON 往復で値が変わらないことも確認。
+- `ageBand` / `gender` を差分に書くとスキーマが拒否する（国側の担当外であることの強制）。
+
+なお `z.record(z.enum(...), ...)` は zod 4 では**列挙キーの網羅を要求する**ため差分には使えず
+（国プリセットは `genrePreferences` の一部しか触らない）、明示的な optional の
+`strictObject` で書いている。
+
+### テストの追随
+
+18 ファイル。大半は `findAudiencePreset` → `findAudienceTypePreset` 等の機械的な置換だが、
+以下は構造変更を伴った:
+
+- `helpers/arbitraries.ts`: PBT の config 生成器を 2 フィールドへ
+- `schemas.test.ts`: `audienceSpec` の形
+- `monteCarlo.test.ts` / `monteCarloRun.test.ts` / `properties.test.ts` /
+  `runSimulation.test.ts`: `RunCondition` / `RunSimulationInput` が
+  `audiencePreset` 1 個から `audienceTypePreset` + `audienceRegionPreset` の 2 個へ
+- `setup.test.tsx` / `i18n.test.tsx`: 2 セレクタと `presets.region` に対応
+- `composeAudience.test.ts`: 連続性テストの正解データを
+  `findLegacyAbsoluteRegionPreset` から引くよう変更
+

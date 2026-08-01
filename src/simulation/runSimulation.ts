@@ -13,16 +13,21 @@ import { MODEL_VERSION, type ModelCoefficients } from './models/coefficients'
 import type {
   AudienceAgent,
   AudiencePreset,
+  RegionPreset,
   Script,
   SimulationResult,
   VenuePreset,
 } from './models/types'
 import { assembleResult } from './metrics/assembleResult'
+import { composeAudienceParams } from './presets/composeAudience'
 
 export interface RunSimulationInput {
   seed: number
   script: Script
-  audiencePreset: AudiencePreset
+  /** 観客タイプ（絶対分布を持つ側。docs/deviations.md DV38） */
+  audienceTypePreset: AudiencePreset
+  /** 国・言語圏（差分を持つ側）。null は「国を指定しない」 */
+  audienceRegionPreset: RegionPreset | null
   audienceSize: number
   venuePreset: VenuePreset
   coeff: ModelCoefficients
@@ -40,7 +45,17 @@ export interface RunSimulationOutput {
  * 座席・traits が要るため本関数を使う。
  */
 export function runSimulationInternal(input: RunSimulationInput): RunSimulationOutput {
-  const { seed, script, audiencePreset, audienceSize, venuePreset, coeff } = input
+  const { seed, script, audienceTypePreset, audienceRegionPreset, audienceSize, venuePreset, coeff } =
+    input
+  // 2 軸の合成はここ 1 か所で行う。Worker 経路も非 Worker 経路も
+  // resolveBuildInput → 本関数を通るため、経路で合成結果が食い違わない（I2 の前提）。
+  const audiencePreset: AudiencePreset = {
+    ...audienceTypePreset,
+    paramDistributions: composeAudienceParams(
+      audienceTypePreset.paramDistributions,
+      audienceRegionPreset,
+    ),
+  }
   const venue = instantiateVenue(venuePreset)
   const agents = generateAudience({
     seed,
@@ -62,7 +77,8 @@ export function runSimulationInternal(input: RunSimulationInput): RunSimulationO
     scriptId: script.id,
     events: script.events,
     agents,
-    audiencePresetId: audiencePreset.id,
+    audienceTypePresetId: audienceTypePreset.id,
+    audienceRegionPresetId: audienceRegionPreset?.id ?? '',
     venuePresetId: venuePreset.id,
     audienceSize,
     durationSeconds: script.durationSeconds,

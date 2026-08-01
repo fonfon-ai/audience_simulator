@@ -6,7 +6,8 @@ import { ConfigProvider } from '../app/store/configStore'
 import { LocaleProvider } from '../i18n/locale'
 import { LOCALE_STORAGE_KEY } from '../i18n/localeStorage'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
-import { AUDIENCE_PRESETS } from '../simulation/presets/audiencePresets'
+import { AUDIENCE_TYPE_PRESETS } from '../simulation/presets/audiencePresets'
+import { REGION_PRESETS } from '../simulation/presets/regionPresets'
 
 function renderSetup() {
   return render(
@@ -37,10 +38,13 @@ describe('Setup 画面（F1〜F4）', () => {
     expect(screen.getByRole('heading', { level: 3, name: '保存とデータ' })).toBeInTheDocument()
   })
 
-  it('観客プリセット・会場プリセットが登録簿の件数どおり選べる', () => {
+  it('観客タイプ・国・会場のプリセットが登録簿の件数どおり選べる', () => {
     renderSetup()
-    const audience = screen.getByRole('combobox', { name: /観客プリセット/ })
-    expect(within(audience).getAllByRole('option')).toHaveLength(AUDIENCE_PRESETS.length)
+    // 観客は「タイプ」×「国・言語圏」の 2 セレクタ（docs/deviations.md DV38）
+    const audienceType = screen.getByRole('combobox', { name: /観客タイプ/ })
+    expect(within(audienceType).getAllByRole('option')).toHaveLength(AUDIENCE_TYPE_PRESETS.length)
+    const region = screen.getByRole('combobox', { name: /国・言語圏/ })
+    expect(within(region).getAllByRole('option')).toHaveLength(REGION_PRESETS.length)
     const venue = screen.getByRole('combobox', { name: /会場プリセット/ })
     expect(within(venue).getAllByRole('option')).toHaveLength(6)
   })

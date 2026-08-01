@@ -7,6 +7,7 @@
  *   直列化形式の正は src/schemas/presets.ts
  */
 import { z } from 'zod'
+import { migrateAudienceSpec } from './migrateConfig'
 import { coefficientsOverrideSchema } from './coefficients'
 import { idString, unitInterval } from './common'
 import { comedyFormatSchema, scriptSchema } from './script'
@@ -99,12 +100,20 @@ export const simulationConfigSchema = z
     schemaVersion: z.literal(1),
     seed: z.number(),
     script: scriptSchema,
-    audienceSpec: z.strictObject({
-      presetId: idString,
-      /** 整合性ルール 5。0 は許可（テスト・デモ用、警告表示。A10） */
-      size: z.number().int().min(0).max(MAX_AUDIENCE_SIZE),
-      overrides: audiencePresetParamsSchema.partial().optional(),
-    }),
+    audienceSpec: z.preprocess(
+      // 旧形式（presetId 1 個）を 2 軸へ持ち上げてから検証する（DV38）。
+      // スロット読込・JSON import はどちらもこのスキーマを通るため、ここ 1 か所で覆える。
+      migrateAudienceSpec,
+      z.strictObject({
+        /** 観客タイプ（8 種）。docs/deviations.md DV38 */
+        typePresetId: idString,
+        /** 国・言語圏（5 種） */
+        regionPresetId: idString,
+        /** 整合性ルール 5。0 は許可（テスト・デモ用、警告表示。A10） */
+        size: z.number().int().min(0).max(MAX_AUDIENCE_SIZE),
+        overrides: audiencePresetParamsSchema.partial().optional(),
+      }),
+    ),
     venuePresetId: idString,
     /** 上級者向け。既定は空（docs/assumptions.md A17） */
     coefficientsOverride: coefficientsOverrideSchema.optional(),

@@ -18,7 +18,8 @@ import type {
   SimulationResult,
   TimelinePoint,
 } from './models/types'
-import { findAudiencePreset } from './presets/audiencePresets'
+import { findAudienceTypePreset } from './presets/audiencePresets'
+import { findRegionPreset } from './presets/regionPresets'
 import { findVenuePreset } from './presets/venuePresets'
 import { aggregateLaughs, type LaughSchedule } from './engine/laughSchedule'
 import { runSimulationInternal } from './runSimulation'
@@ -165,9 +166,13 @@ export interface BuildPlaybackResult {
 export function resolveBuildInput(
   config: SimulationConfig,
 ): { ok: true; input: BuildPlaybackInput } | { ok: false; error: string } {
-  const audiencePreset = findAudiencePreset(config.audienceSpec.presetId)
-  if (audiencePreset === undefined) {
-    return { ok: false, error: `未知の観客プリセット: ${config.audienceSpec.presetId}` }
+  const audienceTypePreset = findAudienceTypePreset(config.audienceSpec.typePresetId)
+  if (audienceTypePreset === undefined) {
+    return { ok: false, error: `未知の観客タイプ: ${config.audienceSpec.typePresetId}` }
+  }
+  const audienceRegionPreset = findRegionPreset(config.audienceSpec.regionPresetId)
+  if (audienceRegionPreset === undefined) {
+    return { ok: false, error: `未知の国・言語圏: ${config.audienceSpec.regionPresetId}` }
   }
   const venuePreset = findVenuePreset(config.venuePresetId)
   if (venuePreset === undefined) {
@@ -178,7 +183,8 @@ export function resolveBuildInput(
     input: {
       seed: config.seed,
       script: config.script,
-      audiencePreset,
+      audienceTypePreset,
+      audienceRegionPreset,
       audienceSize: config.audienceSpec.size,
       venuePreset,
       coeff: resolveCoefficients(config),
@@ -210,7 +216,8 @@ export function buildPlaybackModelFromConfig(config: SimulationConfig): BuildPla
 export interface BuildPlaybackInput {
   seed: number
   script: SimulationConfig['script']
-  audiencePreset: NonNullable<ReturnType<typeof findAudiencePreset>>
+  audienceTypePreset: NonNullable<ReturnType<typeof findAudienceTypePreset>>
+  audienceRegionPreset: NonNullable<ReturnType<typeof findRegionPreset>> | null
   audienceSize: number
   venuePreset: NonNullable<ReturnType<typeof findVenuePreset>>
   coeff: ModelCoefficients

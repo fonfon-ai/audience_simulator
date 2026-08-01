@@ -34,7 +34,8 @@ export interface AssembleResultContext {
   scriptId: string
   events: readonly ScriptEvent[]
   agents: readonly AudienceAgent[]
-  audiencePresetId: string
+  audienceTypePresetId: string
+  audienceRegionPresetId: string
   venuePresetId: string
   audienceSize: number
   durationSeconds: number
@@ -49,7 +50,8 @@ export function assembleResult(
   const config: SimulationConfigDigest = {
     seed: context.seed,
     scriptId: context.scriptId,
-    audiencePresetId: context.audiencePresetId,
+    audienceTypePresetId: context.audienceTypePresetId,
+    audienceRegionPresetId: context.audienceRegionPresetId,
     venuePresetId: context.venuePresetId,
     audienceSize: context.audienceSize,
     coefficientsHash: hashCoefficients(context.coeff),

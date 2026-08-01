@@ -117,7 +117,7 @@ describe('Worker メッセージ契約', () => {
 
   it('未知のプリセットは failed で終端する（例外を投げない）', () => {
     const config = makeDefaultConfig('ja')
-    config.audienceSpec.presetId = 'aud_does_not_exist'
+    config.audienceSpec.typePresetId = 'aud_does_not_exist'
     const terminal = expectTerminal(roundTrip({ kind: 'simulate', id: 1, config }))
     expect(terminal.kind).toBe('failed')
     if (terminal.kind === 'failed') expect(terminal.message).toContain('aud_does_not_exist')

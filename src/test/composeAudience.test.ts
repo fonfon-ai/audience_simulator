@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { composeAudienceParams } from '../simulation/presets/composeAudience'
-import { AUDIENCE_PRESETS, findAudiencePreset } from '../simulation/presets/audiencePresets'
+import {
+  AUDIENCE_TYPE_PRESETS,
+  LEGACY_ABSOLUTE_REGION_PRESETS,
+  findAudienceTypePreset,
+  findLegacyAbsoluteRegionPreset,
+} from '../simulation/presets/audiencePresets'
 import {
   LEGACY_REGION_PRESET_IDS,
   REGION_PRESETS,
@@ -26,7 +31,7 @@ const TYPE_IDS = [
 ] as const
 
 function typeParams(id: string): AudiencePresetParams {
-  const preset = findAudiencePreset(id)
+  const preset = findAudienceTypePreset(id)
   if (!preset) throw new Error(`preset missing: ${id}`)
   return preset.paramDistributions
 }
@@ -215,7 +220,7 @@ describe('composeAudienceParams: 合成規則', () => {
 describe('composeAudienceParams: 旧・絶対値プリセットとの連続性（DV35 の基準を保つ）', () => {
   it('一般劇場客 × 各国 が旧「絶対値の国別プリセット」を再現する', () => {
     for (const [legacyId, regionId] of Object.entries(LEGACY_REGION_PRESET_IDS)) {
-      const legacy = findAudiencePreset(legacyId)
+      const legacy = findLegacyAbsoluteRegionPreset(legacyId)
       const region = findRegionPreset(regionId)
       if (!legacy || !region) throw new Error(`preset missing: ${legacyId} / ${regionId}`)
 
@@ -438,9 +443,11 @@ describe('composeAudienceParams: 単調性（国の差分の符号どおりに�
 })
 
 describe('2 軸化は既存構造に影響しない（段階 1 は型と合成器の追加のみ）', () => {
-  it('AUDIENCE_PRESETS は 13 種のまま変わらない', () => {
-    expect(AUDIENCE_PRESETS.length).toBe(13)
-    expect(AUDIENCE_PRESETS.map((p) => p.id)).toContain('aud_us_general')
+  it('観客タイプは 8 種で、旧・絶対値の国別 5 種は選択肢に含まれない', () => {
+    expect(AUDIENCE_TYPE_PRESETS.length).toBe(8)
+    // 旧 5 種は移行の正解データとしてのみ残す（選択肢としては提供しない）
+    expect(AUDIENCE_TYPE_PRESETS.map((p) => p.id)).not.toContain('aud_us_general')
+    expect(LEGACY_ABSOLUTE_REGION_PRESETS.length).toBe(5)
   })
 
   it('REGION_PRESETS は AudiencePreset とは別物で、単体では観客を生成できない', () => {

@@ -29,7 +29,8 @@ function runFromConfig(config: SimulationConfig, coeffOverride?: ModelCoefficien
   const input: RunSimulationInput = {
     seed: config.seed,
     script: resolved.condition.script,
-    audiencePreset: resolved.condition.audiencePreset,
+    audienceTypePreset: resolved.condition.audienceTypePreset,
+    audienceRegionPreset: null,
     audienceSize: resolved.condition.audienceSize,
     venuePreset: resolved.condition.venuePreset,
     coeff: coeffOverride ?? resolved.condition.coeff,

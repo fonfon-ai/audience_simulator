@@ -1,11 +1,15 @@
 import type { ReactElement } from 'react'
 import { InfoTip } from '../../components/InfoTip'
 import { COMEDY_FORMATS, type ComedyFormat } from '../../simulation/models/types'
-import { AUDIENCE_PRESETS, findAudiencePreset } from '../../simulation/presets/audiencePresets'
+import {
+  AUDIENCE_TYPE_PRESETS,
+  findAudienceTypePreset,
+} from '../../simulation/presets/audiencePresets'
+import { REGION_PRESETS, findRegionPreset } from '../../simulation/presets/regionPresets'
 import { VENUE_PRESETS, findVenuePreset } from '../../simulation/presets/venuePresets'
 import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
 import { useT } from '../../i18n/locale'
-import { audiencePresetDisplay, venuePresetDisplay } from './presetDisplay'
+import { audiencePresetDisplay, regionPresetDisplay, venuePresetDisplay } from './presetDisplay'
 
 const MAX_AUDIENCE = 300
 
@@ -22,10 +26,13 @@ export function RunConditionsPanel(): ReactElement {
   const dispatch = useConfigDispatch()
   const { script, audienceSpec, venuePresetId, seed } = config
 
-  const audiencePreset = findAudiencePreset(audienceSpec.presetId)
+  const audiencePreset = findAudienceTypePreset(audienceSpec.typePresetId)
+  const regionPreset = findRegionPreset(audienceSpec.regionPresetId)
   const venuePreset = findVenuePreset(venuePresetId)
   const audienceDescription =
     audiencePreset !== undefined ? audiencePresetDisplay(t, audiencePreset.id).description : ''
+  const regionDescription =
+    regionPreset !== undefined ? regionPresetDisplay(t, regionPreset.id).description : ''
   const venueDescription =
     venuePreset !== undefined ? venuePresetDisplay(t, venuePreset.id).description : ''
 
@@ -112,13 +119,15 @@ export function RunConditionsPanel(): ReactElement {
         </div>
       </div>
 
+      {/* 観客は「タイプ」×「国・言語圏」の 2 軸（docs/deviations.md DV38）。
+          2 つを合成してから観客を生成する。 */}
       <label className="field">
-        <span className="field-label">{rc.audiencePresetLabel(AUDIENCE_PRESETS.length)}</span>
+        <span className="field-label">{rc.audienceTypePresetLabel(AUDIENCE_TYPE_PRESETS.length)}</span>
         <select
-          value={audienceSpec.presetId}
-          onChange={(e) => dispatch({ type: 'setAudiencePreset', presetId: e.target.value })}
+          value={audienceSpec.typePresetId}
+          onChange={(e) => dispatch({ type: 'setAudienceTypePreset', presetId: e.target.value })}
         >
-          {AUDIENCE_PRESETS.map((p) => (
+          {AUDIENCE_TYPE_PRESETS.map((p) => (
             <option key={p.id} value={p.id}>
               {audiencePresetDisplay(t, p.id).name}
             </option>
@@ -131,7 +140,28 @@ export function RunConditionsPanel(): ReactElement {
         audienceDescription !== '' && <p className="field-desc">{audienceDescription}</p>
       ) : (
         <p className="field-warning" role="note">
-          {rc.unknownAudiencePreset(audienceSpec.presetId)}
+          {rc.unknownAudiencePreset(audienceSpec.typePresetId)}
+        </p>
+      )}
+
+      <label className="field">
+        <span className="field-label">{rc.audienceRegionPresetLabel(REGION_PRESETS.length)}</span>
+        <select
+          value={audienceSpec.regionPresetId}
+          onChange={(e) => dispatch({ type: 'setAudienceRegionPreset', presetId: e.target.value })}
+        >
+          {REGION_PRESETS.map((p) => (
+            <option key={p.id} value={p.id}>
+              {regionPresetDisplay(t, p.id).name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {regionPreset !== undefined ? (
+        regionDescription !== '' && <p className="field-desc">{regionDescription}</p>
+      ) : (
+        <p className="field-warning" role="note">
+          {rc.unknownAudienceRegionPreset(audienceSpec.regionPresetId)}
         </p>
       )}
 

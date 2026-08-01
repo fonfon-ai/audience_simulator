@@ -35,7 +35,8 @@ export type ConfigAction =
   | { type: 'setTitle'; title: string }
   | { type: 'setFormat'; format: ComedyFormat }
   | { type: 'setDurationSeconds'; durationSeconds: number }
-  | { type: 'setAudiencePreset'; presetId: string }
+  | { type: 'setAudienceTypePreset'; presetId: string }
+  | { type: 'setAudienceRegionPreset'; presetId: string }
   | { type: 'setAudienceSize'; size: number }
   | { type: 'setVenuePreset'; presetId: string }
   | { type: 'loadScriptPreset'; presetId: string }
@@ -84,8 +85,14 @@ export function configReducer(state: ConfigState, action: ConfigAction): ConfigS
           script: { ...script, durationSeconds: Math.max(0, action.durationSeconds) },
         },
       }
-    case 'setAudiencePreset':
-      return { config: { ...config, audienceSpec: { ...config.audienceSpec, presetId: action.presetId } } }
+    case 'setAudienceTypePreset':
+      return {
+        config: { ...config, audienceSpec: { ...config.audienceSpec, typePresetId: action.presetId } },
+      }
+    case 'setAudienceRegionPreset':
+      return {
+        config: { ...config, audienceSpec: { ...config.audienceSpec, regionPresetId: action.presetId } },
+      }
     case 'setAudienceSize':
       return {
         config: { ...config, audienceSpec: { ...config.audienceSpec, size: clampSize(action.size) } },

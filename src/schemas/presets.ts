@@ -14,7 +14,6 @@ import { z } from 'zod'
 import { idString, unitInterval } from './common'
 import { scriptSchema } from './script'
 import { audiencePresetParamsSchema } from './simulationConfig'
-import { comedyFormatSchema } from './script'
 
 export const audiencePresetSchema = z.strictObject({
   id: idString,
@@ -77,16 +76,29 @@ export const distributionDeltaSchema = z.strictObject({
   sdScale: z.number().min(0).max(10).optional(),
 })
 
-const humorPreferenceDeltaKeySchema = z.enum([
-  'incongruity',
-  'wordplay',
-  'relatability',
-  'absurdity',
-  'aggression',
-  'embarrassment',
-  'physicality',
-  'novelty',
-])
+/**
+ * 差分は「触るフィールドだけ書く」形なので、キーはすべて任意。
+ * `z.record(z.enum(...), ...)` は zod 4 では**列挙キーの網羅を要求する**ため使えない
+ * （国プリセットは genrePreferences の一部しか触らない）。明示的な optional で書く。
+ */
+const genrePreferenceDeltasSchema = z.strictObject({
+  manzai: distributionDeltaSchema.optional(),
+  conte: distributionDeltaSchema.optional(),
+  pin: distributionDeltaSchema.optional(),
+  rakugo: distributionDeltaSchema.optional(),
+  other: distributionDeltaSchema.optional(),
+})
+
+const humorPreferenceDeltasSchema = z.strictObject({
+  incongruity: distributionDeltaSchema.optional(),
+  wordplay: distributionDeltaSchema.optional(),
+  relatability: distributionDeltaSchema.optional(),
+  absurdity: distributionDeltaSchema.optional(),
+  aggression: distributionDeltaSchema.optional(),
+  embarrassment: distributionDeltaSchema.optional(),
+  physicality: distributionDeltaSchema.optional(),
+  novelty: distributionDeltaSchema.optional(),
+})
 
 /**
  * 国・言語圏が持つ差分。**すべて任意**（触らないフィールドは書かない）。
@@ -98,8 +110,8 @@ const humorPreferenceDeltaKeySchema = z.enum([
 export const regionPresetDeltasSchema = z.strictObject({
   comedyExposure: distributionDeltaSchema.optional(),
   performerFamiliarity: distributionDeltaSchema.optional(),
-  genrePreferences: z.record(comedyFormatSchema, distributionDeltaSchema).optional(),
-  humorPreferences: z.record(humorPreferenceDeltaKeySchema, distributionDeltaSchema).optional(),
+  genrePreferences: genrePreferenceDeltasSchema.optional(),
+  humorPreferences: humorPreferenceDeltasSchema.optional(),
   knowledgeProfile: z
     .strictObject({
       general: distributionDeltaSchema.optional(),

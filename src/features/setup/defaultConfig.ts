@@ -15,7 +15,9 @@ import type { Locale } from '../../i18n/dictionaries'
 import { defaultScriptPresetForLocale } from './scriptPresetLocale'
 
 /** 既定の観客・会場プリセット ID（存在するものを指す） */
-export const DEFAULT_AUDIENCE_PRESET_ID = 'aud_general_theater'
+export const DEFAULT_AUDIENCE_TYPE_PRESET_ID = 'aud_general_theater'
+/** 既定の国・言語圏。同梱台本が日本語であるため日本を既定にする（DV38） */
+export const DEFAULT_REGION_PRESET_ID = 'rgn_jp'
 export const DEFAULT_VENUE_PRESET_ID = 'ven_large_hall'
 export const DEFAULT_AUDIENCE_SIZE = 40
 export const DEFAULT_SEED = 12345
@@ -106,7 +108,8 @@ export function makeDefaultConfig(locale: Locale = getActiveLocale()): Simulatio
     seed: DEFAULT_SEED,
     script: structuredClone(defaultScriptPresetForLocale(locale).script),
     audienceSpec: {
-      presetId: DEFAULT_AUDIENCE_PRESET_ID,
+      typePresetId: DEFAULT_AUDIENCE_TYPE_PRESET_ID,
+      regionPresetId: DEFAULT_REGION_PRESET_ID,
       size: DEFAULT_AUDIENCE_SIZE,
     },
     venuePresetId: DEFAULT_VENUE_PRESET_ID,

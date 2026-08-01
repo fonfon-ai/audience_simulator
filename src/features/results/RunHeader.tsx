@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { SimulationResult } from '../../simulation/models/types'
 import { useT } from '../../i18n/locale'
-import { audiencePresetDisplay, venuePresetDisplay } from '../setup/presetDisplay'
+import { audiencePresetDisplay, regionPresetDisplay, venuePresetDisplay } from '../setup/presetDisplay'
 
 /** Results ヘッダ: 実行条件と整合表示（docs/ui_design.md §3、product_spec F11） */
 export function RunHeader({
@@ -15,7 +15,8 @@ export function RunHeader({
   const rh = t.results.runHeader
   const { config, modelVersion, warnings } = result
   // 未知の presetId の場合、presetDisplay のフォールバックが id をそのまま返す（従来と同じ表示）
-  const audienceName = audiencePresetDisplay(t, config.audiencePresetId).name
+  const audienceName = audiencePresetDisplay(t, config.audienceTypePresetId).name
+  const regionName = regionPresetDisplay(t, config.audienceRegionPresetId).name
   const venueName = venuePresetDisplay(t, config.venuePresetId).name
 
   return (
@@ -31,7 +32,7 @@ export function RunHeader({
         </div>
         <div>
           <dt>{rh.audienceLabel}</dt>
-          <dd>{rh.audienceValue(audienceName, config.audienceSize)}</dd>
+          <dd>{rh.audienceValue(audienceName, regionName, config.audienceSize)}</dd>
         </div>
         <div>
           <dt>{rh.venueLabel}</dt>

@@ -46,7 +46,8 @@ export const results = {
   runHeader: {
     scriptLabel: '台本',
     audienceLabel: '観客',
-    audienceValue: (name: string, size: number): string => `${name} / ${size} 人`,
+    audienceValue: (name: string, region: string, size: number): string =>
+      `${name} × ${region} / ${size} 人`,
     venueLabel: '会場',
     coeffHashLabel: '係数ハッシュ',
     consistencyNote: 'この結果は現在の設定で計算されています（seed 固定で再現可能）。',

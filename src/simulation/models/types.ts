@@ -353,7 +353,10 @@ export interface SimulationConfig {
   seed: number
   script: Script
   audienceSpec: {
-    presetId: string
+    /** 観客タイプ（8 種）。絶対分布を持つ側（docs/deviations.md DV38） */
+    typePresetId: string
+    /** 国・言語圏（5 種）。タイプに重ねる差分を持つ側 */
+    regionPresetId: string
     /** 0〜300（docs/assumptions.md A4 / A10） */
     size: number
     overrides?: Partial<AudiencePresetParams>
@@ -369,7 +372,10 @@ export interface SimulationConfig {
 export interface SimulationConfigDigest {
   seed: number
   scriptId: string
-  audiencePresetId: string
+  /** 観客タイプ側の id（DV38 の 2 軸化で 1 フィールドから分割） */
+  audienceTypePresetId: string
+  /** 国・言語圏側の id */
+  audienceRegionPresetId: string
   venuePresetId: string
   audienceSize: number
   /** 使用した係数のハッシュ（docs/simulation_model.md §9 規約） */

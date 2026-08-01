@@ -36,7 +36,8 @@ export const results: typeof jaResults = {
   runHeader: {
     scriptLabel: 'Script',
     audienceLabel: 'Audience',
-    audienceValue: (name: string, size: number): string => `${name} / ${size} ${size === 1 ? 'person' : 'people'}`,
+    audienceValue: (name: string, region: string, size: number): string =>
+      `${name} × ${region} / ${size} ${size === 1 ? 'person' : 'people'}`,
     venueLabel: 'Venue',
     coeffHashLabel: 'Coefficient hash',
     consistencyNote: 'These results were computed from the current configuration (reproducible with the same seed).',

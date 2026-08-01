@@ -106,7 +106,7 @@ function makeValidConfig(): SimulationConfig {
     schemaVersion: 1,
     seed: 42,
     script: makeValidScript(),
-    audienceSpec: { presetId: 'aud_standard', size: 100 },
+    audienceSpec: { typePresetId: 'aud_standard', regionPresetId: 'rgn_jp', size: 100 },
     venuePresetId: 'ven_small_theater',
     tickSeconds: 0.25,
   }

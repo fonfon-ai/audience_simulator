@@ -374,8 +374,14 @@ const inGeneral: AudiencePreset = {
   },
 }
 
-/** 観客プリセット一覧（既存 8 種 + 国・地域別 5 種＝計 13 種、docs/product_spec.md F1） */
-export const AUDIENCE_PRESETS: readonly AudiencePreset[] = [
+/**
+ * 観客タイプのプリセット 8 種（docs/product_spec.md F1、docs/deviations.md DV38）。
+ *
+ * 2 軸化により、これが「観客タイプ」軸の選択肢になる。国・言語圏は
+ * `src/simulation/presets/regionPresets.ts` の差分プリセットが担当し、
+ * `composeAudienceParams(type, region)` で合成してから観客を生成する。
+ */
+export const AUDIENCE_TYPE_PRESETS: readonly AudiencePreset[] = [
   youngHeavy,
   generalTheater,
   performerFans,
@@ -384,6 +390,22 @@ export const AUDIENCE_PRESETS: readonly AudiencePreset[] = [
   relatabilityLovers,
   absurdityLovers,
   tiredWeeknight,
+]
+
+/** id から観客タイプのプリセットを引く */
+export function findAudienceTypePreset(id: string): AudiencePreset | undefined {
+  return AUDIENCE_TYPE_PRESETS.find((preset) => preset.id === id)
+}
+
+/**
+ * 2 軸化前の「絶対値を持つ国別観客プリセット」5 種（DV34 / DV35 で作ったもの）。
+ *
+ * **選択肢としては提供しない**（`AUDIENCE_TYPE_PRESETS` に含めない）。
+ * 保存済みスロットの移行先は `一般劇場客 × 対応する RegionPreset` であり、
+ * それが元の分布を再現することを `src/test/composeAudience.test.ts` が表明している。
+ * この配列はその表明の正解データとしてのみ残している。
+ */
+export const LEGACY_ABSOLUTE_REGION_PRESETS: readonly AudiencePreset[] = [
   jpGeneral,
   usGeneral,
   gbGeneral,
@@ -391,7 +413,7 @@ export const AUDIENCE_PRESETS: readonly AudiencePreset[] = [
   inGeneral,
 ]
 
-/** id からプリセットを引く */
-export function findAudiencePreset(id: string): AudiencePreset | undefined {
-  return AUDIENCE_PRESETS.find((preset) => preset.id === id)
+/** 旧・絶対値の国別プリセットを id で引く（移行テスト用） */
+export function findLegacyAbsoluteRegionPreset(id: string): AudiencePreset | undefined {
+  return LEGACY_ABSOLUTE_REGION_PRESETS.find((preset) => preset.id === id)
 }

@@ -19,7 +19,7 @@ import {
 } from '../simulation/pipeline/stateUpdate'
 import { tickVenueState } from '../simulation/pipeline/venueUpdate'
 import type { AudienceReaction } from '../simulation/models/types'
-import { findAudiencePreset } from '../simulation/presets/audiencePresets'
+import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { SCRIPT_PRESET_RUSUBAN } from '../simulation/presets/scriptPresets'
 import { findVenuePreset } from '../simulation/presets/venuePresets'
 import { scriptSchema } from '../schemas'
@@ -65,7 +65,7 @@ function makeEngineInput(overrides: {
   coeff?: ModelCoefficients
   mutateAgents?: (agents: AudienceAgent[]) => void
 } = {}): EngineInput {
-  const audiencePreset = findAudiencePreset('aud_general_theater')
+  const audiencePreset = findAudienceTypePreset('aud_general_theater')
   const venuePreset = findVenuePreset('ven_large_hall')
   if (!audiencePreset || !venuePreset) throw new Error('preset missing')
   const venue = instantiateVenue(venuePreset)
@@ -97,7 +97,7 @@ function makeDenseEngineInput(overrides: {
   coeff?: ModelCoefficients
   mutateAgents?: (agents: AudienceAgent[]) => void
 } = {}): EngineInput {
-  const audiencePreset = findAudiencePreset('aud_performer_fans')
+  const audiencePreset = findAudienceTypePreset('aud_performer_fans')
   const venuePreset = findVenuePreset('ven_small_warm')
   if (!audiencePreset || !venuePreset) throw new Error('preset missing')
   const venue = instantiateVenue(venuePreset)

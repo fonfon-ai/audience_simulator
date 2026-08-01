@@ -50,30 +50,32 @@ export const presets: typeof jaPresets = {
       description:
         'Mostly people straight from work — more sensitive to fatigue and prone to losing attention. Expression runs a bit more subdued too.',
     },
-    aud_jp_general: {
-      name: 'Japanese general audience (native)',
+  },
+  region: {
+    rgn_jp: {
+      name: 'Japan (native speakers)',
       description:
-        'An audience that shares Japanese wordplay and context. Serves as the reference point for the country presets. An arbitrary starting assumption, not a description of any real group.',
+        'Assumes an audience that shares Japanese wordplay and cultural context. The baseline for the region presets. Arbitrary initial values.',
     },
-    aud_us_general: {
-      name: 'US general audience',
+    rgn_us: {
+      name: 'United States',
       description:
-        'Leans toward observational humor, irony and self-deprecation, and laughs out loud readily. Little familiarity with Japan-specific context. An arbitrary starting assumption, not a description of any real group.',
+        'Assumes a preference for observational, ironic and self-deprecating humour, and a readiness to laugh out loud. Thin knowledge of Japan-local context. Arbitrary initial values.',
     },
-    aud_gb_general: {
-      name: 'UK general audience',
+    rgn_gb: {
+      name: 'United Kingdom',
       description:
-        'Leans toward irony, absurdity and self-deprecation, and tends to laugh quietly rather than out loud. Little familiarity with Japan-specific context. An arbitrary starting assumption, not a description of any real group.',
+        'Assumes a preference for irony, absurdity and self-deprecation, expressed as a stifled laugh rather than a loud one. Thin knowledge of Japan-local context. Arbitrary initial values.',
     },
-    aud_cn_general: {
-      name: 'Chinese general audience',
+    rgn_cn: {
+      name: 'China',
       description:
-        'Familiar with paired back-and-forth formats and fond of wordplay, but less drawn to aggressive or cringe humor. An arbitrary starting assumption, not a description of any real group.',
+        'Assumes familiarity with xiangsheng (a paired form close to manzai) and a taste for wordplay, but little appetite for aggressive or cringe humour. Thin knowledge of Japan-local context. Arbitrary initial values.',
     },
-    aud_in_general: {
-      name: 'Indian general audience',
+    rgn_in: {
+      name: 'India',
       description:
-        'Responds strongly to physical and broad performance and expresses laughter openly; less drawn to cringe or risque material. An arbitrary starting assumption, not a description of any real group.',
+        'Assumes a strong response to physical and broad performance, and large outward expression. Family-oriented norms make crude or cringe humour less welcome. Thin knowledge of Japan-local context. Arbitrary initial values.',
     },
   },
   venue: {

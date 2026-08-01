@@ -4,7 +4,7 @@ import { audiencePresetSchema, scriptPresetSchema, venuePresetSchema } from '../
 import { generateAudience, seatColumns } from '../simulation/generate/generateAudience'
 import { INITIAL_VENUE_STATE } from '../simulation/generate/initialState'
 import { instantiateVenue } from '../simulation/generate/instantiateVenue'
-import { AUDIENCE_PRESETS, findAudiencePreset } from '../simulation/presets/audiencePresets'
+import { AUDIENCE_TYPE_PRESETS, findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { findVenuePreset, VENUE_PRESETS } from '../simulation/presets/venuePresets'
 import type {
   AudienceAgent,
@@ -93,7 +93,7 @@ const UNIFORM_PRESET: AudiencePreset = {
 
 /** 実プリセット（sd > 0）。存在しなければテスト自体を失敗させる */
 function generalPreset(): AudiencePreset {
-  const preset = findAudiencePreset('aud_general_theater')
+  const preset = findAudienceTypePreset('aud_general_theater')
   if (preset === undefined) throw new Error('aud_general_theater が見つかりません')
   return preset
 }
@@ -361,7 +361,7 @@ describe('generateAudience: 既知解（golden vector）と多様性', () => {
 
 describe('generateAudience: 実プリセットの値域', () => {
   it('数値 trait がすべて [0,1] に収まる（clamp。A21）', () => {
-    for (const preset of AUDIENCE_PRESETS) {
+    for (const preset of AUDIENCE_TYPE_PRESETS) {
       const agents = generateAudience({
         seed: 2026,
         preset,
@@ -406,12 +406,12 @@ describe('generateAudience: 実プリセットの値域', () => {
 describe('presets: スキーマ適合と一意性', () => {
   it('観客プリセットは 8 種以上で、すべて audiencePresetSchema に適合する', () => {
     // 国別プリセット追加で件数は増えうる（DV34）。下限と全件適合を見る。
-    expect(AUDIENCE_PRESETS.length).toBeGreaterThanOrEqual(8)
-    for (const preset of AUDIENCE_PRESETS) {
+    expect(AUDIENCE_TYPE_PRESETS.length).toBeGreaterThanOrEqual(8)
+    for (const preset of AUDIENCE_TYPE_PRESETS) {
       const result = audiencePresetSchema.safeParse(preset)
       expect(result.success, `${preset.id}: ${JSON.stringify(result.error?.issues)}`).toBe(true)
     }
-    expect(new Set(AUDIENCE_PRESETS.map((p) => p.id)).size).toBe(AUDIENCE_PRESETS.length)
+    expect(new Set(AUDIENCE_TYPE_PRESETS.map((p) => p.id)).size).toBe(AUDIENCE_TYPE_PRESETS.length)
   })
 
   it('会場プリセットは 6 種で、すべて venuePresetSchema に適合する', () => {
@@ -425,7 +425,7 @@ describe('presets: スキーマ適合と一意性', () => {
   })
 
   it('JSON 往復（stringify → parse）で改変なくスキーマに適合する（直列化形式の確定）', () => {
-    for (const preset of AUDIENCE_PRESETS) {
+    for (const preset of AUDIENCE_TYPE_PRESETS) {
       const roundTripped: unknown = JSON.parse(JSON.stringify(preset))
       const result = audiencePresetSchema.safeParse(roundTripped)
       expect(result.success).toBe(true)
@@ -440,10 +440,10 @@ describe('presets: スキーマ適合と一意性', () => {
     }
   })
 
-  it('findAudiencePreset / findVenuePreset は未知 id に undefined を返す', () => {
-    expect(findAudiencePreset('aud_unknown')).toBeUndefined()
+  it('findAudienceTypePreset / findVenuePreset は未知 id に undefined を返す', () => {
+    expect(findAudienceTypePreset('aud_unknown')).toBeUndefined()
     expect(findVenuePreset('ven_unknown')).toBeUndefined()
-    expect(findAudiencePreset('aud_general_theater')?.name).toBe('一般劇場客')
+    expect(findAudienceTypePreset('aud_general_theater')?.name).toBe('一般劇場客')
     expect(findVenuePreset('ven_large_hall')?.traits.capacity).toBe(300)
   })
 })

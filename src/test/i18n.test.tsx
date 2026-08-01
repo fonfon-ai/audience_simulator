@@ -19,8 +19,9 @@ import {
 } from '../i18n/localeStorage'
 import { scriptPresetLanguage, scriptPresetsForLocale } from '../features/setup/scriptPresetLocale'
 import { SCRIPT_PRESETS } from '../simulation/presets/scriptPresets'
-import { audiencePresetDisplay, venuePresetDisplay } from '../features/setup/presetDisplay'
-import { AUDIENCE_PRESETS } from '../simulation/presets/audiencePresets'
+import { audiencePresetDisplay, regionPresetDisplay, venuePresetDisplay } from '../features/setup/presetDisplay'
+import { AUDIENCE_TYPE_PRESETS } from '../simulation/presets/audiencePresets'
+import { REGION_PRESETS } from '../simulation/presets/regionPresets'
 import { VENUE_PRESETS } from '../simulation/presets/venuePresets'
 import { ConfigProvider } from '../app/store/configStore'
 import { LocaleProvider } from '../i18n/locale'
@@ -320,11 +321,11 @@ function renderRunConditions(locale: Locale) {
 describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）', () => {
   it('全観客プリセット・全会場プリセットに ja/en 両方の辞書エントリがある', () => {
     // 件数は増えうる（国別プリセット追加等）。ここでは「登録簿の全件に辞書がある」ことを見る。
-    expect(AUDIENCE_PRESETS.length).toBeGreaterThanOrEqual(8)
+    expect(AUDIENCE_TYPE_PRESETS.length).toBeGreaterThanOrEqual(8)
     expect(VENUE_PRESETS).toHaveLength(6)
     for (const locale of LOCALES) {
       const t = dictionaries[locale]
-      for (const preset of AUDIENCE_PRESETS) {
+      for (const preset of AUDIENCE_TYPE_PRESETS) {
         const entry = audiencePresetDisplay(t, preset.id)
         expect(entry.name, `${locale}/${preset.id}`).not.toBe(preset.id)
         expect(entry.description, `${locale}/${preset.id}`).not.toBe('')
@@ -340,18 +341,26 @@ describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）',
   it('辞書の観客/会場エントリ数が実プリセット数と一致する（手書きキー一覧の追随漏れ検出）', () => {
     for (const locale of LOCALES) {
       const t = dictionaries[locale]
-      expect(Object.keys(t.presets.audience)).toHaveLength(AUDIENCE_PRESETS.length)
+      expect(Object.keys(t.presets.audience)).toHaveLength(AUDIENCE_TYPE_PRESETS.length)
+      expect(Object.keys(t.presets.region)).toHaveLength(REGION_PRESETS.length)
       expect(Object.keys(t.presets.venue)).toHaveLength(VENUE_PRESETS.length)
     }
   })
 
   it('en の観客・会場プリセット名/説明（全件）に日本語が残っていない', () => {
     const leaked = [
-      ...AUDIENCE_PRESETS.flatMap((preset) => {
+      ...AUDIENCE_TYPE_PRESETS.flatMap((preset) => {
         const entry = audiencePresetDisplay(dictionaries.en, preset.id)
         return [
           { path: `presets.audience.${preset.id}.name`, value: entry.name },
           { path: `presets.audience.${preset.id}.description`, value: entry.description },
+        ]
+      }),
+      ...REGION_PRESETS.flatMap((preset) => {
+        const entry = regionPresetDisplay(dictionaries.en, preset.id)
+        return [
+          { path: `presets.region.${preset.id}.name`, value: entry.name },
+          { path: `presets.region.${preset.id}.description`, value: entry.description },
         ]
       }),
       ...VENUE_PRESETS.flatMap((preset) => {
@@ -393,7 +402,7 @@ describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）',
 
   it('en 選択時、観客・会場プリセットの選択肢がすべて英語（日本語の混入なし）', () => {
     renderRunConditions('en')
-    const audience = screen.getByRole('combobox', { name: /Audience preset/ })
+    const audience = screen.getByRole('combobox', { name: /Audience type/ })
     const venue = screen.getByRole('combobox', { name: /Venue preset/ })
     for (const option of [
       ...within(audience).getAllByRole('option'),

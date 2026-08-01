@@ -9,13 +9,13 @@ function initial(): ConfigState {
 }
 
 describe('configReducer', () => {
-  it('setSeed / setAudiencePreset / setVenuePreset を反映する', () => {
+  it('setSeed / setAudienceTypePreset / setVenuePreset を反映する', () => {
     let s = initial()
     s = configReducer(s, { type: 'setSeed', seed: 777 })
-    s = configReducer(s, { type: 'setAudiencePreset', presetId: 'aud_light' })
+    s = configReducer(s, { type: 'setAudienceTypePreset', presetId: 'aud_light' })
     s = configReducer(s, { type: 'setVenuePreset', presetId: 'ven_small_warm' })
     expect(s.config.seed).toBe(777)
-    expect(s.config.audienceSpec.presetId).toBe('aud_light')
+    expect(s.config.audienceSpec.typePresetId).toBe('aud_light')
     expect(s.config.venuePresetId).toBe('ven_small_warm')
   })
 

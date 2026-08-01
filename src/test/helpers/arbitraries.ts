@@ -23,7 +23,7 @@ import type {
   ScriptEvent,
   SimulationConfig,
 } from '../../simulation/models/types'
-import { AUDIENCE_PRESETS } from '../../simulation/presets/audiencePresets'
+import { AUDIENCE_TYPE_PRESETS } from '../../simulation/presets/audiencePresets'
 import { VENUE_PRESETS } from '../../simulation/presets/venuePresets'
 
 const EVENT_TYPES: readonly EventType[] = [
@@ -174,7 +174,7 @@ export const arbScript: fc.Arbitrary<Script> = fc
       .map((parts) => assembleScript(nPerf, nEvt, parts.format, parts)),
   )
 
-const AUDIENCE_IDS = AUDIENCE_PRESETS.map((preset) => preset.id)
+const AUDIENCE_IDS = AUDIENCE_TYPE_PRESETS.map((preset) => preset.id)
 const VENUE_IDS = VENUE_PRESETS.map((venue) => venue.id)
 
 /** 合法 SimulationConfig の arbitrary（presetId/venueId は実在・解決して実行できる）。 */
@@ -193,7 +193,7 @@ export function makeConfigArb(opts: { sizeMin?: number; sizeMax?: number } = {})
       schemaVersion: 1 as const,
       seed: r.seed,
       script: r.script,
-      audienceSpec: { presetId: r.presetId, size: r.size },
+      audienceSpec: { typePresetId: r.presetId, regionPresetId: 'rgn_jp', size: r.size },
       venuePresetId: r.venuePresetId,
       tickSeconds: 0.25 as const,
     }))

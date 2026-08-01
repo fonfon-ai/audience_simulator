@@ -25,19 +25,22 @@ import {
   type PairedMetricComparison,
   type RunCondition,
 } from '../../simulation/monteCarlo'
-import { findAudiencePreset } from '../../simulation/presets/audiencePresets'
+import { findAudienceTypePreset } from '../../simulation/presets/audiencePresets'
+import { findRegionPreset } from '../../simulation/presets/regionPresets'
 import { findVenuePreset } from '../../simulation/presets/venuePresets'
 import { resolveCoefficients } from '../../simulation/playback'
 import { deriveRunSeed } from '../../simulation/rng/rng'
 import { runSimulation } from '../../simulation/runSimulation'
 import { activeDict } from '../../i18n/activeLocale'
-import { audiencePresetDisplay, venuePresetDisplay } from '../setup/presetDisplay'
+import { audiencePresetDisplay, regionPresetDisplay, venuePresetDisplay } from '../setup/presetDisplay'
 
 /** 条件の人間可読サマリ（A/B 表示・条件変更検知の表示用） */
 export interface ConditionSummary {
   scriptTitle: string
-  audiencePresetId: string
+  audienceTypePresetId: string
+  audienceRegionPresetId: string
   audienceName: string
+  audienceRegionName: string
   audienceSize: number
   venuePresetId: string
   venueName: string
@@ -50,9 +53,19 @@ export type ResolveConditionResult =
 
 /** SimulationConfig を RunCondition（プリセット解決済み）に変換する。 */
 export function resolveRunCondition(config: SimulationConfig): ResolveConditionResult {
-  const audiencePreset = findAudiencePreset(config.audienceSpec.presetId)
-  if (audiencePreset === undefined) {
-    return { ok: false, error: activeDict().monteCarlo.errors.unknownAudiencePreset(config.audienceSpec.presetId) }
+  const audienceTypePreset = findAudienceTypePreset(config.audienceSpec.typePresetId)
+  if (audienceTypePreset === undefined) {
+    return {
+      ok: false,
+      error: activeDict().monteCarlo.errors.unknownAudiencePreset(config.audienceSpec.typePresetId),
+    }
+  }
+  const audienceRegionPreset = findRegionPreset(config.audienceSpec.regionPresetId)
+  if (audienceRegionPreset === undefined) {
+    return {
+      ok: false,
+      error: activeDict().monteCarlo.errors.unknownAudiencePreset(config.audienceSpec.regionPresetId),
+    }
   }
   const venuePreset = findVenuePreset(config.venuePresetId)
   if (venuePreset === undefined) {
@@ -64,7 +77,8 @@ export function resolveRunCondition(config: SimulationConfig): ResolveConditionR
     coeff,
     condition: {
       script: config.script,
-      audiencePreset,
+      audienceTypePreset,
+      audienceRegionPreset,
       audienceSize: config.audienceSpec.size,
       venuePreset,
       coeff,
@@ -82,8 +96,13 @@ export function summarizeCondition(condition: RunCondition): ConditionSummary {
   const t = activeDict()
   return {
     scriptTitle: condition.script.title,
-    audiencePresetId: condition.audiencePreset.id,
-    audienceName: audiencePresetDisplay(t, condition.audiencePreset.id).name,
+    audienceTypePresetId: condition.audienceTypePreset.id,
+    audienceRegionPresetId: condition.audienceRegionPreset?.id ?? '',
+    audienceName: audiencePresetDisplay(t, condition.audienceTypePreset.id).name,
+    audienceRegionName:
+      condition.audienceRegionPreset === null
+        ? ''
+        : regionPresetDisplay(t, condition.audienceRegionPreset.id).name,
     audienceSize: condition.audienceSize,
     venuePresetId: condition.venuePreset.id,
     venueName: venuePresetDisplay(t, condition.venuePreset.id).name,
@@ -110,7 +129,8 @@ export function conditionDigest(condition: RunCondition): string {
   return fnv1aHex(
     JSON.stringify({
       script: condition.script,
-      audiencePresetId: condition.audiencePreset.id,
+      audienceTypePresetId: condition.audienceTypePreset.id,
+      audienceRegionPresetId: condition.audienceRegionPreset?.id ?? '',
       audienceSize: condition.audienceSize,
       venuePresetId: condition.venuePreset.id,
       coeff: condition.coeff,

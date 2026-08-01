@@ -23,6 +23,10 @@ export function audiencePresetDisplay(t: Dictionary, id: string): PresetDisplayT
   return lookup(t.presets.audience as Record<string, PresetDisplayText>, id)
 }
 
+export function regionPresetDisplay(t: Dictionary, id: string): PresetDisplayText {
+  return lookup(t.presets.region as Record<string, PresetDisplayText>, id)
+}
+
 export function venuePresetDisplay(t: Dictionary, id: string): PresetDisplayText {
   return lookup(t.presets.venue as Record<string, PresetDisplayText>, id)
 }

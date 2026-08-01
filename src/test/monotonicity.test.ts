@@ -9,7 +9,7 @@ import { defaultCoefficients } from '../simulation/models/coefficients'
 import type { AudienceAgent, AudiencePreset, VenueTraits } from '../simulation/models/types'
 import { evaluateReaction } from '../simulation/pipeline/evaluateReaction'
 import { createRng, RNG_STREAMS } from '../simulation/rng/rng'
-import { findAudiencePreset } from '../simulation/presets/audiencePresets'
+import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { makeEvent, makeVenueState } from './helpers/pipelineFixtures'
 
 const SEEDS = Array.from({ length: 32 }, (_, i) => i)
@@ -24,7 +24,7 @@ const VENUE_TRAITS: VenueTraits = {
 const ROW_COUNT = Math.ceil(VENUE_TRAITS.capacity / seatColumns(VENUE_TRAITS.capacity))
 
 function generalPreset(): AudiencePreset {
-  const preset = findAudiencePreset('aud_general_theater')
+  const preset = findAudienceTypePreset('aud_general_theater')
   if (preset === undefined) throw new Error('aud_general_theater が見つかりません')
   return preset
 }

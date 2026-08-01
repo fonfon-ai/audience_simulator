@@ -14,19 +14,20 @@ import type {
 } from '../simulation/models/types'
 import { runSimulation } from '../simulation/runSimulation'
 import { deriveRunSeed } from '../simulation/rng/rng'
-import { findAudiencePreset } from '../simulation/presets/audiencePresets'
+import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { SCRIPT_PRESET_RUSUBAN } from '../simulation/presets/scriptPresets'
 import { findVenuePreset } from '../simulation/presets/venuePresets'
 
 const SCRIPT = SCRIPT_PRESET_RUSUBAN.script
 
 function condition(overrides: Partial<RunCondition> = {}): RunCondition {
-  const audiencePreset = findAudiencePreset('aud_general_theater')
+  const audiencePreset = findAudienceTypePreset('aud_general_theater')
   const venuePreset = findVenuePreset('ven_large_hall')
   if (!audiencePreset || !venuePreset) throw new Error('preset missing')
   return {
     script: SCRIPT,
-    audiencePreset,
+    audienceTypePreset: audiencePreset,
+    audienceRegionPreset: null,
     audienceSize: 20,
     venuePreset,
     coeff: defaultCoefficients,
@@ -134,7 +135,8 @@ function resultWith(scriptMetrics: ScriptMetrics, eventMetrics: EventMetrics[]):
     config: {
       seed: 0,
       scriptId: 's',
-      audiencePresetId: 'a',
+      audienceTypePresetId: 'a',
+      audienceRegionPresetId: 'r',
       venuePresetId: 'v',
       audienceSize: 0,
       coefficientsHash: 'h',
@@ -234,11 +236,11 @@ describe('I7: Monte Carlo の状態分離（参照・値ともに不変）', () 
     const cfg = condition()
     const scriptSnapshot = structuredClone(cfg.script)
     const coeffSnapshot = structuredClone(cfg.coeff)
-    const audienceSnapshot = structuredClone(cfg.audiencePreset)
+    const audienceSnapshot = structuredClone(cfg.audienceTypePreset)
     const venueSnapshot = structuredClone(cfg.venuePreset)
     const scriptRef = cfg.script
     const coeffRef = cfg.coeff
-    const audienceRef = cfg.audiencePreset
+    const audienceRef = cfg.audienceTypePreset
     const venueRef = cfg.venuePreset
 
     runMonteCarlo({ ...cfg, runs: 5, baseSeed: 3 })
@@ -247,18 +249,18 @@ describe('I7: Monte Carlo の状態分離（参照・値ともに不変）', () 
     // 値: 共有 config は書き換えられていない
     expect(cfg.script).toEqual(scriptSnapshot)
     expect(cfg.coeff).toEqual(coeffSnapshot)
-    expect(cfg.audiencePreset).toEqual(audienceSnapshot)
+    expect(cfg.audienceTypePreset).toEqual(audienceSnapshot)
     expect(cfg.venuePreset).toEqual(venueSnapshot)
     // 参照: 同一オブジェクト（差し替えられていない）
     expect(cfg.script).toBe(scriptRef)
     expect(cfg.coeff).toBe(coeffRef)
-    expect(cfg.audiencePreset).toBe(audienceRef)
+    expect(cfg.audienceTypePreset).toBe(audienceRef)
     expect(cfg.venuePreset).toBe(venueRef)
     // 非凍結: structuredClone 分離なので呼び出し側は freeze されない
     expect(Object.isFrozen(cfg.script)).toBe(false)
     expect(Object.isFrozen(cfg.coeff)).toBe(false)
     expect(Object.isFrozen(cfg.script.events)).toBe(false)
-    expect(Object.isFrozen(cfg.audiencePreset)).toBe(false)
+    expect(Object.isFrozen(cfg.audienceTypePreset)).toBe(false)
     expect(Object.isFrozen(cfg.venuePreset)).toBe(false)
   })
 })

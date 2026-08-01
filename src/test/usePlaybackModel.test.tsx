@@ -109,7 +109,7 @@ describe('usePlaybackModel', () => {
   it('未知プリセットは error として表示される', async () => {
     installClient()
     const config = makeDefaultConfig('ja')
-    config.audienceSpec.presetId = 'aud_nope'
+    config.audienceSpec.typePresetId = 'aud_nope'
     render(<Probe config={config} />)
     await waitFor(() => expect(screen.getByTestId('error')).toHaveTextContent('aud_nope'))
     expect(screen.getByTestId('computing')).toHaveTextContent('false')
