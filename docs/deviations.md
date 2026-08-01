@@ -1090,3 +1090,105 @@ DV29 で挙げた `expr.bias` / `gain` の校正と `amusedThreshold` の再設�
 design_review レベルの検討が要る。今回の DV37 は分類の誤りだけを直したもので、
 「amusementRate が 0% なのに表出がある」逆転現象は**未解消のまま**である。
 
+---
+
+## DV38: 観客プリセットの 2 軸化 — 「担当フィールドの完全分離」は成立しない
+
+Status: **段階 1 完了 / 段階 2〜4 進行中**
+
+### 経緯
+
+観客プリセット 13 種を「観客タイプ 8 種」×「国・言語圏 5 種」の 2 軸に分けるにあたり、
+当初は**案A（2 つのプリセットが担当するフィールドを完全に分離する）**を検討した。
+`RegionPreset` が culturalDependency 関連（`knowledgeProfile.subculture` 等）を、
+`AudienceTypePreset` がそれ以外を持ち、重複が無いことを検証で保証する案である。
+
+### 検証結果: 案A は成立しない
+
+基準分布（`baseParams()` = `aud_general_theater`）からの差分を葉フィールド単位で
+機械的に数えた。
+
+```
+全葉フィールド数        36
+タイプ側 8 種が触る葉    33
+国側 5 種が触る葉        17
+両方が触る葉            17   ← 衝突率 100%
+国側のみが触る葉          0
+```
+
+**国側が主張する 17 葉は 17 葉すべてがタイプ側と衝突**していた。指示にあった
+`knowledgeProfile.subculture` 単独で見ても、8 種中 4 種（若年ヘビー・ライト層・
+言葉遊び好き・不条理好き）が既にそのフィールドで自己定義している。
+
+案A を強行すると、国に譲った側のタイプ定義が失われる:
+
+| プリセット | 失う | 残る | 影響 |
+| --- | --- | --- | --- |
+| 共感ネタ好き | relatability, aggression, embarrassment, offenseSensitivity | empathy のみ | 定義が消滅 |
+| 言葉遊び好き | wordplay, physicality, knowledgeProfile 全 3 | comprehensionSpeed, incongruity | 定義が消滅 |
+| 演者ファン | expressiveness, inhibition, genrePreferences 全 5 | conformity, performerFamiliarity | 重度 |
+| ライト層 | wordplay, physicality, relatability, absurdity, knowledgeProfile 全 3 | comedyExposure, comprehensionSpeed, performerFamiliarity | 重度 |
+| 不条理好き | absurdity, relatability, subculture, wordSense | incongruity, novelty, noveltySeeking | 中 |
+| 若年ヘビー | absurdity, knowledgeProfile 全 3 | 12 | 軽 |
+| 疲労した平日夜 | expressiveness | 7 | 軽 |
+
+**8 種のうち 5 種が実質的に定義を失う。** 「アメリカの言葉遊び好き」を作りたいのに
+言葉遊び好きから wordplay と wordSense を取り上げることになり、組み合わせの意味自体が
+失われる。さらに国が `subculture` を絶対値で持つため「日本 × ライト層」と
+「日本 × 言葉遊び好き」の文脈知識が同値になり、**DV35 で確認したタイプ側の理解率差が消える**。
+
+### 採用: 案B（差分方式）
+
+`RegionPreset` は絶対分布ではなく差分（`deltaMean`、任意で `sdScale`）を持つ。
+
+```
+合成後 mean = clamp01(type.mean + region.deltaMean)
+合成後 sd   = type.sd × region.sdScale
+```
+
+担当の分離そのものが不要になり、両軸が必ず寄与する。
+例: 「アメリカ × 言葉遊び好き」= wordplay 0.9（タイプ）+ (−0.10)（国）= 0.80。
+
+`ageBand` / `gender` だけは国側の対象外とした。カテゴリ重みへの差分は正規化を伴い
+意味が定まらず、かつ既存の国別 5 種はどれもこの 2 つを触っていない
+（この 2 フィールドに限っては担当の分離が実際に成立している）。
+
+### 段階 1 で入れたもの
+
+- 型: `DistributionDelta` / `DeltaOf<T>` / `RegionPresetDeltas` / `RegionPreset`
+  （`RegionPresetDeltas` は `AudiencePresetParams` から機械的に導出し、キー空間のずれを
+  型で防いでいる）
+- 合成器: `composeAudienceParams(type, region?)`（純関数・入力非破壊）
+- 国別差分 5 種: `src/simulation/presets/regionPresets.ts`。値は DV34/DV35 の絶対値
+  プリセットから基準分布との差を機械的に取ったもので、
+  **`composeAudienceParams(一般劇場客, 各国)` が旧プリセットを再現する**（テストで表明）
+- `LEGACY_REGION_PRESET_IDS`: 旧 id → 新 id の対応表（段階 3 の移行処理で使う）
+
+UI・スキーマ・`generateAudience` は未変更で、`AUDIENCE_PRESETS` も 13 種のまま。
+
+### 段階 1 で判明した制限: 境界での飽和
+
+加算モデルのため、既に端に寄ったタイプに同じ方向の国差分を重ねると clamp(0,1) で
+頭打ちになる。40 通り全フィールドを走査したところ **7 か所**で発生した。
+
+| 組み合わせ | フィールド | 素の値 |
+| --- | --- | --- |
+| 不条理好き × イギリス | humorPreferences.absurdity | 0.90 + 0.30 = 1.20 |
+| 若年ヘビー × 日本 | knowledgeProfile.subculture | 0.75 + 0.45 = 1.20 |
+| 不条理好き × 日本 | knowledgeProfile.subculture | 0.70 + 0.45 = 1.15 |
+| 言葉遊び好き × 中国 | humorPreferences.wordplay | 0.90 + 0.20 = 1.10 |
+| 不条理好き × インド | humorPreferences.absurdity | 0.90 + 0.15 = 1.05 |
+| 共感ネタ好き × アメリカ | humorPreferences.relatability | 0.90 + 0.15 = 1.05 |
+| 言葉遊び好き × 日本 | knowledgeProfile.wordSense | 0.85 + 0.20 = 1.05 |
+
+いずれも意味としては妥当（「不条理好き × イギリス」＝不条理嗜好が振り切れた観客）だが、
+**その点では国どうしの差が理論値より圧縮される**。単調性は非厳密（≥）では保たれており、
+`subculture` の日本↔インド差はどのタイプでも 0.3 以上残ることをテストで確認している。
+
+飽和箇所は `src/test/composeAudience.test.ts` で**明示的な一覧として固定**してあり、
+値を動かして新たな飽和が出れば失敗する。
+
+解消したい場合の選択肢（今回は採らない）: (a) 端に寄ったタイプ側の値を緩める、
+(b) 残り幅に比例させる合成規則 `mean + delta × (1 − mean)` に変える（ただし
+「+0.45」の意味が変わり、差分の直感的な読み方が失われる）。オーナー判断事項。
+

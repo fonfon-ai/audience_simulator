@@ -552,6 +552,65 @@ export interface AudiencePresetParams {
   attentionStability: NumericDistribution
 }
 
+// ---------------------------------------------------------------------------
+// 観客プリセットの 2 軸化（「観客タイプ」×「国・言語圏」。docs/deviations.md DV38）
+// ---------------------------------------------------------------------------
+//
+// **なぜ差分（案B）なのか**: 当初は「2 つのプリセットが担当するフィールドを完全に
+// 分離する」案A を検討したが、実測の結果**国側 5 種が主張する 17 個の葉フィールドは
+// 17 個すべてがタイプ側 8 種のいずれかと衝突**しており（国側だけが触る葉はゼロ）、
+// 分離は成立しないことが分かった。強行すると「言葉遊び好き」から wordplay と
+// wordSense を、「共感ネタ好き」から relatability / aggression / offenseSensitivity を
+// 取り上げることになり、8 種のうち 5 種が実質的に定義を失う。
+//
+// 差分方式なら担当の分離そのものが不要になり、両軸が必ず寄与する。
+// 例: 「アメリカ × 言葉遊び好き」= wordplay 0.9（タイプ）+ (−0.10)（国）= 0.80。
+// タイプ側の性格を保ったまま国の傾向が乗る。
+
+/**
+ * `NumericDistribution` への差分（国・言語圏プリセットが持つ量）。
+ *
+ * 絶対値ではなく差分にすることで、同じ国プリセットをどのタイプに重ねても
+ * 「その国らしい方向へずらす」意味が保たれる。
+ */
+export interface DistributionDelta {
+  /** mean に加算する量（負可）。合成後に clamp(0,1)。省略時 0 */
+  deltaMean?: number
+  /**
+   * sd に掛ける係数（非負）。省略時 1。
+   * 「その国では個人差が小さい / 大きい」を表す（例: 母語話者の subculture は
+   * 全員が共有しているので分散が小さい）。
+   */
+  sdScale?: number
+}
+
+/** `AudiencePresetParams` の構造を保ったまま、末端を `DistributionDelta` に置き換える */
+export type DeltaOf<T> = T extends NumericDistribution
+  ? DistributionDelta
+  : { [K in keyof T]?: DeltaOf<T[K]> }
+
+/**
+ * 国・言語圏プリセットが持つ差分。
+ *
+ * `ageBand` / `gender` は**対象外**である。カテゴリ重みへの差分は正規化を伴い
+ * 意味が定まらないうえ、既存の国別 5 種はどれもこの 2 つを触っていない
+ * （＝この 2 フィールドに限っては担当の分離が実際に成立している）。
+ * 年齢・性別構成はタイプ側の担当として残す。
+ */
+export type RegionPresetDeltas = {
+  [K in Exclude<keyof AudiencePresetParams, 'ageBand' | 'gender'>]?: DeltaOf<
+    AudiencePresetParams[K]
+  >
+}
+
+/** 国・言語圏プリセット（観客タイプに重ねて使う。単体では観客を生成できない） */
+export interface RegionPreset {
+  id: string
+  name: string
+  description: string
+  deltas: RegionPresetDeltas
+}
+
 export interface AudiencePreset {
   id: string
   name: string
