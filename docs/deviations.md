@@ -161,7 +161,7 @@ Phase 3 感度分析の対象（R10）。R9/R11 の「土台を固めてから�
 | --- | --- |
 | socialContagionShare | 分母は**表出者数**（「表出者のうち contribution>0.5 の比率」の定義どおり。§8 の「分母は観客総数」の一般則の例外。averageLaughIntensity と同扱い） |
 | attentionRate | 1 −（noLaughReason='notAttending' または secondaryReasons に 'notAttending' を含む数）/ size。受動的伝播（notAttending だが表出）も「非注意」に数える |
-| confusionRate / offenseRate | noLaughReason が 'notUnderstood' / 'offended' の比率（reason 分類に一致） |
+| confusionRate / offenseRate | noLaughReason が 'notUnderstood' / 'offended' の比率（reason 分類に一致）。offended は offense ≥ C.metric.offenseFloor を要する（DV37） |
 | setupEfficiency | Σ(joke 系イベントの amusement) / Σ(setup 系イベントの duration)。joke 系 = joke/tsukkomi/callback/reveal/escalation/actOut、setup 系 = setup/premise/exposition。setup 総時間 0 は null |
 | escalationStrength | escalation イベント列（時刻順）の平均 laughIntensity の勾配 (last − first)/(n−1)。escalation が 2 件未満なら null |
 | pacingVariation | roomLaughterLevel の標準偏差（「laugh カーブの分散指標」）。timeline 空は null |
@@ -1015,3 +1015,78 @@ US プリセットも同じだけ理解率が落ちる）。その時点で `cul
    manifest の必須項目・アイコン寸法・相対パス解決・SW の登録経路は
    `src/test/pwa.test.ts` で機械的に検証しているが、
    **インストールバナーが実際に出るかは実機確認が必要**。
+
+---
+
+## DV37: offenseRate が「不快だった比率」ではなく「おかしみがゼロだった比率」を測っていた
+
+Status: **解消済み**（modelVersion 0.4.0 → 0.5.0）
+
+### 何が起きていたか
+
+`noLaughReason` の 'offended' 判定が `offense > amusement` の**相対比較だけ**だった。
+offense の絶対量を問わないため、amusement がほぼ 0 のイベントでは無視できる大きさの
+offense でも常に amusement を上回り、本来 `understoodNotAmused` であるべき反応を
+'offended' が横取りしていた。`classifyNoLaugh` の判定順で 'offended' が
+'fatigued' / 'understoodNotAmused' より前にあることも効いている。
+
+DV29 の主観評価比較の準備中に「留守番のプロ」で発見した
+（`scrp_rusuban_no_pro` × `aud_general_theater` × `ven_small_warm` / 40 人 / seed 12345）:
+
+- `evt_r11`（silence「（間）」、aggression=0, embarrassment=0.1）で **offenseRate 27.5%**
+- 同イベントの offense は max 0.040 / 中央値 0.008（理論上限 0.05）に対し、
+  amusement 中央値は 0.001。実例: `offense 0.031 > amusement 0.017`
+
+全 6 台本を横断すると、offenseRate 上位は「攻撃性が高いイベント」ではなく
+「amusement がほぼゼロのイベント」だった。**aggression=0 の setup 行が offenseRate 25%**
+（`scrp_helpful_waiter` evt_001）になっており、指標の意味が壊れていることが確定した。
+
+### 対処
+
+`metric.offenseFloor = 0.05` を追加し、判定を
+`offense >= offenseFloor && offense > amusement` にした（`isOffended()` に切り出し、
+表出した観客の `secondaryReasons` にも同じ判定を使う。表出の有無で基準を変えない）。
+
+### 0.05 の根拠
+
+全 6 台本 × 観客 4 プリセット × 2 seed × 40 人 = **50,240 反応**で実測した。
+
+1. **経験的な変曲点**: aggression=0 のイベントで 'offended' と判定されていた 266 件が、
+   下限 0.05 で **4 件**まで落ちる（98.5% 除去）。0.03 では 119 件、0.02 では 234 件が
+   残り除去しきれない。一方 0.05〜0.15 の範囲では 4 件で横ばいで、ここが雑音と信号の
+   境目にあたる。残る 4 件は embarrassment=0.5 の題材で、意味のある不快として残すべきもの。
+2. **構造的な根拠**: offense は appraisal に `− C.appr.wOffense × offense`（= −0.6×offense）
+   として入る。offense=0.05 でも appraisal への寄与は 0.03（0〜1 スケール）にすぎず、
+   これ未満はモデル自身の評価にとって数値的に無視できる。主因を名乗る根拠がない。
+3. **コーパスからの根拠**: 本コーパスで非攻撃的な題材が持つ embarrassment は最大 0.2。
+   offenseSensitivity の中央値 0.45 で offense = 0.2×0.45×0.5 = 0.045 < 0.05 となり、
+   「攻撃的でない題材が出しうる上限」のすぐ上に置いた形になる。
+
+現行 'offended' 1,643 件のうち 82.3% が残り、除去されるのは offense が
+p25（0.090）を大きく下回る側だけである。
+
+### 影響範囲
+
+**乱数消費と `laughed` の判定は完全に不変**。`isOffended()` は純関数で RNG を引かず、
+Stage 8 の表出判定より後段の分類にしか関与しない。したがって:
+
+- 不変: `laughed` / `laughIntensity` / `timeline` / `scriptMetrics` / 全 golden テスト
+- 変化: `noLaughReason` / `primaryReason` / `secondaryReasons`、および
+  それに由来する `offenseRate`
+
+これは `src/test/runSimulation.test.ts` の
+「下限は laughed / 乱数消費に影響しない（分類だけが変わる）」で機械的に検証している
+（下限あり／なしの 2 実行で reactions の laughed 列・laughIntensity 列・timeline・
+scriptMetrics が一致し、noLaughReason 列だけが異なることを表明）。
+
+`coefficientsHash` は係数追加と modelVersion 更新の両方で変わる（`5d4a11f0` → 新値）。
+保存済みスロット（`cas:slot:`）は `SimulationConfig` のみを保持し modelVersion を
+含まないため、移行は不要で影響を受けない。
+
+### 残る論点（今回は着手しない）
+
+DV29 で挙げた `expr.bias` / `gain` の校正と `amusedThreshold` の再設定は
+**別件として保留**している。それらはモデルの動特性そのものを変えるため
+design_review レベルの検討が要る。今回の DV37 は分類の誤りだけを直したもので、
+「amusementRate が 0% なのに表出がある」逆転現象は**未解消のまま**である。
+

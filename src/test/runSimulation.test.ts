@@ -130,3 +130,79 @@ describe('runSimulation: 傾向（validation_plan §3）', () => {
     expect(sm.pacingVariation).toBeCloseTo(0.035607066, 9)
   })
 })
+
+describe('offenseRate: 不快の実量を伴う場合だけ立つ（DV37）', () => {
+  /** イベント種別と featureVector を突き合わせるための索引 */
+  const eventById = new Map(SCRIPT.events.map((e) => [e.id, e]))
+
+  it('攻撃性ゼロ・僅かな embarrassment だけの silence では offenseRate が 0 になる', () => {
+    // evt_r11 は「（間）」（aggression=0, embarrassment=0.1）。DV37 以前はここが
+    // offenseRate 27.5% になり、offenseRate が「おかしみがゼロだった比率」を
+    // 測る指標に化けていた実例（docs/deviations.md DV37）。
+    const silence = eventById.get('evt_r11')
+    expect(silence?.eventType).toBe('silence')
+    expect(silence?.featureVector.aggression).toBe(0)
+    expect(silence?.featureVector.embarrassment).toBeLessThanOrEqual(0.1)
+
+    const metrics = run(60).eventMetrics.find((m) => m.eventId === 'evt_r11')
+    expect(metrics?.offenseRate).toBe(0)
+  })
+
+  it('offenseRate が立つイベントは攻撃性か気まずさを実際に持つ', () => {
+    const result = run(60)
+    const withOffense = result.eventMetrics.filter((m) => (m.offenseRate ?? 0) > 0)
+    for (const metric of withOffense) {
+      const f = eventById.get(metric.eventId)?.featureVector
+      expect(f).toBeDefined()
+      // 下限 0.05 を超える offense は aggression か embarrassment のどちらかを要する
+      expect(Math.max(f?.aggression ?? 0, f?.embarrassment ?? 0)).toBeGreaterThan(0.1)
+    }
+  })
+
+  it('負のコントロール: 下限を 0 に戻すと silence の offenseRate が復活する', () => {
+    const audiencePreset = findAudiencePreset('aud_general_theater')
+    const venuePreset = findVenuePreset('ven_large_hall')
+    if (!audiencePreset || !venuePreset) throw new Error('preset missing')
+    const result = runSimulation({
+      seed: 42,
+      script: SCRIPT,
+      audiencePreset,
+      audienceSize: 60,
+      venuePreset,
+      coeff: {
+        ...defaultCoefficients,
+        metric: { ...defaultCoefficients.metric, offenseFloor: 0 },
+      },
+    })
+    const metrics = result.eventMetrics.find((m) => m.eventId === 'evt_r11')
+    expect(metrics?.offenseRate ?? 0).toBeGreaterThan(0)
+  })
+
+  it('下限は laughed / 乱数消費に影響しない（分類だけが変わる）', () => {
+    const audiencePreset = findAudiencePreset('aud_general_theater')
+    const venuePreset = findVenuePreset('ven_large_hall')
+    if (!audiencePreset || !venuePreset) throw new Error('preset missing')
+    const base = { seed: 42, script: SCRIPT, audiencePreset, audienceSize: 60, venuePreset }
+    const withFloor = runSimulation({ ...base, coeff: defaultCoefficients })
+    const withoutFloor = runSimulation({
+      ...base,
+      coeff: {
+        ...defaultCoefficients,
+        metric: { ...defaultCoefficients.metric, offenseFloor: 0 },
+      },
+    })
+    // 表出の有無・強度・タイムラインは完全一致（DV37 は分類のみの変更である証拠）
+    expect(withFloor.reactions.map((r) => r.laughed)).toEqual(
+      withoutFloor.reactions.map((r) => r.laughed),
+    )
+    expect(withFloor.reactions.map((r) => r.laughIntensity)).toEqual(
+      withoutFloor.reactions.map((r) => r.laughIntensity),
+    )
+    expect(withFloor.timeline).toEqual(withoutFloor.timeline)
+    expect(withFloor.scriptMetrics).toEqual(withoutFloor.scriptMetrics)
+    // 変わるのは理由分類だけ
+    expect(withFloor.reactions.map((r) => r.noLaughReason)).not.toEqual(
+      withoutFloor.reactions.map((r) => r.noLaughReason),
+    )
+  })
+})

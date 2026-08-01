@@ -35,8 +35,15 @@
  *   maximumLaughPeak / pacingVariation / endingLift が比率ベースに。laughersFraction は
  *   従来 venueUpdate が使う内部量で、シミュレーション動特性は不変（メトリクス定義のみ変更）。
  *   docs/deviations.md DV17 追記）
+ * - 0.5.0: 非表出理由 'offended' の判定に offense の絶対下限
+ *   metric.offenseFloor = 0.05 を追加。従来は `offense > amusement` の相対比較だけで
+ *   判定していたため、amusement がほぼ 0 のイベントで無視できる大きさの offense でも
+ *   'offended' になり、offenseRate が「不快だった比率」ではなく「おかしみがゼロだった
+ *   比率」を測っていた。乱数消費・laughed の判定は不変で、変わるのは
+ *   noLaughReason / primaryReason / secondaryReasons と、それに由来する
+ *   offenseRate のみ（docs/deviations.md DV37）。
  */
-export const MODEL_VERSION = 'cas-model-0.4.0'
+export const MODEL_VERSION = 'cas-model-0.5.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -289,6 +296,34 @@ export interface MetricCoefficients {
   /** amusementRate の閾値 θ（amusement ≥ θ を「面白かった」とみなす）。恣意的な初期値 */
   amusedThreshold: number
   /**
+   * 非表出理由を 'offended' と判定するための offense の**絶対下限**。
+   * これ未満の offense は「不快が主因」とみなさない（`offense > amusement` だけでは
+   * 判定しない）。
+   *
+   * **なぜ必要か**: 判定は本来 `offense > amusement` の相対比較だけだった。この形だと
+   * amusement がほぼ 0 のイベント（silence の「（間）」や導入の setup 行）で、
+   * 無視できる大きさの offense でも常に amusement を上回ってしまい、
+   * `understoodNotAmused` であるべき反応が 'offended' に横取りされる。
+   * 実測では aggression=0 の setup 行が offenseRate 25%、silence が 27.5% になり、
+   * offenseRate が「不快だった比率」ではなく「おかしみがゼロだった比率」を
+   * 測る指標に化けていた（docs/deviations.md DV37）。
+   *
+   * **0.05 の根拠**（全 6 台本 × 観客 4 プリセット × 2 seed × 40 人 = 50,240 反応で実測）:
+   * 1. aggression=0 のイベントで 'offended' と判定されていた 266 件が、下限 0.05 で
+   *    4 件まで落ちる（98.5% 除去）。0.03 では 119 件が残り、除去しきれない。
+   *    0.05〜0.15 の範囲では 4 件で横ばい＝ここが雑音と信号の境目。残る 4 件は
+   *    embarrassment の高い題材（emb=0.5）で、意味のある不快として残すべきもの。
+   * 2. offense は appraisal に `− C.appr.wOffense × offense`（= −0.6×offense）として
+   *    入る。offense=0.05 でも appraisal への影響は 0.03（0〜1 スケール）にすぎず、
+   *    これ未満はモデル自身の評価にとって数値的に無視できる。主因を名乗る根拠がない。
+   * 3. 本コーパスで非攻撃的な題材が持つ embarrassment は最大 0.2。
+   *    offenseSensitivity の中央値 0.45 で offense = 0.2×0.45×0.5 = 0.045 < 0.05 となり、
+   *    「攻撃的でない題材が出しうる上限」のすぐ上に置いた形になる。
+   *
+   * 恣意的較正値であることは他の係数と同じく変わらない（design_review R10）。
+   */
+  offenseFloor: number
+  /**
    * 「笑いが起きている」とみなす**表出者比率**の閾値（timeline.laughersFraction に対して）。
    * timeToFirstLaugh / laughDensity / sustainedLaughterDuration / longestDrySpell 等の
    * ScriptMetrics 判定に使う（メトリクス専用。シミュレーション動特性には不使用）。
@@ -403,7 +438,7 @@ export const defaultCoefficients: ModelCoefficients = {
     confidenceCouple: 0.2,
     instabilityJitter: 0.05,
   },
-  metric: { amusedThreshold: 0.35, laughThresholdFraction: 0.1 },
+  metric: { amusedThreshold: 0.35, offenseFloor: 0.05, laughThresholdFraction: 0.1 },
 }
 
 // ---------------------------------------------------------------------------

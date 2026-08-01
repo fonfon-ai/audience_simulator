@@ -86,7 +86,11 @@ amusement = (core + relief) × appraisalGate(appraisal)             // 評価が
           × (1 - C.amu.fatigueDamp × S.fatigue)
           × noveltyTerm(F.novelty, T.noveltySeeking)
 ```
-`appraisalGate` は単調増加の飽和関数。offense > amusement のとき評価主因を 'offended' とする。
+`appraisalGate` は単調増加の飽和関数。
+**offense ≥ C.metric.offenseFloor かつ offense > amusement** のとき評価主因を 'offended' とする。
+絶対下限を併せて要求するのは、相対比較だけだと amusement がほぼ 0 のイベント（silence の
+「（間）」等）で無視できる大きさの offense でも成立し、offenseRate が「不快だった比率」ではなく
+「おかしみがゼロだった比率」を測る指標に化けるため（modelVersion 0.5.0 / docs/deviations.md DV37）。
 
 ### Stage 7: 社会的影響（social modulation）
 
@@ -147,7 +151,7 @@ socialContagionContribution = contagionPart / max(laughIntensity, ε)
 | 区別 | 実装上の判定 |
 | --- | --- |
 | 理解できない | Stage 3不成立（notUnderstood） |
-| 理解したが面白くない | understood=true & amusement < θ（understoodNotAmused / offended） |
+| 理解したが面白くない | understood=true & amusement < θ（understoodNotAmused / offended）。offended は offense ≥ C.metric.offenseFloor を併せて要する（DV37） |
 | 面白いが声に出さない | amusement ≥ θ & laughed=false（suppressed） |
 | 周囲につられて笑う | laughed=true & socialContagionContribution > 0.5 |
 
@@ -225,9 +229,11 @@ const defaultCoefficients: ModelCoefficients = {
   state: { fatiguePerEvent: 0.015, /* 各EMA時定数… */ },
   venue: { laughHalfLife: 2.0, warmthTau: 20, permissionTau: 10 },
   performer: { feedbackWindow: 3, maxDeliveryShift: 0.15 },
-  metric: { amusedThreshold: 0.35, laughThresholdFraction: 0.10 }, <!-- fixed: DV17 平均表出強度→表出者比率・0.10 -->
+  metric: { amusedThreshold: 0.35, offenseFloor: 0.05, laughThresholdFraction: 0.10 }, <!-- fixed: DV17 平均表出強度→表出者比率・0.10 / DV37 offenseFloor 追加 -->
 ```
-（注: metric.laughThresholdFraction は「笑いが起きている」とみなす**表出者比率**の閾値。
+（注: metric.offenseFloor は 'offended' 判定に要する offense の絶対下限。0.05 の根拠は
+src/simulation/models/coefficients.ts の MetricCoefficients.offenseFloor と docs/deviations.md DV37。
+注: metric.laughThresholdFraction は「笑いが起きている」とみなす**表出者比率**の閾値。
 S7 で roomLaughThreshold 0.15→0.02、S11/DV17 で表出者比率ベースへ改名・再較正 0.10。docs/deviations.md DV17）
 ```yaml
 };

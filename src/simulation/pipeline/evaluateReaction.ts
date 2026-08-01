@@ -85,6 +85,21 @@ function shortCircuitReaction(
   }
 }
 
+/**
+ * 「不快が主因」とみなせるか（simulation_model.md §3 Stage 8）。
+ *
+ * `offense > amusement` の相対比較**だけ**では、amusement がほぼ 0 のイベント
+ * （silence の「（間）」や導入の setup 行）で無視できる大きさの offense でも成立して
+ * しまい、offenseRate が「おかしみがゼロだった比率」に化ける。絶対下限 `offenseFloor`
+ * を併せて要求することで、不快の実量を伴う場合だけに限定する（DV37。下限値の
+ * 根拠は coefficients.ts の MetricCoefficients.offenseFloor を参照）。
+ *
+ * 表出した観客の secondaryReasons にも同じ判定を使う（表出の有無で基準を変えない）。
+ */
+function isOffended(offense: number, amusement: number, offenseFloor: number): boolean {
+  return offense >= offenseFloor && offense > amusement
+}
+
 /** laughed=false の理由分類（simulation_model.md §3 Stage 8 判定分岐・§4 の 4 区別） */
 function classifyNoLaugh(input: {
   understood: boolean
@@ -92,11 +107,13 @@ function classifyNoLaugh(input: {
   amusementWithoutFatigue: number
   offense: number
   amusedThreshold: number
+  offenseFloor: number
 }): NoLaughReason {
-  const { understood, amusement, amusementWithoutFatigue, offense, amusedThreshold } = input
+  const { understood, amusement, amusementWithoutFatigue, offense, amusedThreshold, offenseFloor } =
+    input
   if (!understood) return 'notUnderstood'
   if (amusement >= amusedThreshold) return 'suppressed'
-  if (offense > amusement) return 'offended'
+  if (isOffended(offense, amusement, offenseFloor)) return 'offended'
   // 疲労減衰がなければ閾値を超えていた場合は疲労が主因
   if (amusementWithoutFatigue >= amusedThreshold) return 'fatigued'
   return 'understoodNotAmused'
@@ -242,6 +259,7 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
         amusementWithoutFatigue: amusement.amusementWithoutFatigue,
         offense: appraisal.offense,
         amusedThreshold: coeff.metric.amusedThreshold,
+        offenseFloor: coeff.metric.offenseFloor,
       })
 
   // 4 つの区別: つられ笑い = laughed かつ社会項の寄与 > 0.5（simulation_model.md §4）
@@ -269,7 +287,10 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
     socialContagionContribution: expression.socialContagionContribution,
     primaryReason,
     secondaryReasons:
-      expression.laughed && appraisal.offense > amusement.amusement ? ['offended'] : [],
+      expression.laughed &&
+      isOffended(appraisal.offense, amusement.amusement, coeff.metric.offenseFloor)
+        ? ['offended']
+        : [],
   }
   if (noLaughReason !== undefined) reaction.noLaughReason = noLaughReason
   return reaction

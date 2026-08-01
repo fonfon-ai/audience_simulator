@@ -739,6 +739,108 @@ describe('evaluateReaction: 理由分類（4 つの区別 + 短絡）', () => {
     }
   })
 
+  // -------------------------------------------------------------------------
+  // offense の絶対下限 metric.offenseFloor（DV37）
+  // -------------------------------------------------------------------------
+  //
+  // 「offense > amusement」だけで判定していた頃は、amusement がほぼ 0 のイベント
+  // （silence の「（間）」等）で無視できる大きさの offense でも 'offended' になり、
+  // offenseRate が「おかしみがゼロだった比率」を測る指標に化けていた。
+
+  /** 攻撃性ゼロ・ごく僅かな embarrassment だけを持つ「不快ではない」イベント */
+  function makeHarmlessContext(coeff = C) {
+    return makeContext({
+      agent: makeAgent({ offenseSensitivity: 0.45 }, { attention: 1 }),
+      venue: makeVenueState({ collectiveAttention: 1 }),
+      event: makeEvent(
+        {},
+        {
+          aggression: 0,
+          embarrassment: 0.1,
+          incongruity: 0,
+          surprise: 0,
+          comprehensibility: 1,
+          absurdity: 0,
+          relatability: 0,
+          wordplay: 0,
+          physicality: 0,
+        },
+      ),
+      coeff,
+    })
+  }
+
+  it('offense が下限未満なら offended と判定しない（amusement をわずかに上回っていても）', () => {
+    const reactions = collectReactions(makeHarmlessContext(), 300)
+    const understoodNotLaughed = reactions.filter((r) => !r.laughed && r.understood)
+    expect(understoodNotLaughed.length).toBeGreaterThan(0)
+
+    // 前提の確認: offense は下限未満だが amusement は上回っている
+    //（＝旧実装なら offended になっていた状況であることを保証する）
+    const wouldHaveBeenOffended = understoodNotLaughed.filter(
+      (r) => r.offense > r.amusement && r.offense < C.metric.offenseFloor,
+    )
+    expect(wouldHaveBeenOffended.length).toBeGreaterThan(0)
+    for (const reaction of wouldHaveBeenOffended) {
+      expect(reaction.noLaughReason).not.toBe('offended')
+    }
+  })
+
+  it('負のコントロール: offenseFloor を 0 に戻すと同じ状況で offended が復活する', () => {
+    // 上のテストが「下限が効いていること」を見ていて、単に offended が出ない条件を
+    // 引いただけではないことを示す（下限以外は完全に同一の入力）。
+    const withoutFloor = {
+      ...C,
+      metric: { ...C.metric, offenseFloor: 0 },
+    }
+    const reactions = collectReactions(makeHarmlessContext(withoutFloor), 300)
+    const offended = reactions.filter((r) => r.noLaughReason === 'offended')
+    expect(offended.length).toBeGreaterThan(0)
+    // 復活した offended はすべて下限未満＝本来 offended であるべきでないもの
+    for (const reaction of offended) {
+      expect(reaction.offense).toBeLessThan(C.metric.offenseFloor)
+    }
+  })
+
+  it('下限以上なら従来どおり offended（下限は不快の実量がある場合を潰さない）', () => {
+    const context = makeContext({
+      agent: makeAgent(
+        {
+          offenseSensitivity: 1,
+          humorPreferences: { ...makeTraits().humorPreferences, aggression: 0 },
+        },
+        { attention: 1 },
+      ),
+      venue: makeVenueState({ collectiveAttention: 1 }),
+      event: makeEvent(
+        {},
+        { aggression: 1, embarrassment: 0.5, incongruity: 0.1, surprise: 0.1, comprehensibility: 1 },
+      ),
+    })
+    const offended = collectReactions(context, 300).filter((r) => r.noLaughReason === 'offended')
+    expect(offended.length).toBeGreaterThan(0)
+    for (const reaction of offended) {
+      expect(reaction.offense).toBeGreaterThanOrEqual(C.metric.offenseFloor)
+    }
+  })
+
+  it('表出した観客の secondaryReasons にも同じ下限が効く（表出の有無で基準を変えない）', () => {
+    const laughed = collectReactions(makeHarmlessContext(), 300).filter((r) => r.laughed)
+    expect(laughed.length).toBeGreaterThan(0)
+    for (const reaction of laughed) {
+      if (reaction.offense < C.metric.offenseFloor) {
+        expect(reaction.secondaryReasons).not.toContain('offended')
+      }
+    }
+    // 負のコントロール: 下限 0 なら同じ観客に 'offended' が付く
+    const withoutFloor = { ...C, metric: { ...C.metric, offenseFloor: 0 } }
+    const laughedNoFloor = collectReactions(makeHarmlessContext(withoutFloor), 300).filter(
+      (r) => r.laughed && r.offense > r.amusement,
+    )
+    expect(laughedNoFloor.length).toBeGreaterThan(0)
+    expect(laughedNoFloor.some((r) => r.secondaryReasons.includes('offended'))).toBe(true)
+  })
+
   it('suppressed: 面白いのに笑わない（強い抑制 × 硬い場）', () => {
     const context = makeContext({
       agent: makeAgent(
