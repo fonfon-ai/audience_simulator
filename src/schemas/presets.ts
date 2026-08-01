@@ -14,6 +14,7 @@ import { z } from 'zod'
 import { idString, unitInterval } from './common'
 import { scriptSchema } from './script'
 import { audiencePresetParamsSchema } from './simulationConfig'
+import { comedyFormatSchema } from './script'
 
 export const audiencePresetSchema = z.strictObject({
   id: idString,
@@ -54,4 +55,73 @@ export const scriptPresetSchema = z.strictObject({
   id: idString,
   name: z.string().min(1).max(100),
   script: scriptSchema,
+})
+
+// ---------------------------------------------------------------------------
+// 国・言語圏プリセット（観客プリセットの 2 軸化。docs/deviations.md DV38）
+// ---------------------------------------------------------------------------
+
+/**
+ * `NumericDistribution` への差分。
+ *
+ * - `deltaMean` は加算量なので符号あり。合成後に clamp(0,1) されるため範囲は [-1,1]。
+ * - `sdScale` は乗算係数なので非負。上限は「基準 sd を 10 倍まで」の仮置きで、
+ *   sd が大きいと clamp により端へ寄る（A21）ため上限自体は安全側の目安にすぎない。
+ *
+ * zod 4 の `z.number()` は NaN / ±Infinity を拒否するため、
+ * `composeAudience.ts` 側の有限性ガードと二重に塞いでいる（レビュー指摘。
+ * `sdScale < 0` だけでは `NaN < 0` が false になり NaN を通してしまう）。
+ */
+export const distributionDeltaSchema = z.strictObject({
+  deltaMean: z.number().min(-1).max(1).optional(),
+  sdScale: z.number().min(0).max(10).optional(),
+})
+
+const humorPreferenceDeltaKeySchema = z.enum([
+  'incongruity',
+  'wordplay',
+  'relatability',
+  'absurdity',
+  'aggression',
+  'embarrassment',
+  'physicality',
+  'novelty',
+])
+
+/**
+ * 国・言語圏が持つ差分。**すべて任意**（触らないフィールドは書かない）。
+ *
+ * `ageBand` / `gender` は含まない。カテゴリ重みへの差分は正規化を伴い意味が定まらず、
+ * 年齢・性別構成はタイプ側の担当とするため（`RegionPresetDeltas` の定義と対）。
+ * `strictObject` なので、それらを書くと検証エラーになる。
+ */
+export const regionPresetDeltasSchema = z.strictObject({
+  comedyExposure: distributionDeltaSchema.optional(),
+  performerFamiliarity: distributionDeltaSchema.optional(),
+  genrePreferences: z.record(comedyFormatSchema, distributionDeltaSchema).optional(),
+  humorPreferences: z.record(humorPreferenceDeltaKeySchema, distributionDeltaSchema).optional(),
+  knowledgeProfile: z
+    .strictObject({
+      general: distributionDeltaSchema.optional(),
+      subculture: distributionDeltaSchema.optional(),
+      wordSense: distributionDeltaSchema.optional(),
+    })
+    .optional(),
+  comprehensionSpeed: distributionDeltaSchema.optional(),
+  noveltySeeking: distributionDeltaSchema.optional(),
+  empathy: distributionDeltaSchema.optional(),
+  conformity: distributionDeltaSchema.optional(),
+  expressiveness: distributionDeltaSchema.optional(),
+  inhibition: distributionDeltaSchema.optional(),
+  offenseSensitivity: distributionDeltaSchema.optional(),
+  fatigueSensitivity: distributionDeltaSchema.optional(),
+  attentionStability: distributionDeltaSchema.optional(),
+})
+
+export const regionPresetSchema = z.strictObject({
+  id: idString,
+  name: z.string().min(1).max(100),
+  description: z.string().min(1).max(500),
+  /** 必須。欠けていると国の寄与が黙って消えるため、任意にはしない（レビュー指摘） */
+  deltas: regionPresetDeltasSchema,
 })

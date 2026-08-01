@@ -21,6 +21,9 @@ export {
 } from './simulationConfig'
 export {
   audiencePresetSchema,
+  distributionDeltaSchema,
+  regionPresetDeltasSchema,
+  regionPresetSchema,
   scriptPresetSchema,
   venuePresetSchema,
   venueTraitsSchema,

@@ -96,6 +96,37 @@ describe('composeAudienceParams: 合成規則', () => {
     ).toThrow(/sdScale/)
   })
 
+  it('NaN / Infinity の差分は投げる（NaN は sdScale < 0 では捕まらない）', () => {
+    const base = typeParams('aud_general_theater')
+    // `NaN < 0` は false なので、下限チェックだけでは NaN がすり抜けて
+    // 観客の trait が NaN のままシミュレーションが走ってしまう
+    expect(() => composeAudienceParams(base, { empathy: { sdScale: NaN } })).toThrow(/sdScale/)
+    expect(() => composeAudienceParams(base, { empathy: { sdScale: Infinity } })).toThrow(/sdScale/)
+    expect(() => composeAudienceParams(base, { empathy: { deltaMean: NaN } })).toThrow(/deltaMean/)
+    expect(() => composeAudienceParams(base, { empathy: { deltaMean: Infinity } })).toThrow(
+      /deltaMean/,
+    )
+    // 有限値は通る（ガードが効きすぎていないこと）
+    expect(() => composeAudienceParams(base, { empathy: { sdScale: 0, deltaMean: -1 } })).not.toThrow()
+  })
+
+  it('国に null を渡しても「国を選ばない」として扱う（永続化のラウンドトリップ対策）', () => {
+    // JSON.stringify は undefined のフィールドを落とし、JSON.parse は null を生む
+    const base = typeParams('aud_light')
+    expect(composeAudienceParams(base, null)).toEqual(base)
+    expect(composeAudienceParams(base, undefined)).toEqual(base)
+  })
+
+  it('deltas を失った RegionPreset は黙って無視せず投げる', () => {
+    const base = typeParams('aud_light')
+    // `{id, name, description}` は差分キーを 1 つも持たないため、素朴に
+    // RegionPresetDeltas とみなすと「国の寄与ゼロ」で正常終了してしまう
+    const brokenShape = { id: 'rgn_x', name: 'x', description: 'x' } as unknown as RegionPreset
+    expect(() => composeAudienceParams(base, brokenShape)).toThrow(/未知のキー/)
+    const nullDeltas = { id: 'rgn_x', name: 'x', description: 'x', deltas: null } as unknown as RegionPreset
+    expect(() => composeAudienceParams(base, nullDeltas)).toThrow(/deltas/)
+  })
+
   it('ageBand / gender は国側の担当外でタイプ側がそのまま残る', () => {
     const base = typeParams('aud_tired_weeknight')
     for (const region of REGION_PRESETS) {
@@ -103,6 +134,62 @@ describe('composeAudienceParams: 合成規則', () => {
       expect(composed.ageBand).toEqual(base.ageBand)
       expect(composed.gender).toEqual(base.gender)
     }
+  })
+
+  it('40 通り全葉が clamp01(type.mean + deltaMean) / type.sd × sdScale に一致する', () => {
+    // 合成規則そのものを 40 通り全葉で固定する。これが無いと、
+    // 「一般劇場客 × 各国 が旧プリセットを再現する」1 本だけが実質的な正解データに
+    // なってしまい（ミューテーション 22 件中 15 件をそのテストが単独でキルしていた）、
+    // 一般劇場客＝基準分布であるがゆえに **他 7 タイプの合成値を固定するものが無い**
+    // という単一障害点ができる。実際、あるフィールドが引数のタイプではなく基準分布を
+    // 読んでしまう変異は旧テストをすり抜けた。
+    for (const { typeId, region } of ALL_COMBOS) {
+      const base = distLeaves(typeParams(typeId))
+      const composed = distLeaves(composeAudienceParams(typeParams(typeId), region))
+      const deltas = deltaLeaves(region.deltas)
+      expect(composed.size, `${typeId} × ${region.id} の葉数`).toBe(base.size) // 葉が落ちていない
+      for (const [path, b] of base) {
+        const got = composed.get(path)
+        const delta = deltas.get(path)
+        const where = `${typeId} × ${region.id} の ${path}`
+        expect(got?.mean, `${where}.mean`).toBeCloseTo(
+          Math.min(1, Math.max(0, b.mean + (delta?.deltaMean ?? 0))),
+          12,
+        )
+        expect(got?.sd, `${where}.sd`).toBeCloseTo(b.sd * (delta?.sdScale ?? 1), 12)
+      }
+    }
+  })
+
+  it('出力は入力とオブジェクトを 1 つも共有しない', () => {
+    // 「純関数である」の書き換え検査は `a.empathy.mean` しか触っておらず、
+    // **ageBand / gender に届いていなかった**（スプレッドを外す変異が生き残った）。
+    // 到達可能な全オブジェクト参照を集合で突き合わせる。
+    const refs = (node: unknown, acc = new Set<object>()): Set<object> => {
+      if (node === null || typeof node !== 'object') return acc
+      acc.add(node as object)
+      for (const v of Object.values(node as Record<string, unknown>)) refs(v, acc)
+      return acc
+    }
+    for (const typeId of TYPE_IDS) {
+      const base = typeParams(typeId)
+      const inputRefs = refs(base)
+      for (const region of [undefined, ...REGION_PRESETS]) {
+        for (const node of refs(composeAudienceParams(base, region))) {
+          expect(inputRefs.has(node), `${typeId} × ${region?.id ?? '国なし'}`).toBe(false)
+        }
+      }
+    }
+  })
+
+  it('min / max はタイプ側の指定がそのまま引き継がれる', () => {
+    // 同梱プリセットは min/max を 1 つも設定していないため、この引き継ぎは
+    // 実データでは一度も通らない（削除しても全テストが通ってしまう）。合成器の
+    // 契約ではあるので、合成用の入力を作って明示的に押さえる。
+    const base = structuredClone(typeParams('aud_general_theater'))
+    base.empathy = { mean: 0.5, sd: 0.2, min: 0.1, max: 0.9 }
+    const composed = composeAudienceParams(base, { empathy: { deltaMean: 0.25, sdScale: 0.5 } })
+    expect(composed.empathy).toEqual({ mean: 0.75, sd: 0.1, min: 0.1, max: 0.9 })
   })
 
   it('純関数である: 入力を書き換えず、同じ入力から等しい出力を返す', () => {
@@ -157,16 +244,41 @@ describe('composeAudienceParams: 8 タイプ × 5 国 = 40 通り', () => {
     expect(new Set(ALL_COMBOS.map((c) => `${c.typeId}/${c.region.id}`)).size).toBe(40)
   })
 
-  it('全組み合わせで mean が 0〜1、sd が正、min/max が保たれる', () => {
+  it('合成器が持つ差分キー一覧が AudiencePresetParams と一致する', () => {
+    // composeAudience.ts の DELTA_FIELD_KEYS は「壊れた入力を弾く」ための実行時集合。
+    // 型（Exclude<keyof AudiencePresetParams, 'ageBand' | 'gender'>）とずれると
+    // 正しい差分を未知キー扱いで弾いてしまうため、機械的に突き合わせる。
+    const fromType = Object.keys(typeParams('aud_general_theater')).filter(
+      (key) => key !== 'ageBand' && key !== 'gender',
+    )
+    // 全 5 国の差分キーは必ずこの集合に含まれる
+    for (const region of REGION_PRESETS) {
+      for (const key of Object.keys(region.deltas)) {
+        expect(fromType, `${region.id} の ${key}`).toContain(key)
+      }
+    }
+    // 未知キーは弾かれる（DELTA_FIELD_KEYS が実際に効いていること）
+    expect(() =>
+      composeAudienceParams(typeParams('aud_general_theater'), {
+        ageBand: {},
+      } as never),
+    ).toThrow(/未知のキー/)
+  })
+
+  it('全組み合わせで sd が正で暴れない', () => {
+    // mean が [0,1] に入ることは表明しない。`clamp01` が mean に対する最後の演算なので
+    // **構成上恒真**であり、実装の最終行を書き写すだけでバグを 1 つも検出しない
+    // （ミューテーションテストでの限界キル数 0）。clamp の効きは
+    // 「deltaMean は加算され、clamp(0,1) される」と「40 通り全葉が式どおり」が見る。
     for (const { typeId, region } of ALL_COMBOS) {
       const composed = composeAudienceParams(typeParams(typeId), region)
       for (const [path, dist] of distLeaves(composed)) {
         const where = `${typeId} × ${region.id} の ${path}`
-        expect(Number.isFinite(dist.mean), where).toBe(true)
-        expect(dist.mean, where).toBeGreaterThanOrEqual(0)
-        expect(dist.mean, where).toBeLessThanOrEqual(1)
+        expect(Number.isFinite(dist.sd), where).toBe(true)
         // sd が 0 になると個人差が消え、集団としての観客の意味が失われる
         expect(dist.sd, where).toBeGreaterThan(0)
+        // 上限は「桁が飛んでいないか」のサニティ。実測最大 0.20 に合わせて締めると
+        // 分布の縁へのフィットになるため、あえて緩いままにしている。
         expect(dist.sd, where).toBeLessThanOrEqual(0.5)
       }
     }
@@ -213,8 +325,43 @@ describe('composeAudienceParams: 8 タイプ × 5 国 = 40 通り', () => {
       'aud_wordplay_lovers × rgn_jp の knowledgeProfile.wordSense', // 0.85 + 0.20 = 1.05
       'aud_young_heavy × rgn_jp の knowledgeProfile.subculture', // 0.75 + 0.45 = 1.20
     ])
-    // 飽和は 40 通り × 全フィールドのうち一握りに留まる（全面的な頭打ちではない）
-    expect(saturated.length).toBeLessThan(10)
+  })
+
+  it('国どうしが同値に潰れる (タイプ, フィールド) は既知のものだけ', () => {
+    // 上の飽和一覧は「clamp で値が丸められたか」しか見ておらず、
+    // **raw がちょうど 1.0 の場合を取りこぼす**（丸められていないので差が出ない）。
+    // だが DV38 が本当に問題にしているのは「国の違いが消えること」なので、
+    // 素の差分が違うのに合成後 mean が一致してしまう組を直接検出する。
+    const collapsed: string[] = []
+    for (const typeId of TYPE_IDS) {
+      const base = distLeaves(typeParams(typeId))
+      for (const path of base.keys()) {
+        const byRegion = REGION_PRESETS.map((region) => ({
+          id: region.id,
+          delta: deltaLeaves(region.deltas).get(path)?.deltaMean ?? 0,
+          mean: distLeaves(composeAudienceParams(typeParams(typeId), region)).get(path)?.mean ?? 0,
+        }))
+        for (let i = 0; i < byRegion.length; i++) {
+          for (let j = i + 1; j < byRegion.length; j++) {
+            const a = byRegion[i]
+            const b = byRegion[j]
+            if (a === undefined || b === undefined) continue
+            // 差分は違うのに合成後が同じ = その点で国が区別できない
+            if (a.delta !== b.delta && Math.abs(a.mean - b.mean) < 1e-12) {
+              collapsed.push(`${typeId} の ${path}: ${a.id} = ${b.id}`)
+            }
+          }
+        }
+      }
+    }
+    expect(collapsed.sort()).toEqual([
+      'aud_absurdity_lovers の humorPreferences.absurdity: rgn_gb = rgn_in',
+      'aud_absurdity_lovers の humorPreferences.absurdity: rgn_us = rgn_gb',
+      'aud_absurdity_lovers の humorPreferences.absurdity: rgn_us = rgn_in',
+      'aud_relatability_lovers の humorPreferences.relatability: rgn_us = rgn_in',
+      'aud_wordplay_lovers の humorPreferences.wordplay: rgn_gb = rgn_cn',
+      'aud_wordplay_lovers の knowledgeProfile.wordSense: rgn_jp = rgn_cn',
+    ])
   })
 })
 
@@ -239,6 +386,14 @@ describe('composeAudienceParams: 単調性（国の差分の符号どおりに�
     // subculture は culturalDependency と対で理解率に効く軸。
     // 「日本 > 中国 > アメリカ = イギリス > インド」という差分の大小関係が、
     // どの観客タイプに重ねても崩れないことを確かめる。
+    //
+    // 注意: 下の**順序連鎖そのものは数学的に導出できる**。前提「δ が降順」と
+    // 実装 `mᵢ = clamp01(t + δᵢ)`（t は全国共通）から、clamp01 が単調非減少なので
+    // mᵢ₋₁ ≥ mᵢ は必ず成立する（200 万件の乱択でも違反 0 を確認）。
+    // つまりこの連鎖が落ちるのは差分の符号が壊れたときだけで、
+    // **検出力を担っているのは最後の head−tail > 0.3**（国差が消えていないこと）。
+    // 連鎖は前提の明示として残す。なお rgn_us と rgn_gb はどちらも −0.2 なので
+    // 厳密不等号にはできない。
     const order = ['rgn_jp', 'rgn_cn', 'rgn_us', 'rgn_gb', 'rgn_in']
     const deltaOf = (regionId: string) => {
       const region = findRegionPreset(regionId)

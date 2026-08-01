@@ -23,17 +23,51 @@ import type {
   RegionPresetDeltas,
 } from '../models/types'
 
-/** 1 つの分布に差分を適用する。差分が無ければ複製だけ返す */
+/**
+ * `RegionPresetDeltas` が取りうるトップレベルキー。
+ * 型（`Exclude<keyof AudiencePresetParams, 'ageBand' | 'gender'>`）と一致していることは
+ * `src/test/composeAudience.test.ts` で機械的に検証している。
+ */
+const DELTA_FIELD_KEYS: ReadonlySet<string> = new Set([
+  'comedyExposure',
+  'performerFamiliarity',
+  'genrePreferences',
+  'humorPreferences',
+  'knowledgeProfile',
+  'comprehensionSpeed',
+  'noveltySeeking',
+  'empathy',
+  'conformity',
+  'expressiveness',
+  'inhibition',
+  'offenseSensitivity',
+  'fatigueSensitivity',
+  'attentionStability',
+])
+
+/**
+ * 1 つの分布に差分を適用する。差分が無ければ複製だけ返す。
+ *
+ * `Number.isFinite` で弾いているのは、`sdScale < 0` だけでは **NaN を捕まえられない**
+ * ため（`NaN < 0` は false）。NaN を通すと `clamp01(NaN)` も NaN のまま抜け、
+ * 観客の trait が NaN になったまま静かにシミュレーションが走ってしまう
+ * （レビューで `agents[0].traits.empathy = NaN` まで到達することを実測）。
+ * `sd: 0` × `sdScale: Infinity` の `0 * Infinity = NaN` も同時に塞いでいる。
+ */
 function applyDelta(
   dist: NumericDistribution,
   delta: DistributionDelta | undefined,
 ): NumericDistribution {
   const sdScale = delta?.sdScale ?? 1
-  if (sdScale < 0) {
-    throw new Error(`sdScale は非負である必要があります: ${String(sdScale)}`)
+  if (!Number.isFinite(sdScale) || sdScale < 0) {
+    throw new Error(`sdScale は非負の有限値である必要があります: ${String(sdScale)}`)
+  }
+  const deltaMean = delta?.deltaMean ?? 0
+  if (!Number.isFinite(deltaMean)) {
+    throw new Error(`deltaMean は有限値である必要があります: ${String(deltaMean)}`)
   }
   const composed: NumericDistribution = {
-    mean: clamp01(dist.mean + (delta?.deltaMean ?? 0)),
+    mean: clamp01(dist.mean + deltaMean),
     sd: dist.sd * sdScale,
   }
   // min / max は国側の担当外（タイプ側の指定をそのまま引き継ぐ）
@@ -55,6 +89,32 @@ function applyGroup<K extends string>(
 }
 
 /**
+ * `RegionPreset` と生の `RegionPresetDeltas` のどちらを渡されても差分を取り出す。
+ *
+ * `'deltas' in region` だけで判別すると、`deltas` を**持たない**（キーごと欠けた）
+ * `RegionPreset` らしきオブジェクトが `RegionPresetDeltas` とみなされ、
+ * `id` / `name` / `description` はどれも差分キーではないので
+ * **国の寄与が黙って消えたまま正常終了してしまう**（レビュー指摘）。
+ * 型を通れば起きないが、永続化から復元した値は型を通っていないため明示的に弾く。
+ */
+function resolveDeltas(region: RegionPreset | RegionPresetDeltas): RegionPresetDeltas {
+  if ('deltas' in region) {
+    const { deltas } = region
+    if (deltas == null || typeof deltas !== 'object') {
+      throw new Error('RegionPreset.deltas が不正です（オブジェクトである必要があります）')
+    }
+    return deltas
+  }
+  // `deltas` が無いなら生の差分オブジェクトのはず。差分キー以外が混ざっていれば
+  // 「deltas を失った RegionPreset」等の壊れた入力なので、黙って無視せず落とす。
+  const unknown = Object.keys(region).filter((key) => !DELTA_FIELD_KEYS.has(key))
+  if (unknown.length > 0) {
+    throw new Error(`RegionPresetDeltas に未知のキーが含まれています: ${unknown.join(', ')}`)
+  }
+  return region
+}
+
+/**
  * 観客タイプの分布に国・言語圏の差分を重ねる。
  *
  * `region` を省略（または差分が空）した場合はタイプ側の複製をそのまま返すため、
@@ -62,10 +122,12 @@ function applyGroup<K extends string>(
  */
 export function composeAudienceParams(
   type: AudiencePresetParams,
-  region?: RegionPreset | RegionPresetDeltas,
+  region?: RegionPreset | RegionPresetDeltas | null,
 ): AudiencePresetParams {
-  const d: RegionPresetDeltas =
-    region === undefined ? {} : 'deltas' in region ? region.deltas : region
+  // `== null` で undefined と null の両方を「国を選ばない」に倒す。
+  // JSON.stringify は undefined のフィールドを落とし、JSON.parse は null を生むため、
+  // 永続化のラウンドトリップを通った値がここに来る（レビュー指摘）。
+  const d: RegionPresetDeltas = region == null ? {} : resolveDeltas(region)
 
   return {
     // カテゴリ重みはタイプ側の担当（国側は触らない。RegionPresetDeltas の定義参照）
