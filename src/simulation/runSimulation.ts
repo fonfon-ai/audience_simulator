@@ -78,7 +78,7 @@ export function runSimulationInternal(input: RunSimulationInput): RunSimulationO
     events: script.events,
     agents,
     audienceTypePresetId: audienceTypePreset.id,
-    audienceRegionPresetId: audienceRegionPreset?.id ?? '',
+    audienceRegionPresetId: audienceRegionPreset?.id ?? null,
     venuePresetId: venuePreset.id,
     audienceSize,
     durationSeconds: script.durationSeconds,

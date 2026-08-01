@@ -36,7 +36,7 @@ export type ConfigAction =
   | { type: 'setFormat'; format: ComedyFormat }
   | { type: 'setDurationSeconds'; durationSeconds: number }
   | { type: 'setAudienceTypePreset'; presetId: string }
-  | { type: 'setAudienceRegionPreset'; presetId: string }
+  | { type: 'setAudienceRegionPreset'; presetId: string | null }
   | { type: 'setAudienceSize'; size: number }
   | { type: 'setVenuePreset'; presetId: string }
   | { type: 'loadScriptPreset'; presetId: string }

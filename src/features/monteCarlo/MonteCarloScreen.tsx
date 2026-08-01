@@ -27,7 +27,11 @@ function SummaryLine({ summary }: { summary: ConditionSummary }): ReactElement {
   const t = useT()
   return (
     <span>
-      {t.monteCarlo.screen.summaryLinePrefix(summary.scriptTitle, summary.audienceName, summary.audienceSize, summary.venueName)}
+      {t.monteCarlo.screen.summaryLinePrefix(summary.scriptTitle,
+        summary.audienceName,
+        summary.audienceRegionName,
+        summary.audienceSize,
+        summary.venueName,)}
       <span className="mono">{summary.coeffHash}</span>
     </span>
   )

@@ -16,7 +16,10 @@ export function RunHeader({
   const { config, modelVersion, warnings } = result
   // 未知の presetId の場合、presetDisplay のフォールバックが id をそのまま返す（従来と同じ表示）
   const audienceName = audiencePresetDisplay(t, config.audienceTypePresetId).name
-  const regionName = regionPresetDisplay(t, config.audienceRegionPresetId).name
+  const regionName =
+    config.audienceRegionPresetId === null
+      ? t.setup.runConditions.regionUnspecifiedLabel
+      : regionPresetDisplay(t, config.audienceRegionPresetId).name
   const venueName = venuePresetDisplay(t, config.venuePresetId).name
 
   return (

@@ -15,22 +15,25 @@
  * | 旧 presetId | 新 typePresetId | 新 regionPresetId |
  * | --- | --- | --- |
  * | `aud_jp_general` 等の国別 5 種 | `aud_general_theater` | 対応する `rgn_*` |
- * | `aud_young_heavy` 等のタイプ 8 種 | そのまま | `rgn_jp` |
- * | 未知の id | そのまま（検証で弾く） | `rgn_jp` |
+ * | `aud_young_heavy` 等のタイプ 8 種 | そのまま | `null`（未指定） |
+ * | 未知の id | そのまま（検証で弾く） | `null`（未指定） |
  *
- * 国別 5 種の移行は**分布を再現する**（`composeAudienceParams(一般劇場客, rgn_X)` が
- * 旧プリセットに一致することをテストで表明済み）。
+ * **どちらの移行も元の分布を完全に再現する**。
+ * - 国別 5 種: `composeAudienceParams(一般劇場客, rgn_X)` が旧プリセットに一致する
+ * - タイプ 8 種: 旧 8 種は「文化を特定しない」設定だったので、
+ *   国を `null`（差分なし）にすればタイプ側の分布がそのまま残る
  *
- * 一方、**タイプ 8 種の移行は分布が変わる**。旧 8 種は「文化を特定しない」設定だったが、
- * 移行先は日本の差分が乗るため、例えば `aud_young_heavy` の
- * `knowledgeProfile.subculture` は 0.75 → clamp01(0.75+0.45) = 1.00 になる。
- * 同梱台本が日本語であることを踏まえたオーナー指示による規則で、
- * **保存済みスロットを開き直すと結果が変わる**点は docs/deviations.md DV38 に記録している。
+ * 当初はタイプ 8 種を `rgn_jp` に寄せていたが、日本の差分（`subculture` +0.45 等）が
+ * 乗って**保存済みスロットを開き直すと理解率が変わり**、product_spec §4 の
+ * 再現性原則に反するため `null` に改めた（docs/deviations.md DV38）。
  */
 import { LEGACY_REGION_PRESET_IDS } from '../simulation/presets/regionPresets'
 
-/** タイプ 8 種を移行するときに割り当てる国（同梱台本が日本語であるため） */
-export const DEFAULT_MIGRATED_REGION_ID = 'rgn_jp'
+/**
+ * タイプ 8 種の移行先の国。`null` = 未指定（文化を特定しない）。
+ * 旧設定の分布をそのまま保つためにこの値でなければならない（再現性原則）。
+ */
+export const MIGRATED_REGION_ID_FOR_LEGACY_TYPE: string | null = null
 
 interface LegacyAudienceSpec {
   presetId: unknown
@@ -55,8 +58,9 @@ export function migrateAudienceSpec(spec: unknown): unknown {
 
   const mappedRegion = LEGACY_REGION_PRESET_IDS[presetId]
   return mappedRegion === undefined
-    ? // タイプ 8 種（および未知の id）。未知はそのまま通し、id の検証で落とす
-      { ...rest, typePresetId: presetId, regionPresetId: DEFAULT_MIGRATED_REGION_ID }
+    ? // タイプ 8 種（および未知の id）。国を付けないので分布はそのまま。
+      // 未知の id はそのまま通し、id の検証で落とす
+      { ...rest, typePresetId: presetId, regionPresetId: MIGRATED_REGION_ID_FOR_LEGACY_TYPE }
     : // 旧・絶対値の国別 5 種は「一般劇場客 × 該当国」へ
       { ...rest, typePresetId: 'aud_general_theater', regionPresetId: mappedRegion }
 }

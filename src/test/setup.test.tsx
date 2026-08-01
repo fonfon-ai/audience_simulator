@@ -44,7 +44,8 @@ describe('Setup 画面（F1〜F4）', () => {
     const audienceType = screen.getByRole('combobox', { name: /観客タイプ/ })
     expect(within(audienceType).getAllByRole('option')).toHaveLength(AUDIENCE_TYPE_PRESETS.length)
     const region = screen.getByRole('combobox', { name: /国・言語圏/ })
-    expect(within(region).getAllByRole('option')).toHaveLength(REGION_PRESETS.length)
+    // 「未指定（文化を特定しない）」＋ 国 5 種（DV38 段階 4）
+    expect(within(region).getAllByRole('option')).toHaveLength(REGION_PRESETS.length + 1)
     const venue = screen.getByRole('combobox', { name: /会場プリセット/ })
     expect(within(venue).getAllByRole('option')).toHaveLength(6)
   })

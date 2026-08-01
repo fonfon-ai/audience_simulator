@@ -38,7 +38,7 @@ import { audiencePresetDisplay, regionPresetDisplay, venuePresetDisplay } from '
 export interface ConditionSummary {
   scriptTitle: string
   audienceTypePresetId: string
-  audienceRegionPresetId: string
+  audienceRegionPresetId: string | null
   audienceName: string
   audienceRegionName: string
   audienceSize: number
@@ -60,11 +60,13 @@ export function resolveRunCondition(config: SimulationConfig): ResolveConditionR
       error: activeDict().monteCarlo.errors.unknownAudiencePreset(config.audienceSpec.typePresetId),
     }
   }
-  const audienceRegionPreset = findRegionPreset(config.audienceSpec.regionPresetId)
+  // null は「未指定（文化を特定しない）」
+  const regionId = config.audienceSpec.regionPresetId
+  const audienceRegionPreset = regionId === null ? null : (findRegionPreset(regionId) ?? undefined)
   if (audienceRegionPreset === undefined) {
     return {
       ok: false,
-      error: activeDict().monteCarlo.errors.unknownAudiencePreset(config.audienceSpec.regionPresetId),
+      error: activeDict().monteCarlo.errors.unknownAudiencePreset(String(regionId)),
     }
   }
   const venuePreset = findVenuePreset(config.venuePresetId)
@@ -97,11 +99,11 @@ export function summarizeCondition(condition: RunCondition): ConditionSummary {
   return {
     scriptTitle: condition.script.title,
     audienceTypePresetId: condition.audienceTypePreset.id,
-    audienceRegionPresetId: condition.audienceRegionPreset?.id ?? '',
+    audienceRegionPresetId: condition.audienceRegionPreset?.id ?? null,
     audienceName: audiencePresetDisplay(t, condition.audienceTypePreset.id).name,
     audienceRegionName:
       condition.audienceRegionPreset === null
-        ? ''
+        ? t.setup.runConditions.regionUnspecifiedLabel
         : regionPresetDisplay(t, condition.audienceRegionPreset.id).name,
     audienceSize: condition.audienceSize,
     venuePresetId: condition.venuePreset.id,
@@ -130,7 +132,7 @@ export function conditionDigest(condition: RunCondition): string {
     JSON.stringify({
       script: condition.script,
       audienceTypePresetId: condition.audienceTypePreset.id,
-      audienceRegionPresetId: condition.audienceRegionPreset?.id ?? '',
+      audienceRegionPresetId: condition.audienceRegionPreset?.id ?? null,
       audienceSize: condition.audienceSize,
       venuePresetId: condition.venuePreset.id,
       coeff: condition.coeff,

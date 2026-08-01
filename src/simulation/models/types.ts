@@ -355,8 +355,12 @@ export interface SimulationConfig {
   audienceSpec: {
     /** 観客タイプ（8 種）。絶対分布を持つ側（docs/deviations.md DV38） */
     typePresetId: string
-    /** 国・言語圏（5 種）。タイプに重ねる差分を持つ側 */
-    regionPresetId: string
+    /**
+     * 国・言語圏（5 種）。タイプに重ねる差分を持つ側。
+     * `null` は「未指定（文化を特定しない）」＝タイプ側の分布をそのまま使う。
+     * 2 軸化前の設定はこの状態に移行され、旧 result が再現される（DV38 段階 3）。
+     */
+    regionPresetId: string | null
     /** 0〜300（docs/assumptions.md A4 / A10） */
     size: number
     overrides?: Partial<AudiencePresetParams>
@@ -374,8 +378,8 @@ export interface SimulationConfigDigest {
   scriptId: string
   /** 観客タイプ側の id（DV38 の 2 軸化で 1 フィールドから分割） */
   audienceTypePresetId: string
-  /** 国・言語圏側の id */
-  audienceRegionPresetId: string
+  /** 国・言語圏側の id。null は「未指定（文化を特定しない）」 */
+  audienceRegionPresetId: string | null
   venuePresetId: string
   audienceSize: number
   /** 使用した係数のハッシュ（docs/simulation_model.md §9 規約） */

@@ -16,8 +16,17 @@ import { defaultScriptPresetForLocale } from './scriptPresetLocale'
 
 /** 既定の観客・会場プリセット ID（存在するものを指す） */
 export const DEFAULT_AUDIENCE_TYPE_PRESET_ID = 'aud_general_theater'
-/** 既定の国・言語圏。同梱台本が日本語であるため日本を既定にする（DV38） */
-export const DEFAULT_REGION_PRESET_ID = 'rgn_jp'
+/**
+ * 既定の国・言語圏。**未指定（null）**にする（DV38 段階 4 の UI 設計判断）。
+ *
+ * 理由:
+ * - 既定の観客タイプ `aud_general_theater` は仕様上「文化を特定しない標準的な劇場客」
+ *   であり、そこに特定国の差分を重ねるのは説明と矛盾する
+ * - 2 軸化前の既定実行と数値が一致する。golden テスト・docs の実測値・DV29 / DV35 の
+ *   基準がすべてこの組み合わせで測られており、既定を動かすとそれらが一斉にずれる
+ * - en ロケールでは英語台本が既定になるため、日本を既定にすると噛み合わない
+ */
+export const DEFAULT_REGION_PRESET_ID: string | null = null
 export const DEFAULT_VENUE_PRESET_ID = 'ven_large_hall'
 export const DEFAULT_AUDIENCE_SIZE = 40
 export const DEFAULT_SEED = 12345

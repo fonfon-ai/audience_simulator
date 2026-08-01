@@ -27,12 +27,18 @@ export function RunConditionsPanel(): ReactElement {
   const { script, audienceSpec, venuePresetId, seed } = config
 
   const audiencePreset = findAudienceTypePreset(audienceSpec.typePresetId)
-  const regionPreset = findRegionPreset(audienceSpec.regionPresetId)
+  // null は「未指定（文化を特定しない）」。差分を重ねない状態を表す（DV38）
+  const regionPreset =
+    audienceSpec.regionPresetId === null ? null : findRegionPreset(audienceSpec.regionPresetId)
   const venuePreset = findVenuePreset(venuePresetId)
   const audienceDescription =
     audiencePreset !== undefined ? audiencePresetDisplay(t, audiencePreset.id).description : ''
   const regionDescription =
-    regionPreset !== undefined ? regionPresetDisplay(t, regionPreset.id).description : ''
+    regionPreset === null
+      ? rc.regionUnspecifiedDesc
+      : regionPreset !== undefined
+        ? regionPresetDisplay(t, regionPreset.id).description
+        : ''
   const venueDescription =
     venuePreset !== undefined ? venuePresetDisplay(t, venuePreset.id).description : ''
 
@@ -145,11 +151,18 @@ export function RunConditionsPanel(): ReactElement {
       )}
 
       <label className="field">
-        <span className="field-label">{rc.audienceRegionPresetLabel(REGION_PRESETS.length)}</span>
+        <span className="field-label">{rc.audienceRegionPresetLabel(REGION_PRESETS.length + 1)}</span>
         <select
-          value={audienceSpec.regionPresetId}
-          onChange={(e) => dispatch({ type: 'setAudienceRegionPreset', presetId: e.target.value })}
+          value={audienceSpec.regionPresetId ?? ''}
+          onChange={(e) =>
+            dispatch({
+              type: 'setAudienceRegionPreset',
+              // 空文字は「未指定」。config 上は null で持つ
+              presetId: e.target.value === '' ? null : e.target.value,
+            })
+          }
         >
+          <option value="">{rc.regionUnspecifiedLabel}</option>
           {REGION_PRESETS.map((p) => (
             <option key={p.id} value={p.id}>
               {regionPresetDisplay(t, p.id).name}
@@ -161,7 +174,7 @@ export function RunConditionsPanel(): ReactElement {
         regionDescription !== '' && <p className="field-desc">{regionDescription}</p>
       ) : (
         <p className="field-warning" role="note">
-          {rc.unknownAudienceRegionPreset(audienceSpec.regionPresetId)}
+          {rc.unknownAudienceRegionPreset(String(audienceSpec.regionPresetId))}
         </p>
       )}
 

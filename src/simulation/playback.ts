@@ -170,9 +170,11 @@ export function resolveBuildInput(
   if (audienceTypePreset === undefined) {
     return { ok: false, error: `未知の観客タイプ: ${config.audienceSpec.typePresetId}` }
   }
-  const audienceRegionPreset = findRegionPreset(config.audienceSpec.regionPresetId)
+  // null は「未指定（文化を特定しない）」。差分を重ねずタイプ側の分布をそのまま使う。
+  const regionId = config.audienceSpec.regionPresetId
+  const audienceRegionPreset = regionId === null ? null : (findRegionPreset(regionId) ?? undefined)
   if (audienceRegionPreset === undefined) {
-    return { ok: false, error: `未知の国・言語圏: ${config.audienceSpec.regionPresetId}` }
+    return { ok: false, error: `未知の国・言語圏: ${String(regionId)}` }
   }
   const venuePreset = findVenuePreset(config.venuePresetId)
   if (venuePreset === undefined) {

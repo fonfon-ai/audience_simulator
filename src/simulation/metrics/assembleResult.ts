@@ -35,7 +35,7 @@ export interface AssembleResultContext {
   events: readonly ScriptEvent[]
   agents: readonly AudienceAgent[]
   audienceTypePresetId: string
-  audienceRegionPresetId: string
+  audienceRegionPresetId: string | null
   venuePresetId: string
   audienceSize: number
   durationSeconds: number

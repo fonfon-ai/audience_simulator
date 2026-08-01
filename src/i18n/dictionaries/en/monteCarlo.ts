@@ -8,8 +8,14 @@ import type { monteCarlo as jaMonteCarlo } from '../ja/monteCarlo'
 export const monteCarlo: typeof jaMonteCarlo = {
   screen: {
     heading: 'Monte Carlo',
-    summaryLinePrefix: (title: string, audienceName: string, size: number, venueName: string): string =>
-      `Script “${title}” / ${audienceName}, ${size} ${size === 1 ? 'person' : 'people'} / ${venueName} / coefficients `,
+    summaryLinePrefix: (
+      title: string,
+      audienceName: string,
+      regionName: string,
+      size: number,
+      venueName: string,
+    ): string =>
+      `Script “${title}” / ${audienceName} × ${regionName}, ${size} ${size === 1 ? 'person' : 'people'} / ${venueName} / coefficients `,
     introPre: 'Rather than a single result, metrics are presented as the ',
     introStrong: 'distribution (spread)',
     introPost:

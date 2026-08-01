@@ -107,8 +107,8 @@ export const simulationConfigSchema = z
       z.strictObject({
         /** 観客タイプ（8 種）。docs/deviations.md DV38 */
         typePresetId: idString,
-        /** 国・言語圏（5 種） */
-        regionPresetId: idString,
+        /** 国・言語圏（5 種）。null は「未指定（文化を特定しない）」 */
+        regionPresetId: idString.nullable(),
         /** 整合性ルール 5。0 は許可（テスト・デモ用、警告表示。A10） */
         size: z.number().int().min(0).max(MAX_AUDIENCE_SIZE),
         overrides: audiencePresetParamsSchema.partial().optional(),

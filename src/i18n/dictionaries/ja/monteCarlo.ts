@@ -8,8 +8,13 @@ import type { MetricInfo } from './results'
 export const monteCarlo = {
   screen: {
     heading: 'Monte Carlo',
-    summaryLinePrefix: (title: string, audienceName: string, size: number, venueName: string): string =>
-      `台本「${title}」/ ${audienceName} ${size} 人 / ${venueName} / 係数 `,
+    summaryLinePrefix: (
+      title: string,
+      audienceName: string,
+      regionName: string,
+      size: number,
+      venueName: string,
+    ): string => `台本「${title}」/ ${audienceName} × ${regionName} ${size} 人 / ${venueName} / 係数 `,
     introPre: '1 つの結果ではなく、seed を変えた多数の実行の',
     introStrong: '分布（ばらつき）',
     introPost: 'として指標を提示します。 条件 A/B は同一 seed 列のペア差分と不確実性の幅で比較します。',

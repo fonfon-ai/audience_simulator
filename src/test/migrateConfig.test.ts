@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
-  DEFAULT_MIGRATED_REGION_ID,
+  MIGRATED_REGION_ID_FOR_LEGACY_TYPE,
   migrateAudienceSpec,
   migrateSimulationConfig,
 } from '../schemas/migrateConfig'
@@ -19,15 +19,31 @@ import {
 import { validateSimulationConfig } from '../schemas'
 import { composeAudienceParams } from '../simulation/presets/composeAudience'
 import {
+  AUDIENCE_TYPE_PRESETS,
+  LEGACY_ABSOLUTE_REGION_PRESETS,
   findAudienceTypePreset,
   findLegacyAbsoluteRegionPreset,
 } from '../simulation/presets/audiencePresets'
+import { runSimulation } from '../simulation/runSimulation'
+import { defaultCoefficients } from '../simulation/models/coefficients'
+import { findVenuePreset } from '../simulation/presets/venuePresets'
 import { LEGACY_REGION_PRESET_IDS, findRegionPreset } from '../simulation/presets/regionPresets'
 import { importConfigJson, exportConfigJson } from '../features/setup/configIo'
 import { loadSlotRaw, saveSlot, type StorageLike } from '../features/setup/storage'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
 import { SCRIPT_PRESET_RUSUBAN } from '../simulation/presets/scriptPresets'
-import type { SimulationConfig } from '../simulation/models/types'
+import type {
+  AudiencePreset,
+  RegionPreset,
+  SimulationConfig,
+  VenuePreset,
+} from '../simulation/models/types'
+
+function requireVenue(id: string): VenuePreset {
+  const venue = findVenuePreset(id)
+  if (!venue) throw new Error(`venue missing: ${id}`)
+  return venue
+}
 
 /** テスト用のメモリ Storage（storage.test.ts と同じ考え方） */
 function memoryStore(): StorageLike {
@@ -93,16 +109,16 @@ describe('migrateAudienceSpec: 旧 presetId から 2 軸へ', () => {
   it('旧・タイプ 8 種は「該当タイプ × 日本」になる', () => {
     expect(migrateAudienceSpec({ presetId: 'aud_young_heavy', size: 20 })).toEqual({
       typePresetId: 'aud_young_heavy',
-      regionPresetId: DEFAULT_MIGRATED_REGION_ID,
+      regionPresetId: MIGRATED_REGION_ID_FOR_LEGACY_TYPE,
       size: 20,
     })
-    expect(DEFAULT_MIGRATED_REGION_ID).toBe('rgn_jp')
+    expect(MIGRATED_REGION_ID_FOR_LEGACY_TYPE).toBeNull()
   })
 
   it('未知の id はそのまま通し、id 検証側で落とす（移行が握りつぶさない）', () => {
     expect(migrateAudienceSpec({ presetId: 'aud_does_not_exist', size: 40 })).toEqual({
       typePresetId: 'aud_does_not_exist',
-      regionPresetId: DEFAULT_MIGRATED_REGION_ID,
+      regionPresetId: MIGRATED_REGION_ID_FOR_LEGACY_TYPE,
       size: 40,
     })
   })
@@ -122,6 +138,83 @@ describe('migrateAudienceSpec: 旧 presetId から 2 軸へ', () => {
     expect(migrated.overrides).toEqual({ empathy: { mean: 0.9, sd: 0.1 } })
     expect(migrated.typePresetId).toBe('aud_light')
   })
+})
+
+describe('移行が旧 result を再現する（product_spec §4 再現性原則）', () => {
+  const VENUE = requireVenue('ven_large_hall')
+  const SEEDS = [1, 2]
+
+  /** 反応列の指紋。集約指標だけでなく個々の反応まで一致するかを見る */
+  function fingerprint(type: AudiencePreset, region: RegionPreset | null): string {
+    return JSON.stringify(
+      SEEDS.map((seed) =>
+        runSimulation({
+          seed,
+          script: SCRIPT_PRESET_RUSUBAN.script,
+          audienceTypePreset: type,
+          audienceRegionPreset: region,
+          audienceSize: 40,
+          venuePreset: VENUE,
+          coeff: defaultCoefficients,
+        }).reactions.map((r) => [r.laughed, r.amusement, r.understood]),
+      ),
+    )
+  }
+
+  /** 移行規則を実際に通して (タイプ, 国) を解決する */
+  function resolveMigrated(legacyPresetId: string): {
+    type: AudiencePreset
+    region: RegionPreset | null
+  } {
+    const spec = migrateAudienceSpec({ presetId: legacyPresetId, size: 40 }) as {
+      typePresetId: string
+      regionPresetId: string | null
+    }
+    const type = findAudienceTypePreset(spec.typePresetId)
+    if (!type) throw new Error(`type missing: ${spec.typePresetId}`)
+    const region = spec.regionPresetId === null ? null : (findRegionPreset(spec.regionPresetId) ?? null)
+    return { type, region }
+  }
+
+  it('旧タイプ 8 種は移行後も反応列までビット一致する', () => {
+    // 旧 8 種は「文化を特定しない」設定だったので、移行先は国 null でなければならない。
+    // rgn_jp に寄せると subculture が +0.45 され理解率が最大 +3.04pp 変わる（DV38）。
+    for (const legacy of AUDIENCE_TYPE_PRESETS) {
+      const before = fingerprint(legacy, null)
+      const { type, region } = resolveMigrated(legacy.id)
+      expect(region, `${legacy.id} の移行先は「未指定」であること`).toBeNull()
+      expect(fingerprint(type, region), `${legacy.id} の反応列`).toBe(before)
+    }
+  }, 60_000)
+
+  it('旧・国別 5 種は移行後も集約指標が一致する', () => {
+    // こちらは差分を引き算で作った都合で浮動小数の最終桁がずれうるため、
+    // 反応列ではなく理解率・表出率で見る（DV38 段階 2 で調査済み）。
+    for (const legacy of LEGACY_ABSOLUTE_REGION_PRESETS) {
+      const run = (type: AudiencePreset, region: RegionPreset | null) => {
+        const r = runSimulation({
+          seed: 1,
+          script: SCRIPT_PRESET_RUSUBAN.script,
+          audienceTypePreset: type,
+          audienceRegionPreset: region,
+          audienceSize: 40,
+          venuePreset: VENUE,
+          coeff: defaultCoefficients,
+        })
+        return {
+          comprehension:
+            r.eventMetrics.reduce((s, m) => s + (m.comprehensionRate ?? 0), 0) / r.eventMetrics.length,
+          expression: r.reactions.filter((x) => x.laughed).length / r.reactions.length,
+        }
+      }
+      const before = run(legacy, null)
+      const { type, region } = resolveMigrated(legacy.id)
+      expect(region?.id, `${legacy.id} の移行先の国`).toBe(LEGACY_REGION_PRESET_IDS[legacy.id])
+      const after = run(type, region)
+      expect(after.comprehension, `${legacy.id} の理解率`).toBeCloseTo(before.comprehension, 10)
+      expect(after.expression, `${legacy.id} の表出率`).toBeCloseTo(before.expression, 10)
+    }
+  }, 60_000)
 })
 
 describe('移行が実際の永続化経路で効く', () => {
@@ -149,7 +242,7 @@ describe('移行が実際の永続化経路で効く', () => {
     if (!result.ok) return
     expect(result.data.audienceSpec).toMatchObject({
       typePresetId: 'aud_tired_weeknight',
-      regionPresetId: 'rgn_jp',
+      regionPresetId: null,
     })
   })
 
