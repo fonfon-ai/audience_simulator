@@ -31,7 +31,12 @@ describe('入稿台本 JSON の来歴（sha256）', () => {
 
   it('記録されたハッシュの件数が同梱 JSON の件数と一致する（記録漏れ検出）', () => {
     // JSON 由来のプリセットを増やしたらハッシュも足す、を強制する
-    const jsonBackedPresetIds = ['scrp_self_checkout', 'scrp_helpful_waiter', 'scrp_kinniku_tsu']
+    const jsonBackedPresetIds = [
+      'scrp_self_checkout',
+      'scrp_helpful_waiter',
+      'scrp_kinniku_tsu',
+      'scrp_muscle_mussel',
+    ]
     expect(Object.keys(SCRIPT_ASSET_SHA256)).toHaveLength(jsonBackedPresetIds.length)
     for (const id of jsonBackedPresetIds) {
       expect(SCRIPT_PRESETS.some((preset) => preset.id === id), id).toBe(true)

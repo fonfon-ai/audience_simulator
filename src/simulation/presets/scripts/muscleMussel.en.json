@@ -1,0 +1,744 @@
+{
+  "schemaVersion": 1,
+  "id": "scrp_muscle_mussel",
+  "title": "Muscle/Mussel",
+  "format": "pin",
+  "durationSeconds": 76.5,
+  "performers": [
+    {
+      "id": "perf_comic2",
+      "name": "Casey Nolan",
+      "role": "solo",
+      "basePopularity": 0.5
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_001",
+      "startTime": 0,
+      "duration": 3.5,
+      "performerId": "perf_comic2",
+      "text": "So I started getting into fitness. Told my friend, \"I'm really working on my muscle.\"",
+      "eventType": "setup",
+      "targetEventIds": [],
+      "featureVector": {
+        "incongruity": 0.1,
+        "surprise": 0.1,
+        "comprehensibility": 0.9,
+        "novelty": 0.15,
+        "relatability": 0.6,
+        "absurdity": 0.0,
+        "aggression": 0.0,
+        "embarrassment": 0.0,
+        "wordplay": 0.15,
+        "physicality": 0.15,
+        "culturalDependency": 0.15,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.1,
+        "reliefPotential": 0.0,
+        "callbackStrength": 0.0,
+        "predictability": 0.75,
+        "cognitiveLoad": 0.1
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.1,
+        "pauseAfter": 0.2,
+        "volume": 0.55,
+        "emotionalIntensity": 0.35,
+        "facialExpression": 0.4,
+        "gesture": 0.3,
+        "confidence": 0.65
+      }
+    },
+    {
+      "id": "evt_002",
+      "startTime": 4.0,
+      "duration": 3.5,
+      "performerId": "perf_comic2",
+      "text": "She goes, \"oh my god, since when do you like mussels?\" And I said no — muscle. Like, my body.",
+      "eventType": "joke",
+      "targetEventIds": [
+        "evt_001"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.5,
+        "comprehensibility": 0.8,
+        "novelty": 0.45,
+        "relatability": 0.5,
+        "absurdity": 0.2,
+        "aggression": 0.0,
+        "embarrassment": 0.1,
+        "wordplay": 0.85,
+        "physicality": 0.1,
+        "culturalDependency": 0.7,
+        "knowledgeDependency": 0.15,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.1,
+        "callbackStrength": 0.0,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.1,
+        "pauseAfter": 0.35,
+        "volume": 0.6,
+        "emotionalIntensity": 0.5,
+        "facialExpression": 0.6,
+        "gesture": 0.4,
+        "confidence": 0.65
+      }
+    },
+    {
+      "id": "evt_003",
+      "startTime": 7.8,
+      "duration": 3.0,
+      "performerId": "perf_comic2",
+      "text": "She says, \"that's a weird way to say mussels, but okay, respect the shellfish grind.\"",
+      "eventType": "joke",
+      "targetEventIds": [
+        "evt_002"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.5,
+        "comprehensibility": 0.75,
+        "novelty": 0.5,
+        "relatability": 0.4,
+        "absurdity": 0.35,
+        "aggression": 0.0,
+        "embarrassment": 0.1,
+        "wordplay": 0.75,
+        "physicality": 0.1,
+        "culturalDependency": 0.65,
+        "knowledgeDependency": 0.15,
+        "tensionBuild": 0.25,
+        "reliefPotential": 0.15,
+        "callbackStrength": 0.1,
+        "predictability": 0.25,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.3,
+        "volume": 0.6,
+        "emotionalIntensity": 0.55,
+        "facialExpression": 0.6,
+        "gesture": 0.4,
+        "confidence": 0.65
+      }
+    },
+    {
+      "id": "evt_004",
+      "startTime": 10.8,
+      "duration": 3.5,
+      "performerId": "perf_comic2",
+      "text": "Now, I did not correct her a second time. Because at that point, correcting her felt like more work than just... becoming a mussel guy.",
+      "eventType": "premise",
+      "targetEventIds": [
+        "evt_003"
+      ],
+      "featureVector": {
+        "incongruity": 0.4,
+        "surprise": 0.35,
+        "comprehensibility": 0.85,
+        "novelty": 0.4,
+        "relatability": 0.65,
+        "absurdity": 0.35,
+        "aggression": 0.0,
+        "embarrassment": 0.2,
+        "wordplay": 0.3,
+        "physicality": 0.05,
+        "culturalDependency": 0.4,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.15,
+        "callbackStrength": 0.0,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.3,
+        "volume": 0.55,
+        "emotionalIntensity": 0.5,
+        "facialExpression": 0.55,
+        "gesture": 0.35,
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "evt_005",
+      "startTime": 14.5,
+      "duration": 3.0,
+      "performerId": "perf_comic2",
+      "text": "So now it's out there. My friend group thinks I'm having, quote, a real shellfish era.",
+      "eventType": "escalation",
+      "targetEventIds": [
+        "evt_004"
+      ],
+      "featureVector": {
+        "incongruity": 0.5,
+        "surprise": 0.45,
+        "comprehensibility": 0.8,
+        "novelty": 0.5,
+        "relatability": 0.45,
+        "absurdity": 0.45,
+        "aggression": 0.0,
+        "embarrassment": 0.2,
+        "wordplay": 0.5,
+        "physicality": 0.05,
+        "culturalDependency": 0.5,
+        "knowledgeDependency": 0.15,
+        "tensionBuild": 0.3,
+        "reliefPotential": 0.15,
+        "callbackStrength": 0.15,
+        "predictability": 0.25,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.35,
+        "volume": 0.6,
+        "emotionalIntensity": 0.55,
+        "facialExpression": 0.6,
+        "gesture": 0.4,
+        "confidence": 0.65
+      }
+    },
+    {
+      "id": "evt_006",
+      "startTime": 17.8,
+      "duration": 4.0,
+      "performerId": "perf_comic2",
+      "text": "Someone brought me garlic butter. As a gift. For my \"progress.\"",
+      "eventType": "joke",
+      "targetEventIds": [
+        "evt_005"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.55,
+        "comprehensibility": 0.85,
+        "novelty": 0.5,
+        "relatability": 0.4,
+        "absurdity": 0.5,
+        "aggression": 0.0,
+        "embarrassment": 0.15,
+        "wordplay": 0.3,
+        "physicality": 0.15,
+        "culturalDependency": 0.45,
+        "knowledgeDependency": 0.1,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.5,
+        "callbackStrength": 0.2,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.45,
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "evt_007",
+      "startTime": 22.3,
+      "duration": 2.5,
+      "performerId": "perf_comic2",
+      "text": "(silence, deadpan, letting it land)",
+      "eventType": "silence",
+      "targetEventIds": [],
+      "featureVector": {
+        "incongruity": 0.25,
+        "surprise": 0.15,
+        "comprehensibility": 0.9,
+        "novelty": 0.15,
+        "relatability": 0.4,
+        "absurdity": 0.2,
+        "aggression": 0.0,
+        "embarrassment": 0.1,
+        "wordplay": 0.0,
+        "physicality": 0.4,
+        "culturalDependency": 0.1,
+        "knowledgeDependency": 0.0,
+        "tensionBuild": 0.35,
+        "reliefPotential": 0.3,
+        "callbackStrength": 0.0,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.05
+      },
+      "delivery": {
+        "tempo": 0.3,
+        "pauseBefore": 0.5,
+        "pauseAfter": 0.5,
+        "volume": 0.3,
+        "emotionalIntensity": 0.4,
+        "facialExpression": 0.7,
+        "gesture": 0.2,
+        "confidence": 0.75
+      }
+    },
+    {
+      "id": "evt_008",
+      "startTime": 24.8,
+      "duration": 4.0,
+      "performerId": "perf_comic2",
+      "text": "My gym now thinks I run a seafood CSA out of the locker room. I get texts. \"You got a drop this week?\"",
+      "eventType": "escalation",
+      "targetEventIds": [
+        "evt_006"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.55,
+        "comprehensibility": 0.8,
+        "novelty": 0.55,
+        "relatability": 0.35,
+        "absurdity": 0.55,
+        "aggression": 0.0,
+        "embarrassment": 0.2,
+        "wordplay": 0.25,
+        "physicality": 0.1,
+        "culturalDependency": 0.55,
+        "knowledgeDependency": 0.2,
+        "tensionBuild": 0.3,
+        "reliefPotential": 0.35,
+        "callbackStrength": 0.2,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.25
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.35,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.5,
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "evt_009",
+      "startTime": 29.3,
+      "duration": 4.5,
+      "performerId": "perf_comic2",
+      "text": "I don't have a drop. I have a protein shake and a sadness I haven't looked at directly yet.",
+      "eventType": "joke",
+      "targetEventIds": [
+        "evt_008"
+      ],
+      "featureVector": {
+        "incongruity": 0.5,
+        "surprise": 0.5,
+        "comprehensibility": 0.85,
+        "novelty": 0.4,
+        "relatability": 0.55,
+        "absurdity": 0.3,
+        "aggression": 0.05,
+        "embarrassment": 0.3,
+        "wordplay": 0.15,
+        "physicality": 0.1,
+        "culturalDependency": 0.2,
+        "knowledgeDependency": 0.05,
+        "tensionBuild": 0.15,
+        "reliefPotential": 0.55,
+        "callbackStrength": 0.0,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.4,
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "evt_010",
+      "startTime": 34.5,
+      "duration": 3.5,
+      "performerId": "perf_comic2",
+      "text": "Then my mother calls. Asks if I'm eating enough protein for \"all this shellfish activity.\"",
+      "eventType": "escalation",
+      "targetEventIds": [
+        "evt_005"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.5,
+        "comprehensibility": 0.8,
+        "novelty": 0.45,
+        "relatability": 0.6,
+        "absurdity": 0.45,
+        "aggression": 0.0,
+        "embarrassment": 0.3,
+        "wordplay": 0.25,
+        "physicality": 0.05,
+        "culturalDependency": 0.4,
+        "knowledgeDependency": 0.1,
+        "tensionBuild": 0.3,
+        "reliefPotential": 0.35,
+        "callbackStrength": 0.3,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.35,
+        "volume": 0.55,
+        "emotionalIntensity": 0.55,
+        "facialExpression": 0.6,
+        "gesture": 0.4,
+        "confidence": 0.65
+      }
+    },
+    {
+      "id": "evt_011",
+      "startTime": 38.5,
+      "duration": 4.0,
+      "performerId": "perf_comic2",
+      "text": "And I still didn't correct her. At this point correcting my own mother felt disrespectful to the mussel guy I'd become.",
+      "eventType": "reveal",
+      "targetEventIds": [
+        "evt_010",
+        "evt_004"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.5,
+        "comprehensibility": 0.8,
+        "novelty": 0.45,
+        "relatability": 0.55,
+        "absurdity": 0.5,
+        "aggression": 0.0,
+        "embarrassment": 0.25,
+        "wordplay": 0.3,
+        "physicality": 0.05,
+        "culturalDependency": 0.4,
+        "knowledgeDependency": 0.1,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.55,
+        "callbackStrength": 0.4,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.45,
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "evt_012",
+      "startTime": 43.0,
+      "duration": 4.0,
+      "performerId": "perf_comic2",
+      "text": "So now I'm actually doing research. Tide charts. Which, it turns out, mussels are extremely into. They love a low tide.",
+      "eventType": "actOut",
+      "targetEventIds": [
+        "evt_011"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.55,
+        "comprehensibility": 0.75,
+        "novelty": 0.6,
+        "relatability": 0.3,
+        "absurdity": 0.6,
+        "aggression": 0.0,
+        "embarrassment": 0.15,
+        "wordplay": 0.2,
+        "physicality": 0.45,
+        "culturalDependency": 0.4,
+        "knowledgeDependency": 0.2,
+        "tensionBuild": 0.25,
+        "reliefPotential": 0.4,
+        "callbackStrength": 0.2,
+        "predictability": 0.15,
+        "cognitiveLoad": 0.25
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.35,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.7,
+        "gesture": 0.65,
+        "confidence": 0.65
+      }
+    },
+    {
+      "id": "evt_013",
+      "startTime": 47.5,
+      "duration": 4.5,
+      "performerId": "perf_comic2",
+      "text": "I've now committed the tide schedule to memory. For a workout that does not require it. My trainer is very confused why I keep asking if we can \"reschedule around the moon.\"",
+      "eventType": "escalation",
+      "targetEventIds": [
+        "evt_012"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.55,
+        "comprehensibility": 0.75,
+        "novelty": 0.6,
+        "relatability": 0.3,
+        "absurdity": 0.65,
+        "aggression": 0.0,
+        "embarrassment": 0.2,
+        "wordplay": 0.15,
+        "physicality": 0.15,
+        "culturalDependency": 0.4,
+        "knowledgeDependency": 0.2,
+        "tensionBuild": 0.3,
+        "reliefPotential": 0.45,
+        "callbackStrength": 0.15,
+        "predictability": 0.15,
+        "cognitiveLoad": 0.25
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.6,
+        "facialExpression": 0.65,
+        "gesture": 0.5,
+        "confidence": 0.65
+      }
+    },
+    {
+      "id": "evt_014",
+      "startTime": 52.5,
+      "duration": 3.0,
+      "performerId": "perf_comic2",
+      "text": "He said, \"man, whatever you're on, keep doing it, your delts look great.\"",
+      "eventType": "joke",
+      "targetEventIds": [
+        "evt_013"
+      ],
+      "featureVector": {
+        "incongruity": 0.5,
+        "surprise": 0.5,
+        "comprehensibility": 0.8,
+        "novelty": 0.4,
+        "relatability": 0.4,
+        "absurdity": 0.4,
+        "aggression": 0.0,
+        "embarrassment": 0.15,
+        "wordplay": 0.15,
+        "physicality": 0.3,
+        "culturalDependency": 0.3,
+        "knowledgeDependency": 0.15,
+        "tensionBuild": 0.15,
+        "reliefPotential": 0.55,
+        "callbackStrength": 0.15,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.55,
+        "pauseBefore": 0.15,
+        "pauseAfter": 0.35,
+        "volume": 0.6,
+        "emotionalIntensity": 0.55,
+        "facialExpression": 0.6,
+        "gesture": 0.4,
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "evt_015",
+      "startTime": 55.5,
+      "duration": 4.0,
+      "performerId": "perf_comic2",
+      "text": "And that's the part nobody warns you about. The lie starts working. My arms are bigger. My group chat thinks it's shellfish. Both things are true now.",
+      "eventType": "escalation",
+      "targetEventIds": [
+        "evt_014",
+        "evt_002"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.55,
+        "comprehensibility": 0.8,
+        "novelty": 0.5,
+        "relatability": 0.5,
+        "absurdity": 0.55,
+        "aggression": 0.0,
+        "embarrassment": 0.2,
+        "wordplay": 0.3,
+        "physicality": 0.1,
+        "culturalDependency": 0.45,
+        "knowledgeDependency": 0.1,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.6,
+        "callbackStrength": 0.5,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.65,
+        "facialExpression": 0.7,
+        "gesture": 0.5,
+        "confidence": 0.75
+      }
+    },
+    {
+      "id": "evt_016",
+      "startTime": 60.0,
+      "duration": 4.5,
+      "performerId": "perf_comic2",
+      "text": "Last week someone at a party introduced me as \"the muscle guy,\" and before I could feel good about it, someone else went, \"oh, like the mussels?\" and I just said yes. To both. Forever.",
+      "eventType": "callback",
+      "targetEventIds": [
+        "evt_002",
+        "evt_003"
+      ],
+      "featureVector": {
+        "incongruity": 0.6,
+        "surprise": 0.6,
+        "comprehensibility": 0.8,
+        "novelty": 0.55,
+        "relatability": 0.55,
+        "absurdity": 0.5,
+        "aggression": 0.0,
+        "embarrassment": 0.25,
+        "wordplay": 0.6,
+        "physicality": 0.1,
+        "culturalDependency": 0.65,
+        "knowledgeDependency": 0.15,
+        "tensionBuild": 0.2,
+        "reliefPotential": 0.55,
+        "callbackStrength": 0.85,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.25,
+        "pauseAfter": 0.45,
+        "volume": 0.6,
+        "emotionalIntensity": 0.65,
+        "facialExpression": 0.7,
+        "gesture": 0.5,
+        "confidence": 0.8
+      }
+    },
+    {
+      "id": "evt_017",
+      "startTime": 65.0,
+      "duration": 3.5,
+      "performerId": "perf_comic2",
+      "text": "So if you see me at the beach, staring at the tide, flexing slightly — I'm not working out. I'm just checking on my people.",
+      "eventType": "escalation",
+      "targetEventIds": [
+        "evt_016",
+        "evt_012"
+      ],
+      "featureVector": {
+        "incongruity": 0.55,
+        "surprise": 0.55,
+        "comprehensibility": 0.8,
+        "novelty": 0.5,
+        "relatability": 0.45,
+        "absurdity": 0.55,
+        "aggression": 0.0,
+        "embarrassment": 0.2,
+        "wordplay": 0.35,
+        "physicality": 0.35,
+        "culturalDependency": 0.4,
+        "knowledgeDependency": 0.1,
+        "tensionBuild": 0.15,
+        "reliefPotential": 0.6,
+        "callbackStrength": 0.6,
+        "predictability": 0.2,
+        "cognitiveLoad": 0.2
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.4,
+        "volume": 0.6,
+        "emotionalIntensity": 0.65,
+        "facialExpression": 0.7,
+        "gesture": 0.55,
+        "confidence": 0.8
+      }
+    },
+    {
+      "id": "evt_018",
+      "startTime": 68.5,
+      "duration": 3.0,
+      "performerId": "perf_comic2",
+      "text": "Anyway. That's the muscle. Or the mussels. Genuinely too late to know. Thank you, you've been great.",
+      "eventType": "ending",
+      "targetEventIds": [
+        "evt_002",
+        "evt_016"
+      ],
+      "featureVector": {
+        "incongruity": 0.5,
+        "surprise": 0.4,
+        "comprehensibility": 0.85,
+        "novelty": 0.35,
+        "relatability": 0.5,
+        "absurdity": 0.4,
+        "aggression": 0.0,
+        "embarrassment": 0.1,
+        "wordplay": 0.4,
+        "physicality": 0.1,
+        "culturalDependency": 0.4,
+        "knowledgeDependency": 0.1,
+        "tensionBuild": 0.05,
+        "reliefPotential": 0.6,
+        "callbackStrength": 0.4,
+        "predictability": 0.3,
+        "cognitiveLoad": 0.15
+      },
+      "delivery": {
+        "tempo": 0.5,
+        "pauseBefore": 0.2,
+        "pauseAfter": 0.3,
+        "volume": 0.6,
+        "emotionalIntensity": 0.55,
+        "facialExpression": 0.6,
+        "gesture": 0.4,
+        "confidence": 0.8
+      }
+    }
+  ],
+  "metadata": {
+    "author": "CAS project (original creation for simulator)",
+    "description": "Original English stand-up built on a homophone mishearing ('muscle' vs 'mussel'), escalating from a single misunderstanding into a running bit, with callbacks throughout. Fully original; not derived from any real comedian's material or broadcast content. Written as a high-wordplay/high-cultural-dependency counterpart to the two existing English observational scripts, for testing culturalDependency effects on an English-native audience.",
+    "language": "en",
+    "createdAt": "2026-07-31T00:00:00Z"
+  }
+}

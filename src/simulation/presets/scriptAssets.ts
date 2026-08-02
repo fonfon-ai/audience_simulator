@@ -39,6 +39,7 @@ export const SCRIPT_ASSET_SHA256 = {
   'selfCheckout.en.json': '2dba463fb31ebd958124a3610e530f6c9812d011555d13ee0b00203ab051ce3c',
   'helpfulWaiter.en.json': '3f1a20cd52702ab232b5a1c0eb728f1d38177918d29e85f550339c60d5258732',
   'kinnikuTsu.ja.json': '7b3caf6a839fabd58e04d9880a680c112d56e2508e2350528420880e325aeca3',
+  'muscleMussel.en.json': 'f91ea91aee6c236c44a9cb7e450dca28de13c768179dc1b68bc808c46ac29379',
 }
 
 /**
@@ -54,10 +55,13 @@ export const SCRIPT_ASSET_SHA256_AS_SUBMITTED = {
   'selfCheckout.en.json': '673d27d14850d5a920b074b8f953bdebdd0d27c1c17f3fd08b200ea364c30bc5',
   'helpfulWaiter.en.json': '431d0c50136aa5a3cd1704efb3c3bb5bec028b543ba7daa27bfd7918a7af4575',
   'kinnikuTsu.ja.json': 'dec376159be1c60095e9230be8865ea77de4d106457c2e7c887816b5ec0b601e',
+  // DV30 入稿。取り込み時に一切改変していないため SCRIPT_ASSET_SHA256 と同値
+  'muscleMussel.en.json': 'f91ea91aee6c236c44a9cb7e450dca28de13c768179dc1b68bc808c46ac29379',
 }
 
 import helpfulWaiterEn from './scripts/helpfulWaiter.en.json'
 import kinnikuTsuJa from './scripts/kinnikuTsu.ja.json'
+import muscleMusselEn from './scripts/muscleMussel.en.json'
 import selfCheckoutEn from './scripts/selfCheckout.en.json'
 
 /**
@@ -103,4 +107,20 @@ export const SCRIPT_PRESET_KINNIKU_TSU: ScriptPreset = {
   id: 'scrp_kinniku_tsu',
   name: '漫才「筋肉痛」',
   script: loadScript('scripts/kinnikuTsu.ja.json', kinnikuTsuJa),
+}
+
+/**
+ * スタンダップ「Muscle/Mussel」（英語オリジナル、76.5 秒。DV30）。
+ * 'muscle' と 'mussel' の同音異義を畳みかけ、終盤で callback する。
+ *
+ * **`culturalDependency` が意図的に高い**（平均 0.417 / 最大 0.70）。英語の音を
+ * 共有していないと成立しないネタだからである。これは DV35 に「残る制約」として
+ * 記録した懸念——`knowledgeProfile.subculture` は文化タグを持たない単一スカラーで、
+ * 運用上「日本語文脈への親しみ」と読んでいる——を実測で突くための題材でもある
+ * （docs/deviations.md DV39）。
+ */
+export const SCRIPT_PRESET_MUSCLE_MUSSEL: ScriptPreset = {
+  id: 'scrp_muscle_mussel',
+  name: 'Stand-up “Muscle/Mussel”',
+  script: loadScript('scripts/muscleMussel.en.json', muscleMusselEn),
 }

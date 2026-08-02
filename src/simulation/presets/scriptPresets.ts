@@ -20,6 +20,7 @@ import type { Delivery, FeatureVector, ScriptEvent, ScriptPreset } from '../mode
 import {
   SCRIPT_PRESET_HELPFUL_WAITER,
   SCRIPT_PRESET_KINNIKU_TSU,
+  SCRIPT_PRESET_MUSCLE_MUSSEL,
   SCRIPT_PRESET_SELF_CHECKOUT,
 } from './scriptAssets'
 
@@ -885,6 +886,7 @@ export const SCRIPT_PRESETS: readonly ScriptPreset[] = [
   SCRIPT_PRESET_KINNIKU_TSU,
   SCRIPT_PRESET_SELF_CHECKOUT,
   SCRIPT_PRESET_HELPFUL_WAITER,
+  SCRIPT_PRESET_MUSCLE_MUSSEL,
 ]
 
 export function findScriptPreset(id: string): ScriptPreset | undefined {

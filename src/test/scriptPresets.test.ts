@@ -112,6 +112,7 @@ describe('同梱サンプル台本プリセット', () => {
     expect(scriptPresetsForLocale('en').map((p) => p.id)).toEqual([
       'scrp_self_checkout',
       'scrp_helpful_waiter',
+      'scrp_muscle_mussel',
     ])
     for (const preset of scriptPresetsForLocale('en')) {
       expect(scriptPresetLanguage(preset)).toBe('en')
