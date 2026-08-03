@@ -20,6 +20,7 @@ import type {
 } from './models/types'
 import { assembleResult } from './metrics/assembleResult'
 import { composeAudienceParams } from './presets/composeAudience'
+import { scriptLanguageOf } from './presets/scriptLanguage'
 
 export interface RunSimulationInput {
   seed: number
@@ -54,6 +55,8 @@ export function runSimulationInternal(input: RunSimulationInput): RunSimulationO
     paramDistributions: composeAudienceParams(
       audienceTypePreset.paramDistributions,
       audienceRegionPreset,
+      // subculture は「この台本が前提とする言語文化への親しみ」なので台本の言語で引く（DV39）
+      scriptLanguageOf(script),
     ),
   }
   const venue = instantiateVenue(venuePreset)

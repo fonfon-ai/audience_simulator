@@ -115,6 +115,26 @@ function resolveDeltas(region: RegionPreset | RegionPresetDeltas): RegionPresetD
 }
 
 /**
+ * その台本の言語に対する `subculture` 差分を取り出す（DV39）。
+ *
+ * `subculture` は「**その台本が前提とする言語文化**への親しみ」なので、
+ * 言語が分からなければ差分は決められない。したがって:
+ * - `region` が無い（未指定）→ 差分なし
+ * - `scriptLanguage` が無い → 差分なし（どの言語文化かを言えないため）
+ * - その言語が `subcultureByLanguage` に無い → 差分なし
+ *
+ * いずれもタイプ側の値がそのまま残る（＝文化を特定しない状態）。
+ */
+function resolveSubcultureDelta(
+  region: RegionPreset | RegionPresetDeltas | null | undefined,
+  scriptLanguage: string | undefined,
+): DistributionDelta | undefined {
+  if (region == null || scriptLanguage === undefined) return undefined
+  if (!('subcultureByLanguage' in region)) return undefined
+  return region.subcultureByLanguage[scriptLanguage]
+}
+
+/**
  * 観客タイプの分布に国・言語圏の差分を重ねる。
  *
  * `region` を省略（または差分が空）した場合はタイプ側の複製をそのまま返すため、
@@ -123,6 +143,11 @@ function resolveDeltas(region: RegionPreset | RegionPresetDeltas): RegionPresetD
 export function composeAudienceParams(
   type: AudiencePresetParams,
   region?: RegionPreset | RegionPresetDeltas | null,
+  /**
+   * 台本の言語（`scriptLanguageOf(script)` の結果）。`knowledgeProfile.subculture` の
+   * 差分だけがこれに依存する（DV39）。省略すると subculture は差分なしになる。
+   */
+  scriptLanguage?: string,
 ): AudiencePresetParams {
   // `== null` で undefined と null の両方を「国を選ばない」に倒す。
   // JSON.stringify は undefined のフィールドを落とし、JSON.parse は null を生むため、
@@ -139,7 +164,11 @@ export function composeAudienceParams(
     humorPreferences: applyGroup(type.humorPreferences, d.humorPreferences),
     knowledgeProfile: {
       general: applyDelta(type.knowledgeProfile.general, d.knowledgeProfile?.general),
-      subculture: applyDelta(type.knowledgeProfile.subculture, d.knowledgeProfile?.subculture),
+      // subculture だけは「台本の言語」に依存する（DV39）
+      subculture: applyDelta(
+        type.knowledgeProfile.subculture,
+        resolveSubcultureDelta(region, scriptLanguage),
+      ),
       wordSense: applyDelta(type.knowledgeProfile.wordSense, d.knowledgeProfile?.wordSense),
     },
     comprehensionSpeed: applyDelta(type.comprehensionSpeed, d.comprehensionSpeed),

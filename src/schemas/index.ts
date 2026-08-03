@@ -24,6 +24,7 @@ export {
   distributionDeltaSchema,
   regionPresetDeltasSchema,
   regionPresetSchema,
+  subcultureByLanguageSchema,
   scriptPresetSchema,
   venuePresetSchema,
   venueTraitsSchema,

@@ -44,6 +44,13 @@ pPerceive = sigmoid_k(perceiveQ, C.perc)
 
 ### Stage 3: 理解（understood?）
 
+`T.knowledgeProfile.subculture` は「**その台本が前提とする言語文化**への親しみ」である
+（modelVersion 0.6.0 / docs/deviations.md DV39）。特定の文化（かつては日本語文脈）を
+指すのではない。どの言語文化かは台本の `metadata.language` で決まり、観客生成の前に
+`composeAudienceParams(type, region, scriptLanguage)` が国別の差分をその言語で引いて
+確定させる。したがって**下の式自体は言語を知らなくてよい**（1 run = 1 台本なので、
+trait が run 中に不変という不変条件 I10 も保たれる）。
+
 ```
 knowledgeFit = 1 - F.knowledgeDependency × (1 - T.knowledgeProfile.general)
              - F.culturalDependency  × (1 - T.knowledgeProfile.subculture) の合成（下限0）

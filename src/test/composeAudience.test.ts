@@ -217,6 +217,63 @@ describe('composeAudienceParams: 合成規則', () => {
   })
 })
 
+describe('composeAudienceParams: subculture の言語依存（DV39）', () => {
+  it('同じ国でも台本の言語で subculture が変わる', () => {
+    const base = typeParams('aud_general_theater')
+    const sub = (regionId: string, lang: string | undefined) => {
+      const region = findRegionPreset(regionId)
+      if (!region) throw new Error(`region missing: ${regionId}`)
+      return composeAudienceParams(base, region, lang).knowledgeProfile.subculture.mean
+    }
+    // 日本語台本では日本が最も高く、英語台本では米英が最も高い
+    expect(sub('rgn_jp', 'ja')).toBeGreaterThan(sub('rgn_us', 'ja'))
+    expect(sub('rgn_us', 'en')).toBeGreaterThan(sub('rgn_jp', 'en'))
+    expect(sub('rgn_gb', 'en')).toBeGreaterThan(sub('rgn_jp', 'en'))
+    // 具体値（タイプ基準 0.40 に対する差分の適用結果）
+    expect(sub('rgn_jp', 'ja')).toBeCloseTo(0.85, 12)
+    expect(sub('rgn_jp', 'en')).toBeCloseTo(0.2, 12)
+    expect(sub('rgn_us', 'ja')).toBeCloseTo(0.2, 12)
+    expect(sub('rgn_us', 'en')).toBeCloseTo(0.85, 12)
+  })
+
+  it('言語を渡さない / 未収録の言語なら差分なし（タイプ側のまま）', () => {
+    const base = typeParams('aud_general_theater')
+    const region = findRegionPreset('rgn_jp')
+    if (!region) throw new Error('region missing')
+    const baseline = base.knowledgeProfile.subculture
+    for (const lang of [undefined, 'fr', 'zh', '']) {
+      const got = composeAudienceParams(base, region, lang).knowledgeProfile.subculture
+      expect(got.mean, `lang=${String(lang)}`).toBe(baseline.mean)
+      expect(got.sd, `lang=${String(lang)}`).toBe(baseline.sd)
+    }
+  })
+
+  it('subculture 以外の差分は言語で変わらない', () => {
+    const base = typeParams('aud_general_theater')
+    const region = findRegionPreset('rgn_us')
+    if (!region) throw new Error('region missing')
+    const ja = composeAudienceParams(base, region, 'ja')
+    const en = composeAudienceParams(base, region, 'en')
+    for (const [path, dist] of distLeaves(ja)) {
+      if (path === 'knowledgeProfile.subculture') continue
+      expect(distLeaves(en).get(path), path).toEqual(dist)
+    }
+    expect(en.knowledgeProfile.subculture).not.toEqual(ja.knowledgeProfile.subculture)
+  })
+
+  it('全 5 国が ja / en の両方を持ち、値が 0〜1 に収まる', () => {
+    const base = typeParams('aud_general_theater')
+    for (const region of REGION_PRESETS) {
+      for (const lang of ['ja', 'en']) {
+        expect(region.subcultureByLanguage[lang], `${region.id} の ${lang}`).toBeDefined()
+        const mean = composeAudienceParams(base, region, lang).knowledgeProfile.subculture.mean
+        expect(mean, `${region.id} × ${lang}`).toBeGreaterThanOrEqual(0)
+        expect(mean, `${region.id} × ${lang}`).toBeLessThanOrEqual(1)
+      }
+    }
+  })
+})
+
 describe('composeAudienceParams: 旧・絶対値プリセットとの連続性（DV35 の基準を保つ）', () => {
   it('一般劇場客 × 各国 が旧「絶対値の国別プリセット」を再現する', () => {
     for (const [legacyId, regionId] of Object.entries(LEGACY_REGION_PRESET_IDS)) {
@@ -224,7 +281,9 @@ describe('composeAudienceParams: 旧・絶対値プリセットとの連続性�
       const region = findRegionPreset(regionId)
       if (!legacy || !region) throw new Error(`preset missing: ${legacyId} / ${regionId}`)
 
-      const composed = composeAudienceParams(typeParams('aud_general_theater'), region)
+      // 旧・絶対値プリセットは「日本語文脈への親しみ」を表していたので、
+      // その再現には ja 台本という文脈が要る（DV39 で subculture が言語依存になった）
+      const composed = composeAudienceParams(typeParams('aud_general_theater'), region, 'ja')
       const expected = distLeaves(legacy.paramDistributions)
       const actual = distLeaves(composed)
 
@@ -310,8 +369,11 @@ describe('composeAudienceParams: 8 タイプ × 5 国 = 40 通り', () => {
     const saturated: string[] = []
     for (const { typeId, region } of ALL_COMBOS) {
       const base = distLeaves(typeParams(typeId))
-      const composed = distLeaves(composeAudienceParams(typeParams(typeId), region))
-      for (const [path, delta] of deltaLeaves(region.deltas)) {
+      const composed = distLeaves(composeAudienceParams(typeParams(typeId), region, 'ja'))
+      const deltas = deltaLeaves(region.deltas)
+      const subcultureDelta = region.subcultureByLanguage.ja
+      if (subcultureDelta !== undefined) deltas.set('knowledgeProfile.subculture', subcultureDelta)
+      for (const [path, delta] of deltas) {
         const raw = (base.get(path)?.mean ?? 0) + (delta.deltaMean ?? 0)
         const got = composed.get(path)?.mean ?? 0
         if (Math.abs(raw - got) > 1e-12) saturated.push(`${typeId} × ${region.id} の ${path}`)
@@ -343,8 +405,12 @@ describe('composeAudienceParams: 8 タイプ × 5 国 = 40 通り', () => {
       for (const path of base.keys()) {
         const byRegion = REGION_PRESETS.map((region) => ({
           id: region.id,
-          delta: deltaLeaves(region.deltas).get(path)?.deltaMean ?? 0,
-          mean: distLeaves(composeAudienceParams(typeParams(typeId), region)).get(path)?.mean ?? 0,
+          delta:
+            path === 'knowledgeProfile.subculture'
+              ? (region.subcultureByLanguage.ja?.deltaMean ?? 0)
+              : (deltaLeaves(region.deltas).get(path)?.deltaMean ?? 0),
+          mean:
+            distLeaves(composeAudienceParams(typeParams(typeId), region, 'ja')).get(path)?.mean ?? 0,
         }))
         for (let i = 0; i < byRegion.length; i++) {
           for (let j = i + 1; j < byRegion.length; j++) {
@@ -374,8 +440,11 @@ describe('composeAudienceParams: 単調性（国の差分の符号どおりに�
   it('deltaMean の符号どおりにタイプ側の値からずれる', () => {
     for (const { typeId, region } of ALL_COMBOS) {
       const base = distLeaves(typeParams(typeId))
-      const composed = distLeaves(composeAudienceParams(typeParams(typeId), region))
-      for (const [path, delta] of deltaLeaves(region.deltas)) {
+      const composed = distLeaves(composeAudienceParams(typeParams(typeId), region, 'ja'))
+      const deltas = deltaLeaves(region.deltas)
+      const subcultureDelta = region.subcultureByLanguage.ja
+      if (subcultureDelta !== undefined) deltas.set('knowledgeProfile.subculture', subcultureDelta)
+      for (const [path, delta] of deltas) {
         const deltaMean = delta.deltaMean ?? 0
         if (deltaMean === 0) continue
         const from = base.get(path)?.mean ?? 0
@@ -403,7 +472,7 @@ describe('composeAudienceParams: 単調性（国の差分の符号どおりに�
     const deltaOf = (regionId: string) => {
       const region = findRegionPreset(regionId)
       if (!region) throw new Error(`region missing: ${regionId}`)
-      return region.deltas.knowledgeProfile?.subculture?.deltaMean ?? 0
+      return region.subcultureByLanguage.ja?.deltaMean ?? 0
     }
     // 前提: 差分そのものが降順に並んでいる
     for (let i = 1; i < order.length; i++) {
@@ -416,7 +485,7 @@ describe('composeAudienceParams: 単調性（国の差分の符号どおりに�
       const means = order.map((regionId) => {
         const region = findRegionPreset(regionId)
         if (!region) throw new Error(`region missing: ${regionId}`)
-        return composeAudienceParams(typeParams(typeId), region).knowledgeProfile.subculture.mean
+        return composeAudienceParams(typeParams(typeId), region, 'ja').knowledgeProfile.subculture.mean
       })
       for (let i = 1; i < means.length; i++) {
         expect(means[i - 1] ?? 0, `${typeId}: ${order[i - 1]} >= ${order[i]}`).toBeGreaterThanOrEqual(

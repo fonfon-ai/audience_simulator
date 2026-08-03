@@ -93,7 +93,8 @@ describe('migrateAudienceSpec: 旧 presetId から 2 軸へ', () => {
       const type = findAudienceTypePreset('aud_general_theater')
       const region = findRegionPreset(regionId)
       if (!legacy || !type || !region) throw new Error(`preset missing: ${legacyId}`)
-      const composed = composeAudienceParams(type.paramDistributions, region)
+      // 旧プリセットは「日本語文脈への親しみ」だったので ja 文脈で比較する（DV39）
+      const composed = composeAudienceParams(type.paramDistributions, region, 'ja')
       // 差分は引き算で作ったため厳密一致はしない（浮動小数の丸め）
       expect(composed.knowledgeProfile.subculture.mean).toBeCloseTo(
         legacy.paramDistributions.knowledgeProfile.subculture.mean,

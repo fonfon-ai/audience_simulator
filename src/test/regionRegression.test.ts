@@ -14,10 +14,11 @@ import { runSimulation } from '../simulation/runSimulation'
 import { defaultCoefficients } from '../simulation/models/coefficients'
 import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { findRegionPreset } from '../simulation/presets/regionPresets'
-import { composeAudienceParams } from '../simulation/presets/composeAudience'
 import { findVenuePreset } from '../simulation/presets/venuePresets'
 import { SCRIPT_PRESET_NEKOJITA, SCRIPT_PRESET_RUSUBAN } from '../simulation/presets/scriptPresets'
-import type { AudiencePreset, Script, VenuePreset } from '../simulation/models/types'
+import { SCRIPT_PRESET_MUSCLE_MUSSEL } from '../simulation/presets/scriptAssets'
+import { composeAudienceParams } from '../simulation/presets/composeAudience'
+import type { AudiencePreset, RegionPreset, Script, VenuePreset } from '../simulation/models/types'
 
 const TYPE_IDS = [
   'aud_young_heavy',
@@ -53,16 +54,16 @@ const SIZE = 60
  */
 const SEEDS = [1, 2, 3, 4]
 
-function composed(typeId: string, regionId: string): AudiencePreset {
+/**
+ * タイプと国を解決して返す。**事前合成はしない**。
+ * DV39 で `subculture` の合成が台本の言語に依存するようになったため、
+ * 合成は `runSimulation` に任せる（本番と同じ経路を通す）。
+ */
+function resolve(typeId: string, regionId: string): { type: AudiencePreset; region: RegionPreset } {
   const type = findAudienceTypePreset(typeId)
   const region = findRegionPreset(regionId)
   if (!type || !region) throw new Error(`preset missing: ${typeId} / ${regionId}`)
-  return {
-    id: `${typeId}+${regionId}`,
-    name: '',
-    description: '',
-    paramDistributions: composeAudienceParams(type.paramDistributions, region),
-  }
+  return { type, region }
 }
 
 interface Measured {
@@ -76,22 +77,23 @@ interface Measured {
  */
 const measureCache = new Map<string, Measured>()
 
-function measure(script: Script, preset: AudiencePreset): Measured {
-  const key = `${script.id}/${preset.id}`
+function measure(script: Script, typeId: string, regionId: string): Measured {
+  const key = `${script.id}/${typeId}/${regionId}`
   const cached = measureCache.get(key)
   if (cached !== undefined) return cached
-  const computed = measureUncached(script, preset)
+  const computed = measureUncached(script, typeId, regionId)
   measureCache.set(key, computed)
   return computed
 }
 
-function measureUncached(script: Script, preset: AudiencePreset): Measured {
+function measureUncached(script: Script, typeId: string, regionId: string): Measured {
+  const { type, region } = resolve(typeId, regionId)
   const runs = SEEDS.map((seed) =>
     runSimulation({
       seed,
       script,
-      audienceTypePreset: preset,
-      audienceRegionPreset: null,
+      audienceTypePreset: type,
+      audienceRegionPreset: region,
       audienceSize: SIZE,
       venuePreset: VENUE,
       coeff: defaultCoefficients,
@@ -108,9 +110,9 @@ function measureUncached(script: Script, preset: AudiencePreset): Measured {
 
 /** (JP母語 − 外国最低) ÷ JP母語 */
 function relativeGap(script: Script, typeId: string): number {
-  const jp = measure(script, composed(typeId, 'rgn_jp')).comprehension
+  const jp = measure(script, typeId, 'rgn_jp').comprehension
   const foreignWorst = Math.min(
-    ...FOREIGN_IDS.map((regionId) => measure(script, composed(typeId, regionId)).comprehension),
+    ...FOREIGN_IDS.map((regionId) => measure(script, typeId, regionId).comprehension),
   )
   return (jp - foreignWorst) / jp
 }
@@ -145,9 +147,9 @@ describe('DV35 の傾向が 2 軸化後も成立する', () => {
 
   it('全 8 タイプで、日本語母語の理解率が 4 カ国すべてを上回る', () => {
     for (const typeId of TYPE_IDS) {
-      const jp = measure(HIGH_CD, composed(typeId, 'rgn_jp')).comprehension
+      const jp = measure(HIGH_CD, typeId, 'rgn_jp').comprehension
       for (const regionId of FOREIGN_IDS) {
-        const foreign = measure(HIGH_CD, composed(typeId, regionId)).comprehension
+        const foreign = measure(HIGH_CD, typeId, regionId).comprehension
         expect(jp, `${typeId}: rgn_jp > ${regionId}`).toBeGreaterThan(foreign)
       }
     }
@@ -156,7 +158,7 @@ describe('DV35 の傾向が 2 軸化後も成立する', () => {
   it('表出率の国別順序 IN > US > JP > CN > GB が保たれる', () => {
     // 理解ではなく expressiveness / inhibition に由来する順序（DV35）
     const order = ['rgn_in', 'rgn_us', 'rgn_jp', 'rgn_cn', 'rgn_gb']
-    const values = order.map((regionId) => measure(LOW_CD, composed('aud_general_theater', regionId)).expression)
+    const values = order.map((regionId) => measure(LOW_CD, 'aud_general_theater', regionId).expression)
     for (let i = 1; i < values.length; i++) {
       expect(values[i - 1] ?? 0, `${order[i - 1]} > ${order[i]}`).toBeGreaterThan(values[i] ?? 0)
     }
@@ -168,7 +170,7 @@ describe('40 通りの実行で退化しない', () => {
     for (const typeId of TYPE_IDS) {
       for (const regionId of REGION_IDS) {
         for (const script of [HIGH_CD, LOW_CD]) {
-          const m = measure(script, composed(typeId, regionId))
+          const m = measure(script, typeId, regionId)
           const where = `${typeId} × ${regionId} / ${script.id}`
           // 全員理解不能・全員理解可能のどちらにも張り付かない
           expect(m.comprehension, where).toBeGreaterThan(0.05)
@@ -180,4 +182,87 @@ describe('40 通りの実行で退化しない', () => {
       }
     }
   }, 60_000)
+})
+
+describe('DV39: subculture は「台本が前提とする言語文化への親しみ」', () => {
+  /** 英語の同音異義に依存する台本（cd 平均 0.417） */
+  const EN_HIGH_CD: Script = SCRIPT_PRESET_MUSCLE_MUSSEL.script
+
+  it('英語台本では米英の理解率が日本を上回る（DV39 の逆転解消）', () => {
+    const us = measure(EN_HIGH_CD, 'aud_general_theater', 'rgn_us').comprehension
+    const gb = measure(EN_HIGH_CD, 'aud_general_theater', 'rgn_gb').comprehension
+    const jp = measure(EN_HIGH_CD, 'aud_general_theater', 'rgn_jp').comprehension
+    expect(us, '米 > 日').toBeGreaterThan(jp)
+    expect(gb, '英 > 日').toBeGreaterThan(jp)
+    // 差は雑音（seed 間 sd 約 1pp）に対して十分大きい
+    expect(us - jp, '米と日の差').toBeGreaterThan(0.05)
+    expect(gb - jp, '英と日の差').toBeGreaterThan(0.05)
+  }, 60_000)
+
+  it('英語台本でも「未指定」は中間に来る（言語文脈なし＝タイプ側のまま）', () => {
+    const jp = measure(EN_HIGH_CD, 'aud_general_theater', 'rgn_jp').comprehension
+    const us = measure(EN_HIGH_CD, 'aud_general_theater', 'rgn_us').comprehension
+    const none = measureUncached(EN_HIGH_CD, 'aud_general_theater', 'rgn_jp')
+    void none
+    const unspecified = SEEDS.map((seed) =>
+      runSimulation({
+        seed,
+        script: EN_HIGH_CD,
+        audienceTypePreset: resolve('aud_general_theater', 'rgn_jp').type,
+        audienceRegionPreset: null,
+        audienceSize: SIZE,
+        venuePreset: VENUE,
+        coeff: defaultCoefficients,
+      }),
+    ).map((r) => r.eventMetrics.reduce((s, m) => s + (m.comprehensionRate ?? 0), 0) / r.eventMetrics.length)
+    const mid = unspecified.reduce((s, x) => s + x, 0) / unspecified.length
+    expect(mid, '未指定 > 日本').toBeGreaterThan(jp)
+    expect(mid, '未指定 < アメリカ').toBeLessThan(us)
+  }, 60_000)
+
+  it('日本語台本の結果は DV39 の前後で反応列までビット一致する', () => {
+    // DV39 前は subculture の差分を region.deltas.knowledgeProfile.subculture に
+    // 置いており、合成規則は clamp01(mean + deltaMean) / sd × sdScale だった。
+    // ja 側の差分値は一切変えていないので、その旧式を独立に計算した結果と
+    // 現行（subcultureByLanguage.ja 経由）は完全に一致しなければならない。
+    for (const script of [HIGH_CD, LOW_CD]) {
+      for (const typeId of TYPE_IDS) {
+        for (const regionId of REGION_IDS) {
+          const { type, region } = resolve(typeId, regionId)
+          const jaDelta = region.subcultureByLanguage.ja
+          const baseSub = type.paramDistributions.knowledgeProfile.subculture
+
+          // 旧式を独立に計算する（合成器を通さない）
+          const legacyParams = {
+            ...composeAudienceParams(type.paramDistributions, region),
+            knowledgeProfile: {
+              ...composeAudienceParams(type.paramDistributions, region).knowledgeProfile,
+              subculture: {
+                mean: Math.min(1, Math.max(0, baseSub.mean + (jaDelta?.deltaMean ?? 0))),
+                sd: baseSub.sd * (jaDelta?.sdScale ?? 1),
+              },
+            },
+          }
+          const viaLanguage = composeAudienceParams(type.paramDistributions, region, 'ja')
+          expect(viaLanguage, `${typeId} × ${regionId} の合成結果`).toEqual(legacyParams)
+
+          const fingerprint = (params: typeof legacyParams) =>
+            JSON.stringify(
+              runSimulation({
+                seed: 1,
+                script,
+                audienceTypePreset: { ...type, paramDistributions: params },
+                audienceRegionPreset: null,
+                audienceSize: 40,
+                venuePreset: VENUE,
+                coeff: defaultCoefficients,
+              }).reactions.map((r) => [r.laughed, r.amusement, r.understood]),
+            )
+          expect(fingerprint(viaLanguage), `${script.id} / ${typeId} × ${regionId} の反応列`).toBe(
+            fingerprint(legacyParams),
+          )
+        }
+      }
+    }
+  }, 120_000)
 })

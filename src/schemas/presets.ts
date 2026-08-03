@@ -115,7 +115,7 @@ export const regionPresetDeltasSchema = z.strictObject({
   knowledgeProfile: z
     .strictObject({
       general: distributionDeltaSchema.optional(),
-      subculture: distributionDeltaSchema.optional(),
+      // subculture は言語依存なので regionPresetSchema.subcultureByLanguage が持つ（DV39）
       wordSense: distributionDeltaSchema.optional(),
     })
     .optional(),
@@ -130,10 +130,21 @@ export const regionPresetDeltasSchema = z.strictObject({
   attentionStability: distributionDeltaSchema.optional(),
 })
 
+/**
+ * 台本の言語ごとの `knowledgeProfile.subculture` 差分（DV39）。
+ * キーは正規化済みの言語タグ（'ja' / 'en' 等）。未収録の言語は差分なし。
+ */
+export const subcultureByLanguageSchema = z.record(
+  z.string().min(1).max(16),
+  distributionDeltaSchema,
+)
+
 export const regionPresetSchema = z.strictObject({
   id: idString,
   name: z.string().min(1).max(100),
   description: z.string().min(1).max(500),
   /** 必須。欠けていると国の寄与が黙って消えるため、任意にはしない（レビュー指摘） */
   deltas: regionPresetDeltasSchema,
+  /** 必須。欠けていると言語文化への親しみが一切効かなくなるため（DV39） */
+  subcultureByLanguage: subcultureByLanguageSchema,
 })

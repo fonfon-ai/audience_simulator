@@ -45,7 +45,6 @@ const jp: RegionPreset = {
   deltas: {
     knowledgeProfile: {
       general: { deltaMean: 0.02 },
-      subculture: { deltaMean: 0.45, sdScale: 0.1 / 0.2 }, // 基準 sd 0.2 → 0.1
       wordSense: { deltaMean: 0.2, sdScale: 0.13 / 0.15 }, // 基準 sd 0.15 → 0.13
     },
     genrePreferences: {
@@ -53,6 +52,12 @@ const jp: RegionPreset = {
       conte: { deltaMean: 0.05 },
       rakugo: { deltaMean: 0.1, sdScale: 0.18 / 0.2 },
     },
+  },
+  subcultureByLanguage: {
+    // 日本語台本: 母語話者として最も親しい。全員が共有しているので個人差も小さい
+    ja: { deltaMean: 0.45, sdScale: 0.1 / 0.2 },
+    // 英語台本: 英語の音・語感は共有していない
+    en: { deltaMean: -0.2, sdScale: 0.12 / 0.2 },
   },
 }
 
@@ -65,7 +70,6 @@ const us: RegionPreset = {
   deltas: {
     // 日本の文脈知識は薄い（culturalDependency の高い台本で理解率が落ちる側に置く）
     knowledgeProfile: {
-      subculture: { deltaMean: -0.2, sdScale: 0.12 / 0.2 },
       wordSense: { deltaMean: -0.05 },
     },
     humorPreferences: {
@@ -86,6 +90,11 @@ const us: RegionPreset = {
       other: { deltaMean: 0.05 },
     },
   },
+  subcultureByLanguage: {
+    ja: { deltaMean: -0.2, sdScale: 0.12 / 0.2 },
+    // 英語台本: 母語話者
+    en: { deltaMean: 0.45, sdScale: 0.1 / 0.2 },
+  },
 }
 
 /** イギリス。皮肉・不条理寄りで、声に出すより含み笑いという仮定（US と対照的に置く） */
@@ -97,7 +106,6 @@ const gb: RegionPreset = {
   deltas: {
     knowledgeProfile: {
       general: { deltaMean: 0.02 },
-      subculture: { deltaMean: -0.2, sdScale: 0.12 / 0.2 },
       wordSense: { deltaMean: 0.1 },
     },
     humorPreferences: {
@@ -119,6 +127,11 @@ const gb: RegionPreset = {
       other: { deltaMean: 0.05 },
     },
   },
+  subcultureByLanguage: {
+    ja: { deltaMean: -0.2, sdScale: 0.12 / 0.2 },
+    // 英語台本: 母語話者
+    en: { deltaMean: 0.45, sdScale: 0.1 / 0.2 },
+  },
 }
 
 /** 中国。相声（掛け合い形式）に馴染みがある一方、攻撃的・気まずい笑いは好まれにくい仮定 */
@@ -129,7 +142,6 @@ const cn: RegionPreset = {
     '相声（掛け合い漫才に近い形式）に馴染みがあり言葉遊びへの嗜好が高い一方、攻撃的・気まずい笑いは好まれにくい仮定。日本ローカルの文脈知識は薄い。恣意的初期値。',
   deltas: {
     knowledgeProfile: {
-      subculture: { deltaMean: -0.18, sdScale: 0.12 / 0.2 },
       wordSense: { deltaMean: 0.15 },
     },
     humorPreferences: {
@@ -150,6 +162,11 @@ const cn: RegionPreset = {
       other: { deltaMean: 0.05 },
     },
   },
+  subcultureByLanguage: {
+    ja: { deltaMean: -0.18, sdScale: 0.12 / 0.2 },
+    // 英語台本: 母語ではないが接触はある、という仮定（恣意的初期値）
+    en: { deltaMean: -0.15, sdScale: 0.12 / 0.2 },
+  },
 }
 
 /** インド。身体性・にぎやかさへの反応が大きく、家族向けの規範から気まずさは好まれにくい仮定 */
@@ -161,7 +178,6 @@ const inRegion: RegionPreset = {
   deltas: {
     knowledgeProfile: {
       general: { deltaMean: -0.02 },
-      subculture: { deltaMean: -0.22, sdScale: 0.12 / 0.2 },
     },
     humorPreferences: {
       physicality: { deltaMean: 0.25, sdScale: 0.12 / 0.15 },
@@ -179,6 +195,11 @@ const inRegion: RegionPreset = {
       rakugo: { deltaMean: -0.1, sdScale: 0.15 / 0.2 },
       other: { deltaMean: 0.1 },
     },
+  },
+  subcultureByLanguage: {
+    ja: { deltaMean: -0.22, sdScale: 0.12 / 0.2 },
+    // 英語台本: 英語が広く使われているという仮定（恣意的初期値）
+    en: { deltaMean: 0.25, sdScale: 0.12 / 0.2 },
   },
 }
 

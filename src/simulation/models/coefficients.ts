@@ -42,8 +42,15 @@
  *   比率」を測っていた。乱数消費・laughed の判定は不変で、変わるのは
  *   noLaughReason / primaryReason / secondaryReasons と、それに由来する
  *   offenseRate のみ（docs/deviations.md DV37）。
+ * - 0.6.0: `knowledgeProfile.subculture` の意味を「日本語文脈への親しみ」から
+ *   「**その台本が前提とする言語文化への親しみ**」へ一般化。国別プリセットが
+ *   台本の言語ごとの subculture 差分（`subcultureByLanguage`）を持つようになり、
+ *   合成時に `metadata.language` で引く。式（Stage 3 の knowledgeFit）は不変。
+ *   **日本語台本の結果は完全に不変**で、変わるのは英語台本 × 国の理解率のみ
+ *   （英語の同音異義に依存する台本で「日本の観客が最も理解できる」逆転が
+ *   実測されていた。docs/deviations.md DV39）。
  */
-export const MODEL_VERSION = 'cas-model-0.5.0'
+export const MODEL_VERSION = 'cas-model-0.6.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {

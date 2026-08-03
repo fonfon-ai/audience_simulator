@@ -10,6 +10,18 @@
  *
  * 不成立 → 'notUnderstood'。ただし F.physicality が高い場合は部分理解として
  * partialFactor = F.physicality × C.comp.physicalBypass を持って先へ進める（見た目で笑える）。
+ *
+ * ## `knowledgeProfile.subculture` の意味（DV39、modelVersion 0.6.0）
+ *
+ * 「**その台本が前提とする言語文化**への親しみ」である。特定の文化（かつては
+ * 日本語文脈）を指すのではない。どの言語文化かは台本の `metadata.language` で決まり、
+ * 観客生成の前に `composeAudienceParams(type, region, scriptLanguage)` が
+ * 国別の差分をその言語で引いて確定させる。したがって**この式自体は言語を知らなくてよい**
+ * （trait は run 中に不変という I10 も保たれる。1 run = 1 台本のため）。
+ *
+ * この一般化の前は subculture を「日本語文脈への親しみ」と読む運用に依存しており、
+ * 英語の同音異義に依存する台本（Muscle/Mussel、cd 平均 0.417）で
+ * **日本の観客が最も理解率が高く、イギリスが最も低い**という逆転が実測された。
  */
 import { clamp01 } from '../../utils/math'
 import type { ComprehensionCoefficients } from '../models/coefficients'

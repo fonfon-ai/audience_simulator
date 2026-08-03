@@ -618,7 +618,24 @@ export interface RegionPreset {
   id: string
   name: string
   description: string
+  /**
+   * 言語に依存しない差分（嗜好・表出・ジャンル等）。
+   * `knowledgeProfile.subculture` は**含めない**（下の `subcultureByLanguage` が担当）。
+   */
   deltas: RegionPresetDeltas
+  /**
+   * 台本の言語ごとの `knowledgeProfile.subculture` 差分（docs/deviations.md DV39）。
+   *
+   * `subculture` は「**その台本が前提とする言語文化**への親しみ」であり、
+   * どの言語かを指定しないと値が決まらない量である。したがって言語非依存の
+   * `deltas` ではなくここに置く。キーは `metadata.language` の正規化済みタグ
+   * （'ja' / 'en' 等）。**未収録の言語は差分なし**＝タイプ側の値のまま。
+   *
+   * これが無かった頃は `subculture` を「日本語文脈への親しみ」と読む運用に依存しており、
+   * 英語の同音異義に依存する台本で「日本の観客が最も理解できる」という逆転が
+   * 実測された（DV39）。
+   */
+  subcultureByLanguage: Partial<Record<string, DistributionDelta>>
 }
 
 export interface AudiencePreset {

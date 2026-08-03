@@ -12,15 +12,23 @@
 import type { Locale } from '../../i18n/dictionaries'
 import type { ScriptPreset } from '../../simulation/models/types'
 import { SCRIPT_PRESETS } from '../../simulation/presets/scriptPresets'
+import {
+  DEFAULT_SCRIPT_LANGUAGE as SIMULATION_DEFAULT_SCRIPT_LANGUAGE,
+  scriptLanguageOf,
+} from '../../simulation/presets/scriptLanguage'
 
-/** metadata.language 未指定の台本を何語とみなすか（既存の日本語台本との後方互換） */
-export const DEFAULT_SCRIPT_LANGUAGE: Locale = 'ja'
+/**
+ * metadata.language 未指定の台本を何語とみなすか（既存の日本語台本との後方互換）。
+ *
+ * 判定そのものは simulation 層（`presets/scriptLanguage.ts`）を正とする。
+ * `subculture` を「その台本が前提とする言語文化への親しみ」として引くとき（DV39）と
+ * UI の言語出し分けで**同じ判定**でなければならないため、実装を二重に持たない。
+ */
+export const DEFAULT_SCRIPT_LANGUAGE: Locale = SIMULATION_DEFAULT_SCRIPT_LANGUAGE
 
 /** 台本の言語タグ（'ja-JP' / 'ja_JP' 等のサブタグ付きも先頭のみで判定する） */
 export function scriptPresetLanguage(preset: ScriptPreset): string {
-  const tag = preset.script.metadata?.language
-  if (tag === undefined || tag === '') return DEFAULT_SCRIPT_LANGUAGE
-  return tag.toLowerCase().split(/[-_]/)[0] ?? DEFAULT_SCRIPT_LANGUAGE
+  return scriptLanguageOf(preset.script)
 }
 
 /**
