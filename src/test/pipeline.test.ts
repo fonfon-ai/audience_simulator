@@ -864,18 +864,25 @@ describe('evaluateReaction: 理由分類（4 つの区別 + 短絡）', () => {
   })
 
   it('fatigued: 疲労がなければ閾値を超えていたおかしみの減衰', () => {
-    const context = makeContext({
-      agent: makeAgent({}, { attention: 1, fatigue: 1 }),
-      venue: makeVenueState({ collectiveAttention: 1 }),
-      // 疲労なしなら θ=0.35 を超え（≈0.52）、fatigueDamp(×0.65) で下回る（≈0.34）帯域
-      event: makeEvent(
-        {},
-        { incongruity: 1, surprise: 0.8, comprehensibility: 1, relatability: 0.8 },
-        { emotionalIntensity: 0.9, pauseAfter: 0.9 },
-      ),
-    })
-    const reactions = collectReactions(context, 300)
-    const fatigued = reactions.filter((r) => r.noLaughReason === 'fatigued')
+    // 'fatigued' が出るのは「疲労なしなら θ 以上、疲労ありで θ 未満」という
+    // 狭い帯域だけ。ネタの強さを 1 点に決め打ちすると θ を変えた瞬間に帯域から
+    // 外れる（DV29 で θ 0.35 → 0.25 にしたとき実際に外れた）ため、
+    // **強さを掃引して帯域に入る点があること**を表明する形にしてある。
+    const fatigued: AudienceReaction[] = []
+    for (const incongruity of [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]) {
+      const context = makeContext({
+        agent: makeAgent({}, { attention: 1, fatigue: 1 }),
+        venue: makeVenueState({ collectiveAttention: 1 }),
+        event: makeEvent(
+          {},
+          { incongruity, surprise: incongruity * 0.8, comprehensibility: 1, relatability: 0.8 },
+          { emotionalIntensity: 0.9, pauseAfter: 0.9 },
+        ),
+      })
+      fatigued.push(
+        ...collectReactions(context, 300).filter((r) => r.noLaughReason === 'fatigued'),
+      )
+    }
     expect(fatigued.length).toBeGreaterThan(0)
     for (const reaction of fatigued) {
       expect(reaction.amusement).toBeLessThan(C.metric.amusedThreshold)

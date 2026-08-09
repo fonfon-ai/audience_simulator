@@ -359,7 +359,25 @@ export interface PerformerCoefficients {
 
 /** 指標の閾値（docs/simulation_model.md §8） */
 export interface MetricCoefficients {
-  /** amusementRate の閾値 θ（amusement ≥ θ を「面白かった」とみなす）。恣意的な初期値 */
+  /**
+   * amusementRate の閾値 θ（amusement ≥ θ を「面白かった」とみなす）。恣意的な初期値。
+   *
+   * 意味づけ: **理解できた観客のうち何%が「面白いと感じた」と判定されるか**。
+   *
+   * 調整履歴:
+   * - 初期値 0.35。
+   * - **0.35 → 0.25（DV29、modelVersion 0.7.0）**。0.35 は amusement 分布の
+   *   p96 相当に位置しており、理解できた観客のうち「面白いと感じた」のは 7.6% しか
+   *   いない計算になっていた。結果として「留守番のプロ」20 イベント中 14 件で
+   *   amusementRate が 0% になり、指標として機能していなかった。
+   *   0.25 では理解者の 27.5%（「理解できた人の約 3 割が面白いと感じた」）となり、
+   *   同台本の 0% イベントは 8 件、イベント別 rate の中央値は 0.0% → 25.0% になる。
+   *   0.20 まで下げると理解者の 41.2% が「面白い」となり suppressed（面白いが
+   *   笑わない）が過剰に出るため 0.25 を採った。
+   *
+   * **この閾値は amusement 分布を動かさない**（Stage 6 の出力をどこで切るかだけ）。
+   * したがって表出・理解・国別傾向には影響しない。
+   */
   amusedThreshold: number
   /**
    * 非表出理由を 'offended' と判定するための offense の**絶対下限**。
@@ -512,7 +530,7 @@ export const defaultCoefficients: ModelCoefficients = {
     confidenceCouple: 0.2,
     instabilityJitter: 0.05,
   },
-  metric: { amusedThreshold: 0.35, offenseFloor: 0.05, laughThresholdFraction: 0.06 },
+  metric: { amusedThreshold: 0.25, offenseFloor: 0.05, laughThresholdFraction: 0.06 },
 }
 
 // ---------------------------------------------------------------------------
