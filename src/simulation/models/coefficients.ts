@@ -156,7 +156,19 @@ export interface SocialCoefficients {
   globalWeight: number
   /** 演者への信頼による押し上げの重み。恣意的な初期値 */
   trustWeight: number
-  /** 社会項単独で表出確率を押し上げられる上限。恣意的な初期値。妥当域 0〜0.5 */
+  /**
+   * 社会項単独で表出確率を押し上げられる上限。恣意的な初期値。
+   *
+   * 調整履歴:
+   * - 初期値 0.35。
+   * - **0.35 → 0.105（DV29、modelVersion 0.7.0）**。値の意味を変えたのではなく、
+   *   `expr.gain` を 3.0 → 10.0 にしたことへの追随である。socialBoost は
+   *   `gain × (amusement + socialBoost)` の形で効くため、gain を 3.33 倍すると
+   *   **社会項の影響も自動的に 3.33 倍になり、アンチカスケード設計が同じだけ弱まる**。
+   *   実測では ceiling がある状態でも表出率が 82.5% まで崩壊した（「どんなネタでも
+   *   全員笑う」を防ぐという §3 Stage 7 の設計目的が達成できなくなる）。
+   *   `0.35 × 3/10 = 0.105` として `gain × contagionCeiling` を校正前と同じ 1.05 に保つ。
+   */
   contagionCeiling: number
   /** 会場項の飽和関数 sat(x)=x/(x+saturationBias) の半飽和点（DV15）。恣意的な初期値 */
   saturationBias: number
@@ -175,22 +187,69 @@ export interface SocialCoefficients {
 export interface ExpressionCoefficients {
   /**
    * シグモイドの傾き。恣意的な初期値。
-   * 調整履歴: 初期値 3.0。S6 R9 退化チェック（一般劇場客×大ホール×サンプル台本、
-   * 静的 venue 近似）で overall expressedLaughRate=0.232 と範囲内のため無調整
+   *
+   * 調整履歴:
+   * - 初期値 3.0。S6 R9 退化チェック（一般劇場客×大ホール×サンプル台本、
+   *   静的 venue 近似）で overall expressedLaughRate=0.232 と範囲内のため無調整
+   * - **3.0 → 10.0（DV29、modelVersion 0.7.0）**。`bias` の引き上げとセット。
+   *   床（amusement=0 での表出確率）を下げるには bias を上げるしかないが、
+   *   amusement の分布が狭い（理解した観客でも中央値 0.168 / p90 0.337 / max 0.62）
+   *   ため、bias だけ上げると天井も一緒に落ちて「死んだ客席」になる
+   *   （実測: gain 3.0 のまま bias 3.0 にすると最ウケ場面が 25.6% → 14.1%）。
+   *   傾きを上げて床と天井を分離した。
+   *   なお gain を上げすぎると sigmoid が階段関数に近づき表出が amusement の
+   *   閾値判定に退化するため、graded な応答が残る 10.0 を採った（12.0 も候補だった）
    */
   gain: number
   /**
    * シグモイドのバイアス。恣意的な初期値。
-   * 調整履歴: 初期値 1.4。S6 R9 で無調整。観察: amusement=0 でも表出確率が
-   * 約 0.18 残る床があり、silence でも rate≈0.17（強度はほぼ 0）。範囲内のため
-   * 保留したが、S13 の水準確認で bias 引き上げ（例 2.0 前後）を検討する候補
+   *
+   * 調整履歴:
+   * - 初期値 1.4。S6 R9 で無調整。観察: amusement=0 でも表出確率が
+   *   約 0.18 残る床があり、silence でも rate≈0.17（強度はほぼ 0）。範囲内のため
+   *   保留したが、S13 の水準確認で bias 引き上げ（例 2.0 前後）を検討する候補
+   * - **1.4 → 3.0（DV29、modelVersion 0.7.0）**。上の「保留」を解消したもの。
+   *   S7 調査で床の影響が定量化され、**表出の 57% が台本の内容と無関係**である
+   *   ことが判明したため校正した。判定は `src/test/expressionCalibration.test.ts`
+   *   が機械的に行う（silence イベントの表出率をアンカーにする）
    */
   bias: number
-  /** 笑いやすさ（laughterReadiness）の重み。恣意的な初期値 */
+  /**
+   * 笑いやすさ（laughterReadiness）の重み。恣意的な初期値。
+   * 調整履歴: 0.3 → **1.0**（DV29。下の「素質項の再スケール」を参照）
+   */
   wReadiness: number
-  /** 表出性（expressiveness）の重み。恣意的な初期値 */
+  /**
+   * 表出性（expressiveness）の重み。恣意的な初期値。
+   * 調整履歴: 0.4 → **1.33**（DV29。下の「素質項の再スケール」を参照）
+   */
   wExpress: number
-  /** 抑制（inhibition）の重み。恣意的な初期値 */
+  /**
+   * 抑制（inhibition）の重み。恣意的な初期値。
+   *
+   * 調整履歴: 0.8 → **2.67**（DV29）。
+   *
+   * ## 素質項の再スケール（wReadiness / wExpress / wInhib、DV29、modelVersion 0.7.0）
+   *
+   * 3 つとも `gain` の変更比 **10/3 = 3.33 倍**を一律に適用した値である。
+   * sigmoid の引数は
+   * ```
+   * gain × (amusement + socialBoost)
+   *   + wReadiness×readiness + wExpress×expressiveness − wInhib×inhibitionEff − bias
+   * ```
+   * で、`gain` は amusement と socialBoost の**両方**に掛かるが素質項には掛からない。
+   * そのため gain だけを 3.33 倍すると、**素質項の相対的な効きが 1/3.33 に薄まる**
+   * という意図しない副作用が出る（amusement の重みだけを上げたつもりが、
+   * 3 つの量の相対関係を全部動かしていた）。
+   *
+   * 実測された影響: inhibition を 0.1 → 0.9 に上げても表出率の差が 0.05 を下回り、
+   * 単調性テストが落ちた。さらに `expressiveness` / `inhibition` は DV35 の
+   * 国別表出順序（IN > US > JP > CN > GB）の源なので、その順序も崩れた。
+   *
+   * 3.33 倍することで `gain × amusement` 以外の項の相対的な効きが校正前と同じに戻り、
+   * 「amusement の重みだけを変える」という当初の意図どおりになる。
+   * 国別順序も回復することを実測で確認した（DV29 段階 1）。
+   */
   wInhib: number
   /** 「笑ってよい」空気による抑制緩和。恣意的な初期値 */
   permissionRelief: number
@@ -335,10 +394,18 @@ export interface MetricCoefficients {
    * timeToFirstLaugh / laughDensity / sustainedLaughterDuration / longestDrySpell 等の
    * ScriptMetrics 判定に使う（メトリクス専用。シミュレーション動特性には不使用）。
    * 直感的意味: 「観客の (この値×100)% 以上が同時に笑っている状態」。
-   * 調整履歴: S11（DV17）で従来の平均表出強度スケール（roomLaughThreshold=0.02、
-   * 「平均強度0.02」が日本語で説明しにくかった）から比率ベースへ変更。標準シナリオ
-   * （3 台本 × 観客 3 プリセット × 人数 20/40/100）で laughersFraction のピークは
-   * 0.20〜0.45、この閾値 0.10 で laughDensity が 0.02〜0.05 の非退化域に入ることを実測。
+   * 調整履歴:
+   * - S11（DV17）で従来の平均表出強度スケール（roomLaughThreshold=0.02、
+   *   「平均強度0.02」が日本語で説明しにくかった）から比率ベースへ変更。標準シナリオ
+   *   （3 台本 × 観客 3 プリセット × 人数 20/40/100）で laughersFraction のピークは
+   *   0.20〜0.45、この閾値 0.10 で laughDensity が 0.02〜0.05 の非退化域に入ることを実測。
+   * - **0.10 → 0.06（DV29、modelVersion 0.7.0）**。DV17 の 0.10 は
+   *   **当時の表出水準に合わせて**校正した値なので、`expr.gain`/`bias` の校正で
+   *   表出が下がると連動して壊れる。0.10 のままだと timeToFirstLaugh が null
+   *   （「一度も笑いが起きなかった」判定）になる run が 7 台本 × 3 seed 中 4 件出た。
+   *   0.06 で null 0 件・laughDensity 0.0455 と非退化域に戻る。
+   *   **DV29 は 4 パラメータ（expr.gain / expr.bias / metric.amusedThreshold /
+   *   metric.laughThresholdFraction）の同時決定**であり、この項を単独で戻すことはできない。
    * 恣意的較正値であることは変わらず Phase 3 感度分析の対象（design_review R10）。
    */
   laughThresholdFraction: number
@@ -388,17 +455,17 @@ export const defaultCoefficients: ModelCoefficients = {
     localWeight: 0.25,
     globalWeight: 0.2,
     trustWeight: 0.1,
-    contagionCeiling: 0.35,
+    contagionCeiling: 0.105,
     saturationBias: 0.3,
     contagionIntensityBase: 0.3,
     contagionIntensityScale: 0.5,
   },
   expr: {
-    gain: 3.0,
-    bias: 1.4,
-    wReadiness: 0.3,
-    wExpress: 0.4,
-    wInhib: 0.8,
+    gain: 10.0,
+    bias: 3.0,
+    wReadiness: 1.0,
+    wExpress: 1.33,
+    wInhib: 2.67,
     permissionRelief: 0.5,
     delayBase: 0.8,
     delaySpeed: 0.5,
@@ -445,7 +512,7 @@ export const defaultCoefficients: ModelCoefficients = {
     confidenceCouple: 0.2,
     instabilityJitter: 0.05,
   },
-  metric: { amusedThreshold: 0.35, offenseFloor: 0.05, laughThresholdFraction: 0.1 },
+  metric: { amusedThreshold: 0.35, offenseFloor: 0.05, laughThresholdFraction: 0.06 },
 }
 
 // ---------------------------------------------------------------------------

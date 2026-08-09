@@ -189,15 +189,32 @@ export function calibrationViolations(m: CalibrationMeasurement): string[] {
 
 describe('DV29: 表出係数の校正基準', () => {
   /**
-   * 校正前の係数（gain 3.0 / bias 1.4、laughThresholdFraction 0.10）。
+   * 校正前（modelVersion 0.6.0 以前）の係数。
+   *
    * **この組は基準を満たさない**ことを表明することで、判定基準に検出力があること
    * （＝どんな係数でも通ってしまう恒真な基準ではないこと）を示す負のコントロール。
-   * 係数を動かしても値が固定なので、この表明は校正後も green のまま残る。
+   *
+   * **DV29 が触る係数はすべてここで明示的に固定する。** `defaultCoefficients` から
+   * 一部だけ上書きする書き方だと、校正で動かした他の係数を新しい値のまま継承してしまい、
+   * 「before」の再現にならない（実際、素質項の再スケールを入れた時点で
+   * 下の凍結値と合わなくなった）。
    */
   const LEGACY_COEFFICIENTS: ModelCoefficients = {
     ...defaultCoefficients,
-    expr: { ...defaultCoefficients.expr, gain: 3.0, bias: 1.4 },
-    metric: { ...defaultCoefficients.metric, laughThresholdFraction: 0.1 },
+    expr: {
+      ...defaultCoefficients.expr,
+      gain: 3.0,
+      bias: 1.4,
+      wReadiness: 0.3,
+      wExpress: 0.4,
+      wInhib: 0.8,
+    },
+    soc: { ...defaultCoefficients.soc, contagionCeiling: 0.35 },
+    metric: {
+      ...defaultCoefficients.metric,
+      amusedThreshold: 0.35,
+      laughThresholdFraction: 0.1,
+    },
   }
 
   it('負のコントロール: 校正前の係数（gain 3.0 / bias 1.4）は基準を満たさない', () => {
