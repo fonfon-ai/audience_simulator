@@ -120,16 +120,16 @@ describe('runSimulation: 傾向（validation_plan §3）', () => {
     // 変更し閾値 laughThresholdFraction=0.10 に較正。timeline 閾値ベースの指標のみ更新
     // （callbackLift / setupEfficiency / escalationStrength は反応ベースで不変）。
     const sm = run(60).scriptMetrics
-    expect(sm.timeToFirstLaugh).toBe(30.75)
-    expect(sm.laughDensity).toBeCloseTo(0.038647343, 9)
-    expect(sm.maximumLaughPeak).toEqual({ value: 0.31666666666666665, time: 104.75 })
-    expect(sm.sustainedLaughterDuration).toBeCloseTo(0.75, 10)
-    expect(sm.longestDrySpell).toEqual({ durationSeconds: 30.75, start: 0, end: 30.75 })
-    expect(sm.callbackLift).toBeCloseTo(0.019908998, 9)
-    expect(sm.endingLift).toBeCloseTo(1.104, 9)
-    expect(sm.setupEfficiency).toBeCloseTo(4.052677348, 9)
-    expect(sm.escalationStrength).toBeCloseTo(0.035549836, 9)
-    expect(sm.pacingVariation).toBeCloseTo(0.035607066, 9)
+    expect(sm.timeToFirstLaugh).toBe(20.5)
+    expect(sm.laughDensity).toBeCloseTo(0.05314009661835749, 9)
+    expect(sm.maximumLaughPeak).toEqual({ value: 0.3333333333333333, time: 122.75 })
+    expect(sm.sustainedLaughterDuration).toBeCloseTo(1, 10)
+    expect(sm.longestDrySpell).toEqual({ durationSeconds: 20.5, start: 0, end: 20.5 })
+    expect(sm.callbackLift).toBeCloseTo(0.021306974761190308, 9)
+    expect(sm.endingLift).toBeCloseTo(1.4516070528967258, 9)
+    expect(sm.setupEfficiency).toBeCloseTo(3.924099746777751, 9)
+    expect(sm.escalationStrength).toBeCloseTo(0.04179676887959953, 9)
+    expect(sm.pacingVariation).toBeCloseTo(0.045915671847469426, 9)
   })
 })
 

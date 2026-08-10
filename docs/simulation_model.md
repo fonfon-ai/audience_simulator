@@ -104,7 +104,9 @@ amusement = (core + relief) × appraisalGate(appraisal)             // 評価が
 **アンチカスケード設計**（「どんなネタでも全員笑う」を防ぐ）:
 
 1. 社会項は**前tickまでの表出**のみを参照する（同tick内の相互参照禁止 = 2パス不要で決定的）。
-2. 社会項単独では表出確率を `C.soc.contagionCeiling`（既定0.35）までしか押し上げない。
+2. 社会項単独では表出確率を `C.soc.contagionCeiling`（既定 0.105）までしか押し上げない。
+   <!-- DV29: gain 3.0→10.0 に合わせて 0.35→0.105。socialBoost は gain × (amusement + socialBoost)
+        の形で効くため、gain を上げると社会項の影響も同じだけ強まる。gain × ceiling を 1.05 に保つ -->
 3. つられ笑いの強度上限は本人のamusementに依存: `maxContagionIntensity = 0.3 + 0.5×amusement`。
 4. 会場項は飽和関数を通す（笑い量2倍→影響2倍にはならない）。
 
@@ -130,6 +132,13 @@ laughDuration  = base(C) × laughIntensity × (1 + F.reliefPotential×S.tension)
 reactionDelay  = C.expr.delayBase − C.expr.delaySpeed×T.comprehensionSpeed + jitter(rng)
 socialContagionContribution = contagionPart / max(laughIntensity, ε)
 ```
+`gain` は amusement と socialBoost の**両方**に掛かるが素質項（`wReadiness` / `wExpress` /
+`wInhib`）には掛からない。したがって `gain` を変えると社会項と素質項の相対的な効きが
+一緒に動く。DV29 の校正（modelVersion 0.7.0）で `gain` を 3.0 → 10.0 にした際は、
+素質項を同じ比（3.33 倍）で、`soc.contagionCeiling` を逆比（×3/10）でスケールし、
+**`gain × その項` の値を校正前と同じに保った**。そうしないとアンチカスケード設計が
+3.33 倍弱まり、素質による表出差が 1/3.33 に薄まる（どちらも実測で確認済み）。
+
 判定分岐:
 - amusement高 & laughed=false → 'suppressed'
 - amusement低 & laughed=true & socialBoost主導 → primaryReason='socialContagion'（つられ笑い）
@@ -230,13 +239,13 @@ const defaultCoefficients: ModelCoefficients = {
   exp:   { gapBonus: 0.5, callbackWeight: 0.6 },
   appr:  { wPref: 0.45, wGenre: 0.15, wEmpathy: 0.2, wMood: 0.1, wOffense: 0.6, embarrassWeight: 0.5 },
   amu:   { wIncong: 0.5, wSurprise: 0.35, reliefWeight: 0.4, fatigueDamp: 0.35, deliveryBoost: 0.25 },
-  soc:   { localWeight: 0.25, globalWeight: 0.2, trustWeight: 0.1, contagionCeiling: 0.35 },
-  expr:  { gain: 3.0, bias: 1.4, wReadiness: 0.3, wExpress: 0.4, wInhib: 0.8,
-           permissionRelief: 0.5, delayBase: 0.8, delaySpeed: 0.5 },
+  soc:   { localWeight: 0.25, globalWeight: 0.2, trustWeight: 0.1, contagionCeiling: 0.105 }, <!-- fixed: DV29 -->
+  expr:  { gain: 10.0, bias: 3.0, wReadiness: 1.0, wExpress: 1.33, wInhib: 2.67,
+           permissionRelief: 0.5, delayBase: 0.8, delaySpeed: 0.5 }, <!-- fixed: DV29 表出係数の校正 -->
   state: { fatiguePerEvent: 0.015, /* 各EMA時定数… */ },
   venue: { laughHalfLife: 2.0, warmthTau: 20, permissionTau: 10 },
   performer: { feedbackWindow: 3, maxDeliveryShift: 0.15 },
-  metric: { amusedThreshold: 0.35, offenseFloor: 0.05, laughThresholdFraction: 0.10 }, <!-- fixed: DV17 平均表出強度→表出者比率・0.10 / DV37 offenseFloor 追加 -->
+  metric: { amusedThreshold: 0.25, offenseFloor: 0.05, laughThresholdFraction: 0.06 }, <!-- fixed: DV17 表出者比率 / DV37 offenseFloor / DV29 θ 0.35→0.25・laughThresholdFraction 0.10→0.06 -->
 ```
 （注: metric.offenseFloor は 'offended' 判定に要する offense の絶対下限。0.05 の根拠は
 src/simulation/models/coefficients.ts の MetricCoefficients.offenseFloor と docs/deviations.md DV37。

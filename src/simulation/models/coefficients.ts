@@ -49,8 +49,21 @@
  *   **日本語台本の結果は完全に不変**で、変わるのは英語台本 × 国の理解率のみ
  *   （英語の同音異義に依存する台本で「日本の観客が最も理解できる」逆転が
  *   実測されていた。docs/deviations.md DV39）。
+ * - 0.7.0: 表出係数の校正（docs/deviations.md DV29）。amusement=0 でも表出確率が
+ *   0.14〜0.26 残る「床」があり、**表出の 64% が台本の内容と無関係**だった状態を是正した。
+ *   8 係数の同時決定:
+ *     expr.gain 3.0→10.0 / expr.bias 1.4→3.0 /
+ *     expr.wReadiness 0.3→1.0 / expr.wExpress 0.4→1.33 / expr.wInhib 0.8→2.67 /
+ *     soc.contagionCeiling 0.35→0.105 /
+ *     metric.amusedThreshold 0.35→0.25 / metric.laughThresholdFraction 0.10→0.06
+ *   `gain` は amusement と socialBoost の両方に掛かるが素質項には掛からないため、
+ *   gain だけを変えると社会項と素質項の相対的な効きが一緒に動いてしまう。
+ *   後半 5 係数はいずれも「`gain × その項` の値を校正前と同じに保つ」規則から出る値で、
+ *   アンチカスケード設計（DV: contagionCeiling）と素質による差を校正前の水準に保つためのもの。
+ *   実測: silence イベントの表出率 15.0%→3.1%、自前 amusement 帰属率 35.9%→83.1%。
+ *   国別傾向（DV35 / DV38 / DV39）はすべて維持され、床が消えたぶん鮮明になった。
  */
-export const MODEL_VERSION = 'cas-model-0.6.0'
+export const MODEL_VERSION = 'cas-model-0.7.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {

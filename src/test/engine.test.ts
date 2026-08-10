@@ -835,19 +835,19 @@ describe('engine: callback 反実仮想と R9', () => {
       Number(result.reactions.reduce((s, r) => s + f(r), 0).toFixed(9))
 
     expect(result.reactions.length).toBe(240)
-    expect(result.reactions.filter((r) => r.laughed).length).toBe(53)
-    expect(sum((r) => r.amusement)).toBe(32.653787384)
-    expect(sum((r) => r.laughIntensity)).toBe(10.466951151)
-    expect(sum((r) => r.laughProbability)).toBe(49.674744533)
+    expect(result.reactions.filter((r) => r.laughed).length).toBe(38)
+    expect(sum((r) => r.amusement)).toBe(30.266565825)
+    expect(sum((r) => r.laughIntensity)).toBe(10.01653708)
+    expect(sum((r) => r.laughProbability)).toBe(43.188229621)
     expect(result.callbackCounterfactuals.length).toBe(12)
     expect(result.finalVenueState).toEqual({
-      roomWarmth: 0.5020489725416045,
+      roomWarmth: 0.5025346753578558,
       collectiveAttention: 0.7399999967839358,
-      collectiveTension: 0.4458432222679107,
-      recentLaughterLevel: 0.00004728151092377808,
-      socialPermissionToLaugh: 0.004929372522795735,
+      collectiveTension: 0.4447980940547381,
+      recentLaughterLevel: 6.768543902947053e-5,
+      socialPermissionToLaugh: 0.005916106115129063,
       performerMomentum: 0.5,
-      roomFatigue: 0.04986567777320846,
+      roomFatigue: 0.049970190594525746,
     })
   })
 
