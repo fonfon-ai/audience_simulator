@@ -1989,3 +1989,91 @@ DV35 が日本語台本で確立した表出順序（IN > US > JP > CN > GB）�
 - `knowledgeProfile.wordSense` は言語依存にしていない。**現状どのステージからも読まれておらず**
   挙動に影響しないため（実測確認済み）。将来 wordSense を式に入れるなら同じ整理が要る。
 
+
+---
+
+## DV40: Culture Map の相対順位を国別差分に転用する（実験ブランチ）
+
+Status: **実験中**（ブランチ `experiment/culture-map-region-deltas`。main 未マージ、modelVersion 据え置き 0.7.0）
+
+Erin Meyer 『The Culture Map』の相対順位を `RegionPreset.cultureMapDeltas` として
+国別差分に転用した。詳細な記録は 2 つの文書に分けてある。
+
+- 出典・裏づけ強度・軸とフィールドの対応・採らなかった軸・GB のリスク:
+  [`docs/culture_map_deltas.md`](culture_map_deltas.md)
+- 段階 1〜4 の実測、事前予測との照合、総合評価とマージ判断の選択肢:
+  [`evalArtifacts/culture_map_summary.md`](../evalArtifacts/culture_map_summary.md)
+
+ここには **DV として残す価値のある 4 点**だけを書く。
+
+### 1. 差分は「出所ごとの 2 層」で持ち、上書きする（加算しない）
+
+`deltas`（DV34 の機械的初期値）と `cultureMapDeltas`（書籍の順位）を物理的に分け、
+合成時は `DistributionDelta` の**プロパティ単位で上書き**する。
+足すと「その国は表出的か」という同じ主張の二重計上になるため。
+
+帰結として**実効変化は「Culture Map の値 − `deltas` の値」**になり、
+指示値の順位と実効変化の順位が**逆転しうる**。実際に、
+「US が最も表出的」という指示値が US を DV34 の勘より控えめに引き戻す方向に働き、
+「GB は中間」という指示値が 5 国中最大の変化を生んだ。
+
+> **2 層構造を採るなら、予測は指示値ではなく実効差分表の上で立てること。**
+> 段階 2 で外した予測 2 件はこれを織り込めば実装前に修正できた。
+
+### 2. `conformity` は現行モデルでは作用しない（**モデル側の未解決事項**）
+
+`conformity` が効く経路は社会項の 2 項だけで、どちらも会場の笑い量に比例する。
+
+```
+localTerm  = neighborMeanIntensity × conformity × localWeight
+globalTerm = sat(recentLaughterLevel) × conformity × socialPermissionToLaugh × globalWeight × intimacy
+```
+
+ところが**イベントが評価される tick では会場が必ず無音**である。表出には
+`reactionDelay`（0.8 秒 + ジッタ）がかかるため笑いはイベントより後に始まり、
+`durationBase` 1.5 秒で次のイベントまでに鳴り止む。実測では同梱 7 台本すべてで
+**イベント開始 tick の `roomLaughterLevel` が 100% のケースで厳密に 0**
+（全 tick 平均でも 0.00008〜0.00177）。
+
+したがって `localTerm = globalTerm = 0` となり、`socialBoost` は `conformity` に
+依存しない `trustTerm` だけになる。`conformity` 0.35〜0.65 の範囲では
+**31,500 反応で表出の反転 0 件**、`laughProbability` の平均差 3.7e-7。
+会場（大ホール 280 人・小箱 intimacy 0.9・深夜ライブ）を変えても同じ。
+
+観測される `socialContagionContribution`（1.1〜4.1%）はすべて `trustTerm` 由来である。
+
+**これは Culture Map とは独立した問題**で、伝播設計そのものの話である。
+`src/test/cultureMapDeltas.test.ts` に回帰テストとして固定してあり、
+タイミングを直せばテストが落ちて気づける。**オーナー判断事項。**
+
+### 3. `offense` の主経路は `aggression` ではなく `embarrassment`
+
+```
+offense = F.aggression    × T.offenseSensitivity × (1 − T.humorPreferences.aggression)
+        + F.embarrassment × T.offenseSensitivity × embarrassWeight
+```
+
+`offenseSensitivity` は**両項に掛かる**。同梱 7 台本の `aggression` は平均 0.000〜0.138
+と低く、`embarrassment`（0.042〜0.250）のほうが一貫して大きい。
+このため「攻撃性の高い台本で効く」という直感は外れ、実際に最も動いたのは
+気まずさの高い台本だった。`aggression` が 0.003 の Muscle/Mussel でも
+JP の `offenseRate` が +0.83pp 動いており、`embarrassment` 経路でしか説明できない。
+
+### 4. 国別順序が変わった（modelVersion 0.8.0 が前提）
+
+DV35 の `IN > US > JP > CN > GB` は `IN > US > GB > CN > JP` になった
+（JP と GB が両端で入れ替わり）。実質的に**段階 2（`expressiveness` / `inhibition`）だけで
+決まっている** — DV29 で `wInhib` 2.67 / `wExpress` 1.33 と素質項の重みを上げた直後のため、
+±0.15 の差分が log-odds を ±0.60 動かす。他の軸にこの規模の経路は無い。
+
+旧・国別 5 種を保存したスロットは開き直すと結果が変わる（JP −7.2pp / GB +6.4pp）。
+product_spec.md §4 の再現性は modelVersion に紐づくため、
+**main へマージする場合は `MODEL_VERSION` の引き上げが必須**。
+崩れ幅は `src/test/migrateConfig.test.ts` に golden として固定済み。
+
+### 副作用: 退化セルが 2 つ増えた
+
+JP × Muscle/Mussel（段階 2）と JP × 筋肉痛（段階 3）が `laughDensity` 0.0000 /
+`timeToFirstLaugh` 全 run null になった（表出そのものは 2〜3% 残る）。
+筋肉痛は DV29 で既に台本側の `featureVector` 見直し待ちの台本であり、
+今回の退化はその素の弱さに JP の offense 増が乗って顕在化したもの。
