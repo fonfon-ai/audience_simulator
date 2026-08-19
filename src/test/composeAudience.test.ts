@@ -13,10 +13,14 @@ import {
 } from '../simulation/presets/regionPresets'
 import type {
   AudiencePresetParams,
-  DistributionDelta,
   NumericDistribution,
   RegionPreset,
 } from '../simulation/models/types'
+import {
+  effectiveDeltaLeaves,
+  flattenDeltas,
+  stripCultureMapDeltas,
+} from './helpers/cultureMapLayers'
 
 /** 2 軸化後に「観客タイプ」として残る 8 種（国別 5 種を除いたもの） */
 const TYPE_IDS = [
@@ -48,19 +52,6 @@ function distLeaves(node: unknown, prefix = ''): Map<string, NumericDistribution
     else if (value !== null && typeof value === 'object') {
       for (const [k, v] of distLeaves(value, path)) out.set(k, v)
     }
-  }
-  return out
-}
-
-/** 差分側を平坦化する（葉は DistributionDelta） */
-function deltaLeaves(node: unknown, prefix = ''): Map<string, DistributionDelta> {
-  const out = new Map<string, DistributionDelta>()
-  for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
-    const path = prefix === '' ? key : `${prefix}.${key}`
-    if (value === null || typeof value !== 'object') continue
-    const record = value as Record<string, unknown>
-    if ('deltaMean' in record || 'sdScale' in record) out.set(path, record as DistributionDelta)
-    else for (const [k, v] of deltaLeaves(value, path)) out.set(k, v)
   }
   return out
 }
@@ -151,7 +142,8 @@ describe('composeAudienceParams: 合成規則', () => {
     for (const { typeId, region } of ALL_COMBOS) {
       const base = distLeaves(typeParams(typeId))
       const composed = distLeaves(composeAudienceParams(typeParams(typeId), region))
-      const deltas = deltaLeaves(region.deltas)
+      // 期待値の出所は `deltas` ではなく**実効差分**（Culture Map 層で上書きした後）
+      const deltas = effectiveDeltaLeaves(region)
       expect(composed.size, `${typeId} × ${region.id} の葉数`).toBe(base.size) // 葉が落ちていない
       for (const [path, b] of base) {
         const got = composed.get(path)
@@ -283,7 +275,15 @@ describe('composeAudienceParams: 旧・絶対値プリセットとの連続性�
 
       // 旧・絶対値プリセットは「日本語文脈への親しみ」を表していたので、
       // その再現には ja 台本という文脈が要る（DV39 で subculture が言語依存になった）
-      const composed = composeAudienceParams(typeParams('aud_general_theater'), region, 'ja')
+      //
+      // **Culture Map 層は剥がして比較する。** 再現の主張は「`deltas` が旧プリセットから
+      // 機械的に引き算して作られている」ことについてのものであり、Culture Map 層は
+      // その上に**意図して別の主張を重ねる**ものだから（下のテストで差分を明示する）。
+      const composed = composeAudienceParams(
+        typeParams('aud_general_theater'),
+        stripCultureMapDeltas(region),
+        'ja',
+      )
       const expected = distLeaves(legacy.paramDistributions)
       const actual = distLeaves(composed)
 
@@ -298,6 +298,28 @@ describe('composeAudienceParams: 旧・絶対値プリセットとの連続性�
       // カテゴリ重みは旧プリセットでも基準のままだった
       expect(composed.ageBand).toEqual(legacy.paramDistributions.ageBand)
       expect(composed.gender).toEqual(legacy.paramDistributions.gender)
+    }
+  })
+
+  it('Culture Map 層が旧プリセットから動かす葉は、宣言した葉だけ', () => {
+    // 上のテストが「Culture Map 層を剥がして」比較している以上、剥がさない本番経路が
+    // 旧プリセットからどれだけ離れたかを別に押さえないと、**離れ方が野放しになる**。
+    // 変わってよいのは各国が cultureMapDeltas で宣言した葉だけ、というのが本番側の契約。
+    for (const [legacyId, regionId] of Object.entries(LEGACY_REGION_PRESET_IDS)) {
+      const region = findRegionPreset(regionId)
+      if (!region) throw new Error(`preset missing: ${regionId}`)
+      const declared = new Set(flattenDeltas(region.cultureMapDeltas).keys())
+      const withLayer = distLeaves(composeAudienceParams(typeParams('aud_general_theater'), region, 'ja'))
+      const without = distLeaves(
+        composeAudienceParams(typeParams('aud_general_theater'), stripCultureMapDeltas(region), 'ja'),
+      )
+      const changed = [...withLayer]
+        .filter(([path, dist]) => {
+          const other = without.get(path)
+          return other === undefined || other.mean !== dist.mean || other.sd !== dist.sd
+        })
+        .map(([path]) => path)
+      expect(changed.filter((path) => !declared.has(path)), legacyId).toEqual([])
     }
   })
 })
@@ -370,7 +392,7 @@ describe('composeAudienceParams: 8 タイプ × 5 国 = 40 通り', () => {
     for (const { typeId, region } of ALL_COMBOS) {
       const base = distLeaves(typeParams(typeId))
       const composed = distLeaves(composeAudienceParams(typeParams(typeId), region, 'ja'))
-      const deltas = deltaLeaves(region.deltas)
+      const deltas = effectiveDeltaLeaves(region)
       const subcultureDelta = region.subcultureByLanguage.ja
       if (subcultureDelta !== undefined) deltas.set('knowledgeProfile.subculture', subcultureDelta)
       for (const [path, delta] of deltas) {
@@ -408,7 +430,7 @@ describe('composeAudienceParams: 8 タイプ × 5 国 = 40 通り', () => {
           delta:
             path === 'knowledgeProfile.subculture'
               ? (region.subcultureByLanguage.ja?.deltaMean ?? 0)
-              : (deltaLeaves(region.deltas).get(path)?.deltaMean ?? 0),
+              : (effectiveDeltaLeaves(region).get(path)?.deltaMean ?? 0),
           mean:
             distLeaves(composeAudienceParams(typeParams(typeId), region, 'ja')).get(path)?.mean ?? 0,
         }))
@@ -441,7 +463,7 @@ describe('composeAudienceParams: 単調性（国の差分の符号どおりに�
     for (const { typeId, region } of ALL_COMBOS) {
       const base = distLeaves(typeParams(typeId))
       const composed = distLeaves(composeAudienceParams(typeParams(typeId), region, 'ja'))
-      const deltas = deltaLeaves(region.deltas)
+      const deltas = effectiveDeltaLeaves(region)
       const subcultureDelta = region.subcultureByLanguage.ja
       if (subcultureDelta !== undefined) deltas.set('knowledgeProfile.subculture', subcultureDelta)
       for (const [path, delta] of deltas) {

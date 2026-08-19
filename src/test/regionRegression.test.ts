@@ -155,9 +155,18 @@ describe('DV35 の傾向が 2 軸化後も成立する', () => {
     }
   }, 60_000)
 
-  it('表出率の国別順序 IN > US > JP > CN > GB が保たれる', () => {
-    // 理解ではなく expressiveness / inhibition に由来する順序（DV35）
-    const order = ['rgn_in', 'rgn_us', 'rgn_jp', 'rgn_cn', 'rgn_gb']
+  it('表出率の国別順序 IN > US > GB > CN > JP', () => {
+    // 理解ではなく expressiveness / inhibition に由来する順序。
+    //
+    // **Culture Map 層（段階 2）で順序が変わった。** 旧: IN > US > JP > CN > GB。
+    // JP が最下位へ、GB が最下位から 3 位へ移った。原因は上書き規則で、
+    // JP は expressiveness 0 → -0.15 / inhibition 0 → +0.15、
+    // GB は expressiveness -0.10 → +0.05 / inhibition +0.10 → -0.05 と**符号が反転**し、
+    // 実効変化がこの 2 国で最大（±0.15）になるため。US は `deltas` 側が既に
+    // +0.20 / -0.15 を主張していたので実効変化は -0.05 / ±0 にとどまる。
+    //
+    // 旧順序は modelVersion 0.7.0 まで（docs/culture_map_deltas.md）。
+    const order = ['rgn_in', 'rgn_us', 'rgn_gb', 'rgn_cn', 'rgn_jp']
     const values = order.map((regionId) => measure(LOW_CD, 'aud_general_theater', regionId).expression)
     for (let i = 1; i < values.length; i++) {
       expect(values[i - 1] ?? 0, `${order[i - 1]} > ${order[i]}`).toBeGreaterThan(values[i] ?? 0)
