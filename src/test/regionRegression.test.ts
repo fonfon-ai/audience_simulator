@@ -16,7 +16,10 @@ import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { findRegionPreset } from '../simulation/presets/regionPresets'
 import { findVenuePreset } from '../simulation/presets/venuePresets'
 import { SCRIPT_PRESET_NEKOJITA, SCRIPT_PRESET_RUSUBAN } from '../simulation/presets/scriptPresets'
-import { SCRIPT_PRESET_MUSCLE_MUSSEL } from '../simulation/presets/scriptAssets'
+import {
+  SCRIPT_PRESET_HELPFUL_WAITER,
+  SCRIPT_PRESET_MUSCLE_MUSSEL,
+} from '../simulation/presets/scriptAssets'
 import { composeAudienceParams } from '../simulation/presets/composeAudience'
 import type { AudiencePreset, RegionPreset, Script, VenuePreset } from '../simulation/models/types'
 
@@ -36,6 +39,9 @@ const FOREIGN_IDS = ['rgn_us', 'rgn_gb', 'rgn_cn', 'rgn_in'] as const
 /** 高 culturalDependency（言葉遊び中心、cd 平均 0.306）と低 cd（0.100）の対照 */
 const HIGH_CD: Script = SCRIPT_PRESET_NEKOJITA.script
 const LOW_CD: Script = SCRIPT_PRESET_RUSUBAN.script
+
+/** aggression / embarrassment がともに高い台本（emb 平均 0.250 で同梱中最大） */
+const OFFENSE_PRONE: Script = SCRIPT_PRESET_HELPFUL_WAITER.script
 
 function requireVenue(id: string): VenuePreset {
   const venue = findVenuePreset(id)
@@ -69,6 +75,8 @@ function resolve(typeId: string, regionId: string): { type: AudiencePreset; regi
 interface Measured {
   comprehension: number
   expression: number
+  /** offenseRate の平均。Culture Map「Disagreeing」層の主効果はここにしか出ない */
+  offense: number
 }
 
 /**
@@ -105,6 +113,7 @@ function measureUncached(script: Script, typeId: string, regionId: string): Meas
       runs.map((r) => mean(r.eventMetrics.map((m) => m.comprehensionRate ?? 0))),
     ),
     expression: mean(runs.map((r) => r.reactions.filter((x) => x.laughed).length / r.reactions.length)),
+    offense: mean(runs.map((r) => mean(r.eventMetrics.map((m) => m.offenseRate ?? 0)))),
   }
 }
 
@@ -172,6 +181,33 @@ describe('DV35 の傾向が 2 軸化後も成立する', () => {
       expect(values[i - 1] ?? 0, `${order[i - 1]} > ${order[i]}`).toBeGreaterThan(values[i] ?? 0)
     }
   })
+
+  /**
+   * Culture Map「Disagreeing」層（段階 3）の効き先。
+   *
+   * この層は**表出率にはほとんど出ない**（同梱 7 台本の featureVector.aggression が
+   * 平均 0.000〜0.138 と低く、実測でも表出率の変化は最大 ±0.5pp）。効いているのは
+   * `offense = F.aggression × T.offenseSensitivity × (1 - T.humorPreferences.aggression)
+   *          + F.embarrassment × T.offenseSensitivity × embarrassWeight`
+   * の側で、しかも主経路は aggression ではなく **embarrassment**（同梱台本では
+   * こちらが平均 0.042〜0.250 と大きい）。
+   *
+   * 表出率しか見ていないと段階 3 は「何も起きていない」ように見えるため、
+   * ここで offenseRate を明示的に押さえる。
+   */
+  it('Disagreeing 層により offenseRate が JP > CN > IN > GB > US になる', () => {
+    // aggression / embarrassment がともに高い台本で見る（留守番のプロは agg 平均 0.007 で
+    // offenseRate が 0.1% 台に張り付き、国差が数値雑音に埋もれる）
+    const order = ['rgn_jp', 'rgn_cn', 'rgn_in', 'rgn_gb', 'rgn_us']
+    const values = order.map((regionId) => measure(OFFENSE_PRONE, 'aud_general_theater', regionId).offense)
+    for (let i = 1; i < values.length; i++) {
+      expect(values[i - 1] ?? 0, `${order[i - 1]} > ${order[i]}`).toBeGreaterThan(values[i] ?? 0)
+    }
+    // 段階 3 前は JP 7.31% / CN 12.53% で **CN が最上位**だった。JP の offenseSensitivity が
+    // 0 → +0.15、CN が +0.15 → +0.05 になったことで順位が入れ替わっている
+    expect(values[0] ?? 0, 'JP の offenseRate').toBeGreaterThan(0.1)
+    expect(values[4] ?? 0, 'US の offenseRate').toBeLessThan(0.04)
+  }, 60_000)
 })
 
 describe('40 通りの実行で退化しない', () => {

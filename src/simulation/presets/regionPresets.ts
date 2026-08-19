@@ -77,6 +77,11 @@ const jp: RegionPreset = {
   cultureMapDeltas: {
     expressiveness: { deltaMean: -0.15 },
     inhibition: { deltaMean: 0.15 },
+    // Culture Map「Disagreeing」US > GB > CN > JP の最下位（対立を避ける側）。
+    // `deltas` 側はどちらも持っていないため、実効変化は指示値そのまま ±0.15 で
+    // **5 国中最大**になる（段階 2 の GB とは逆の構図）。
+    offenseSensitivity: { deltaMean: 0.15 },
+    humorPreferences: { aggression: { deltaMean: -0.15 } },
   },
 }
 
@@ -124,6 +129,10 @@ const us: RegionPreset = {
   cultureMapDeltas: {
     expressiveness: { deltaMean: 0.15 },
     inhibition: { deltaMean: -0.15 },
+    // Disagreeing の最上位。ここも `deltas` 側が既に -0.10 / +0.20 を主張しており、
+    // 実効変化は両方とも -0.05 にとどまる（感情表出と同じ相殺が起きる）。
+    offenseSensitivity: { deltaMean: -0.15 },
+    humorPreferences: { aggression: { deltaMean: 0.15 } },
   },
 }
 
@@ -173,6 +182,11 @@ const gb: RegionPreset = {
   cultureMapDeltas: {
     expressiveness: { deltaMean: 0.05 },
     inhibition: { deltaMean: -0.05 },
+    // Disagreeing 第 2 位。offenseSensitivity は `deltas` 側の -0.05 と**値が一致**する
+    // ため実効変化は 0.00。感情表出（段階 2）で GB が最も動いたのは GB 固有の性質では
+    // なく、`deltas` 側が逆符号だったという偶然だったことがここで分かる。
+    offenseSensitivity: { deltaMean: -0.05 },
+    humorPreferences: { aggression: { deltaMean: 0.05 } },
   },
 }
 
@@ -217,6 +231,9 @@ const cn: RegionPreset = {
   cultureMapDeltas: {
     expressiveness: { deltaMean: -0.05 },
     inhibition: { deltaMean: 0.05 },
+    // Disagreeing 第 3 位。`deltas` 側が +0.15 / -0.10 なので実効変化は -0.10 / +0.05。
+    offenseSensitivity: { deltaMean: 0.05 },
+    humorPreferences: { aggression: { deltaMean: -0.05 } },
   },
 }
 

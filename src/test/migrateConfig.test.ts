@@ -238,10 +238,10 @@ describe('移行が旧 result を再現する（product_spec §4 再現性原則
    */
   it('Culture Map 層により旧・国別 5 種の再現が意図的に崩れる（MODEL_VERSION 前提）', () => {
     const expected: Record<string, { withoutLayer: number; withLayer: number }> = {
-      aud_jp_general: { withoutLayer: 0.2062, withLayer: 0.135 }, // -7.1pp
-      aud_us_general: { withoutLayer: 0.25, withLayer: 0.24 }, // -1.0pp（deltas 側が既に主張済み）
-      aud_gb_general: { withoutLayer: 0.1187, withLayer: 0.1825 }, // +6.4pp（符号が反転する国）
-      aud_cn_general: { withoutLayer: 0.1775, withLayer: 0.1425 }, // -3.5pp
+      aud_jp_general: { withoutLayer: 0.2062, withLayer: 0.1338 }, // -7.2pp
+      aud_us_general: { withoutLayer: 0.25, withLayer: 0.2412 }, // -0.9pp（deltas 側が既に主張済み）
+      aud_gb_general: { withoutLayer: 0.1187, withLayer: 0.1825 }, // +6.4pp（段階2で符号が反転した国）
+      aud_cn_general: { withoutLayer: 0.1775, withLayer: 0.1437 }, // -3.4pp
       // インドは Culture Map の対象外なので 1 ビットも動かない（層の分離の負のコントロール）
       aud_in_general: { withoutLayer: 0.2775, withLayer: 0.2775 },
     }
