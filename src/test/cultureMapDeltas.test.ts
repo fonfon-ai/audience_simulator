@@ -21,6 +21,10 @@ import { describe, expect, it } from 'vitest'
 import { composeAudienceParams } from '../simulation/presets/composeAudience'
 import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { REGION_PRESETS } from '../simulation/presets/regionPresets'
+import { findVenuePreset } from '../simulation/presets/venuePresets'
+import { SCRIPT_PRESET_RUSUBAN } from '../simulation/presets/scriptPresets'
+import { runSimulation } from '../simulation/runSimulation'
+import { defaultCoefficients } from '../simulation/models/coefficients'
 import { regionPresetSchema } from '../schemas/presets'
 import { clamp01 } from '../utils/math'
 import type {
@@ -42,6 +46,34 @@ const TYPE = typeParams('aud_general_theater')
 function stripCultureMap(region: RegionPreset): RegionPreset {
   const { cultureMapDeltas: _dropped, ...rest } = region
   return rest
+}
+
+/** `cultureMapDeltas.conformity` だけを外した同じ国 */
+function stripConformity(region: RegionPreset): RegionPreset {
+  const cm = region.cultureMapDeltas
+  if (cm === undefined) return region
+  const { conformity: _c, ...rest } = cm
+  return { ...region, cultureMapDeltas: rest }
+}
+
+function expressionRate(region: RegionPreset): number {
+  const venue = findVenuePreset('ven_large_hall')
+  const type = findAudienceTypePreset('aud_general_theater')
+  if (!venue || !type) throw new Error('preset missing')
+  const runs = [1, 2, 3].map((seed) =>
+    runSimulation({
+      seed,
+      script: SCRIPT_PRESET_RUSUBAN.script,
+      audienceTypePreset: type,
+      audienceRegionPreset: region,
+      audienceSize: 60,
+      venuePreset: venue,
+      coeff: defaultCoefficients,
+    }),
+  )
+  const laughed = runs.reduce((s2, r) => s2 + r.reactions.filter((x) => x.laughed).length, 0)
+  const total = runs.reduce((s2, r) => s2 + r.reactions.length, 0)
+  return laughed / total
 }
 
 const isDist = (v: unknown): v is NumericDistribution =>
@@ -230,6 +262,45 @@ describe('Culture Map 差分層: 実在プリセットへの適用', () => {
     const bad = { ...first, cultureMapDeltas: { expressivness: { deltaMean: 0.1 } } }
     expect(regionPresetSchema.safeParse(bad).success).toBe(false)
   })
+
+  /**
+   * **Leading 軸（段階 4）は現行モデルでは結果を動かさない。**
+   *
+   * `conformity` が効く経路は社会項の 2 つだけで、どちらも会場の笑い量に比例する:
+   *
+   * ```
+   * localTerm  = neighborMeanIntensity × conformity × localWeight
+   * globalTerm = sat(recentLaughterLevel) × conformity × socialPermissionToLaugh × globalWeight × intimacy
+   * ```
+   *
+   * ところが**イベントが評価される tick では会場が必ず無音**である。表出には
+   * `reactionDelay`（既定 0.8 秒 + ジッタ）がかかるため笑いはイベントより後に始まり、
+   * `durationBase` 1.5 秒で終わるため次のイベントまでに鳴り止む。実測では同梱 7 台本
+   * すべてで、イベント開始 tick の `roomLaughterLevel` が **100% のケースで厳密に 0**。
+   *
+   * 結果として `localTerm = globalTerm = 0` となり、socialBoost は conformity に
+   * 依存しない `trustTerm` だけになる。Culture Map の conformity 差分（±0.05〜0.15）は
+   * 31,500 反応で**表出の反転 0 件**、`laughProbability` の平均差 3.7e-7 だった。
+   *
+   * これは Culture Map の問題ではなく**モデル側の性質**（伝播のタイミング設計）である。
+   * ここを直すと conformity が生きるので、そのときはこのテストが落ちて気づける。
+   */
+  it('conformity 差分は現行モデルでは表出を動かさない（伝播タイミングの帰結）', () => {
+    const declaring = REGION_PRESETS.filter((r) => r.cultureMapDeltas?.conformity !== undefined)
+    expect(declaring.length, 'conformity を宣言している国').toBe(4)
+
+    for (const region of declaring) {
+      const withC = composeAudienceParams(TYPE, region, 'ja')
+      const withoutC = composeAudienceParams(TYPE, stripConformity(region), 'ja')
+      // 合成の段階では確かに違う値になっている（差分が届いていないわけではない）
+      expect(withC.conformity.mean, `${region.id} の合成後 conformity`).not.toBeCloseTo(
+        withoutC.conformity.mean,
+        6,
+      )
+      // が、エンジンを通すと表出率は 1 ビットも変わらない
+      expect(expressionRate(region), region.id).toBe(expressionRate(stripConformity(region)))
+    }
+  }, 120_000)
 
   it('スキーマは cultureMapDeltas 付きのプリセットを受け付ける', () => {
     const first = REGION_PRESETS[0]

@@ -82,6 +82,10 @@ const jp: RegionPreset = {
     // **5 国中最大**になる（段階 2 の GB とは逆の構図）。
     offenseSensitivity: { deltaMean: 0.15 },
     humorPreferences: { aggression: { deltaMean: -0.15 } },
+    // Culture Map「Leading」（平等的 ⇔ 階層的）の第 2 位。
+    // `deltas` 側は 5 国とも conformity を持っていないため、この層の値が**そのまま
+    // 実効変化になる唯一のフィールド**（相殺が起きない）。
+    conformity: { deltaMean: 0.05 },
   },
 }
 
@@ -133,6 +137,8 @@ const us: RegionPreset = {
     // 実効変化は両方とも -0.05 にとどまる（感情表出と同じ相殺が起きる）。
     offenseSensitivity: { deltaMean: -0.15 },
     humorPreferences: { aggression: { deltaMean: 0.15 } },
+    // Leading の最も平等的な側。conformity は相殺が無いので実効 -0.15 がそのまま効く
+    conformity: { deltaMean: -0.15 },
   },
 }
 
@@ -187,6 +193,7 @@ const gb: RegionPreset = {
     // なく、`deltas` 側が逆符号だったという偶然だったことがここで分かる。
     offenseSensitivity: { deltaMean: -0.05 },
     humorPreferences: { aggression: { deltaMean: 0.05 } },
+    conformity: { deltaMean: -0.05 },
   },
 }
 
@@ -234,6 +241,8 @@ const cn: RegionPreset = {
     // Disagreeing 第 3 位。`deltas` 側が +0.15 / -0.10 なので実効変化は -0.10 / +0.05。
     offenseSensitivity: { deltaMean: 0.05 },
     humorPreferences: { aggression: { deltaMean: -0.05 } },
+    // Leading の最も階層的な側
+    conformity: { deltaMean: 0.15 },
   },
 }
 
