@@ -636,6 +636,26 @@ export interface RegionPreset {
    * 実測された（DV39）。
    */
   subcultureByLanguage: Partial<Record<string, DistributionDelta>>
+  /**
+   * Erin Meyer 「Culture Map」の相対順位から導いた差分（docs/culture_map_deltas.md）。
+   *
+   * `deltas` とは**物理的に分けて持つ**。理由は 2 つ:
+   * 1. `deltas` は DV34 で機械的に置いた初期値で、出所が「作った時の勘」である。
+   *    Culture Map 由来の値と混ぜると、どの数字がどの根拠から来たのかが追えなくなる。
+   * 2. このフィールドを外すだけで校正前後を A/B 比較できる（本番フラグが要らない）。
+   *
+   * 合成時は**同じフィールドを上書きする（加算しない）**。`deltas.expressiveness` と
+   * ここの `expressiveness` は「その国は表出的か」という**同じ主張**を別の値で言って
+   * いるので、足すと二重計上になる。上書きは `DistributionDelta` の**プロパティ単位**で、
+   * `deltaMean` だけ書けば `deltas` 側の `sdScale` は残る（Culture Map からは順位しか
+   * 取れず、分散について主張できる根拠が無いため）。
+   *
+   * **転用そのものが仮説である。** Culture Map はビジネス上の協働について測ったもので、
+   * 「客席での笑いの表出」を測ったものではない。順位が笑いにもそのまま効くという保証は
+   * どこにも無い。採用しなかった軸と理由は `composeAudience.ts` の
+   * `resolveCultureMapDeltas` 付近を参照。
+   */
+  cultureMapDeltas?: RegionPresetDeltas
 }
 
 export interface AudiencePreset {

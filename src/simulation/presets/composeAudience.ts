@@ -10,6 +10,16 @@
  * 冒頭を参照（担当フィールドの完全分離＝案A は、国側が主張する 17 葉が
  * 17 葉ともタイプ側と衝突するため成立しない）。
  *
+ * 国側の差分は**出所ごとに 2 層**で持つ（docs/culture_map_deltas.md）。
+ *
+ * | 層 | 出所 | 合成時の扱い |
+ * | --- | --- | --- |
+ * | `deltas` | DV34 で機械的に置いた初期値 | 土台 |
+ * | `cultureMapDeltas` | Erin Meyer 「Culture Map」の相対順位 | 同じフィールドを**プロパティ単位で上書き**（加算しない） |
+ *
+ * 加算しないのは、両者が「その国は表出的か」という**同じ主張**を別の値で言っているため。
+ * 足すと二重計上になる。
+ *
  * この関数は**純関数**であり、入力を書き換えない（出力は常に新しいオブジェクト）。
  * 合成結果は `generateAudience` のサンプリング入力になるため、同じ入力から
  * 常に同じ出力が出ることが不変条件 I2（決定性）の前提になる。
@@ -28,12 +38,10 @@ import type {
  * 型（`Exclude<keyof AudiencePresetParams, 'ageBand' | 'gender'>`）と一致していることは
  * `src/test/composeAudience.test.ts` で機械的に検証している。
  */
-const DELTA_FIELD_KEYS: ReadonlySet<string> = new Set([
+/** 葉が直接 `DistributionDelta` になるフィールド */
+const SIMPLE_DELTA_KEYS = [
   'comedyExposure',
   'performerFamiliarity',
-  'genrePreferences',
-  'humorPreferences',
-  'knowledgeProfile',
   'comprehensionSpeed',
   'noveltySeeking',
   'empathy',
@@ -43,6 +51,18 @@ const DELTA_FIELD_KEYS: ReadonlySet<string> = new Set([
   'offenseSensitivity',
   'fatigueSensitivity',
   'attentionStability',
+] as const satisfies readonly (keyof RegionPresetDeltas)[]
+
+/** 葉がもう一段ネストしているフィールド */
+const GROUP_DELTA_KEYS = [
+  'genrePreferences',
+  'humorPreferences',
+  'knowledgeProfile',
+] as const satisfies readonly (keyof RegionPresetDeltas)[]
+
+const DELTA_FIELD_KEYS: ReadonlySet<string> = new Set<string>([
+  ...SIMPLE_DELTA_KEYS,
+  ...GROUP_DELTA_KEYS,
 ])
 
 /**
@@ -115,6 +135,98 @@ function resolveDeltas(region: RegionPreset | RegionPresetDeltas): RegionPresetD
 }
 
 /**
+ * Culture Map 由来の差分を取り出す（`docs/culture_map_deltas.md`）。
+ *
+ * 生の `RegionPresetDeltas` を直接渡された場合は**常に無し**になる。この経路は
+ * 「差分そのものを組み立てて渡す」テスト・実験用であり、出所の異なる 2 層を
+ * 持ち込む先ではないため。
+ *
+ * ## 採用しなかった Culture Map の軸と理由
+ *
+ * | 軸 | 不採用の理由 |
+ * | --- | --- |
+ * | Communicating（高/低コンテクスト） | 既に `knowledgeProfile.subculture`（DV39）が「台本が前提とする言語文化への親しみ」として同じことを言っており、二重になる |
+ * | Persuading / Scheduling / Trusting | 客席での笑いに至る経路をモデル上で説明できない。順位はあるが、どのフィールドに載せるべきか根拠を書けない |
+ *
+ * 採ったのは Leading・Deciding・Disagreeing と、書籍が別枠で扱う「感情表出」の 4 つだけ。
+ */
+function resolveCultureMapDeltas(
+  region: RegionPreset | RegionPresetDeltas | null | undefined,
+): RegionPresetDeltas | undefined {
+  if (region == null) return undefined
+  if (!('cultureMapDeltas' in region)) return undefined
+  const overlay: unknown = region.cultureMapDeltas
+  if (overlay == null) return undefined
+  if (typeof overlay !== 'object') {
+    throw new Error('RegionPreset.cultureMapDeltas が不正です（オブジェクトである必要があります）')
+  }
+  const unknown = Object.keys(overlay).filter((key) => !DELTA_FIELD_KEYS.has(key))
+  if (unknown.length > 0) {
+    throw new Error(`cultureMapDeltas に未知のキーが含まれています: ${unknown.join(', ')}`)
+  }
+  return overlay as RegionPresetDeltas
+}
+
+/**
+ * 1 つの分布差分に Culture Map 側の主張を重ねる。**加算ではなく上書き**。
+ *
+ * 上書きの粒度は `DistributionDelta` の**プロパティ単位**である。Culture Map からは
+ * 順位しか取れないため `deltaMean` しか書かず、`sdScale`（DV34 が置いた「その国では
+ * 個人差が小さい」の主張）はそのまま残る。葉ごと差し替えてしまうと `sdScale` が
+ * 黙って 1 に戻り、平均だけを動かしたはずの実測に分散の変化が混入する。
+ */
+function overrideLeaf(
+  base: DistributionDelta | undefined,
+  overlay: DistributionDelta | undefined,
+): DistributionDelta | undefined {
+  if (overlay === undefined) return base
+  if (base === undefined) return overlay
+  const merged: DistributionDelta = { ...base }
+  if (overlay.deltaMean !== undefined) merged.deltaMean = overlay.deltaMean
+  if (overlay.sdScale !== undefined) merged.sdScale = overlay.sdScale
+  return merged
+}
+
+/** ネストしたグループ（humorPreferences 等）を**葉ごと**に上書きする */
+function overrideGroup<T extends Partial<Record<string, DistributionDelta>>>(
+  base: T | undefined,
+  overlay: T | undefined,
+): T | undefined {
+  if (overlay === undefined) return base
+  if (base === undefined) return overlay
+  const out: Partial<Record<string, DistributionDelta>> = { ...base }
+  for (const [key, value] of Object.entries(overlay)) {
+    if (value === undefined) continue
+    const merged = overrideLeaf(out[key], value)
+    if (merged !== undefined) out[key] = merged
+  }
+  return out as T
+}
+
+/**
+ * `deltas`（DV34 由来）に `cultureMapDeltas`（Culture Map 由来）を重ねた差分を返す。
+ *
+ * 純関数。どちらの入力も書き換えない。`overlay` が無ければ `base` をそのまま返す
+ * （＝ Culture Map を持たない国は挙動が 1 ビットも変わらない）。
+ */
+function overrideDeltas(
+  base: RegionPresetDeltas,
+  overlay: RegionPresetDeltas | undefined,
+): RegionPresetDeltas {
+  if (overlay === undefined) return base
+  const out: RegionPresetDeltas = { ...base }
+  for (const key of SIMPLE_DELTA_KEYS) {
+    const merged = overrideLeaf(base[key], overlay[key])
+    if (merged !== undefined) out[key] = merged
+  }
+  for (const key of GROUP_DELTA_KEYS) {
+    const merged = overrideGroup(base[key], overlay[key])
+    if (merged !== undefined) out[key] = merged
+  }
+  return out
+}
+
+/**
  * その台本の言語に対する `subculture` 差分を取り出す（DV39）。
  *
  * `subculture` は「**その台本が前提とする言語文化**への親しみ」なので、
@@ -152,7 +264,9 @@ export function composeAudienceParams(
   // `== null` で undefined と null の両方を「国を選ばない」に倒す。
   // JSON.stringify は undefined のフィールドを落とし、JSON.parse は null を生むため、
   // 永続化のラウンドトリップを通った値がここに来る（レビュー指摘）。
-  const d: RegionPresetDeltas = region == null ? {} : resolveDeltas(region)
+  const base: RegionPresetDeltas = region == null ? {} : resolveDeltas(region)
+  // Culture Map 由来の主張は同じフィールドを上書きする（加算しない）
+  const d: RegionPresetDeltas = overrideDeltas(base, resolveCultureMapDeltas(region))
 
   return {
     // カテゴリ重みはタイプ側の担当（国側は触らない。RegionPresetDeltas の定義参照）

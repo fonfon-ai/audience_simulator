@@ -147,4 +147,12 @@ export const regionPresetSchema = z.strictObject({
   deltas: regionPresetDeltasSchema,
   /** 必須。欠けていると言語文化への親しみが一切効かなくなるため（DV39） */
   subcultureByLanguage: subcultureByLanguageSchema,
+  /**
+   * Culture Map 由来の差分（docs/culture_map_deltas.md）。**任意**。
+   *
+   * `deltas` と同じ形だが別フィールドとして持つ。合成時は `deltas` の同じフィールドを
+   * **プロパティ単位で上書き**する（加算しない）。持たない国は挙動が変わらないので
+   * 任意でよい（`deltas` を任意にしなかったのとはここが違う）。
+   */
+  cultureMapDeltas: regionPresetDeltasSchema.optional(),
 })
