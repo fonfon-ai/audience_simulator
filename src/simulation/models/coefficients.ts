@@ -62,8 +62,21 @@
  *   アンチカスケード設計（DV: contagionCeiling）と素質による差を校正前の水準に保つためのもの。
  *   実測: silence イベントの表出率 15.0%→3.1%、自前 amusement 帰属率 35.9%→83.1%。
  *   国別傾向（DV35 / DV38 / DV39）はすべて維持され、床が消えたぶん鮮明になった。
+ * - 0.8.0: 国別差分に Erin Meyer 『The Culture Map』の相対順位を転用した層
+ *   （`RegionPreset.cultureMapDeltas`）を追加（docs/deviations.md DV40 / DV41、
+ *   docs/culture_map_deltas.md）。既存の `deltas` とは別に持ち、合成時に
+ *   `DistributionDelta` の**プロパティ単位で上書き**する（加算しない）。
+ *   反映は日・米・英・中の 4 か国（インドは書籍側の対象外）で、
+ *   `expressiveness` / `inhibition` / `offenseSensitivity` /
+ *   `humorPreferences.aggression` / `conformity` の 5 フィールド。
+ *   **係数（本ファイル）は 1 つも変えていない。**変わるのは国別プリセットの分布で、
+ *   国を指定しない設定の結果は完全に不変。
+ *   実測: 表出率の国別順序が `IN > US > JP > CN > GB` から
+ *   `IN > US > GB > CN > JP` へ（JP と GB が両端で入れ替わり）。
+ *   旧・国別 5 種を保存したスロットは開き直すと結果が変わるため
+ *   （JP -7.2pp / GB +6.4pp）、**このバージョン引き上げが再現性の境界**になる。
  */
-export const MODEL_VERSION = 'cas-model-0.7.0'
+export const MODEL_VERSION = 'cas-model-0.8.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
