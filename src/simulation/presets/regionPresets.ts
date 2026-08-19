@@ -27,6 +27,17 @@
  * 手書きした際の付随的な差であって意図された特徴ではない。再現性のため残している
  * （値の見直しは 2 軸化の後段で行う）。
  *
+ * ## Culture Map 由来の層（cultureMapDeltas）
+ *
+ * 上記の `deltas` とは別に、Erin Meyer 「Culture Map」の**相対順位**から導いた差分を
+ * `cultureMapDeltas` に持つ（docs/culture_map_deltas.md）。合成時は同じフィールドを
+ * **プロパティ単位で上書き**する（加算しない）。したがって `deltas` 側が既に主張して
+ * いるフィールドでは、実効変化は「Culture Map の値 − deltas の値」になる。
+ *
+ * **順位を笑いの表出に転用すること自体が仮説である。** Culture Map はビジネス上の
+ * 協働について測ったものであり、客席での笑いを測ったものではない。
+ * インドは書籍側の対象外として `cultureMapDeltas` を持たない。
+ *
  * 各プリセットの name/description は互換性のため残しているが、UI 表示は
  * src/i18n/dictionaries/{ja,en}/presets.ts を正とする（A23 の適用範囲見直し）。
  */
@@ -58,6 +69,23 @@ const jp: RegionPreset = {
     ja: { deltaMean: 0.45, sdScale: 0.1 / 0.2 },
     // 英語台本: 英語の音・語感は共有していない
     en: { deltaMean: -0.2, sdScale: 0.12 / 0.2 },
+  },
+  /**
+   * Culture Map「感情表出」の順位 US > GB > CN > JP の**最下位**。
+   * `deltas` 側は expressiveness / inhibition を持っていないため、ここが唯一の主張になる。
+   */
+  cultureMapDeltas: {
+    expressiveness: { deltaMean: -0.15 },
+    inhibition: { deltaMean: 0.15 },
+    // Culture Map「Disagreeing」US > GB > CN > JP の最下位（対立を避ける側）。
+    // `deltas` 側はどちらも持っていないため、実効変化は指示値そのまま ±0.15 で
+    // **5 国中最大**になる（段階 2 の GB とは逆の構図）。
+    offenseSensitivity: { deltaMean: 0.15 },
+    humorPreferences: { aggression: { deltaMean: -0.15 } },
+    // Culture Map「Leading」（平等的 ⇔ 階層的）の第 2 位。
+    // `deltas` 側は 5 国とも conformity を持っていないため、この層の値が**そのまま
+    // 実効変化になる唯一のフィールド**（相殺が起きない）。
+    conformity: { deltaMean: 0.05 },
   },
 }
 
@@ -94,6 +122,23 @@ const us: RegionPreset = {
     ja: { deltaMean: -0.2, sdScale: 0.12 / 0.2 },
     // 英語台本: 母語話者
     en: { deltaMean: 0.45, sdScale: 0.1 / 0.2 },
+  },
+  /**
+   * Culture Map「感情表出」の**最上位**。
+   *
+   * ただし `deltas` 側が既に expressiveness +0.20 / inhibition -0.15 を主張しているため、
+   * 上書きの実効変化は **expressiveness -0.05 / inhibition ±0** にしかならない。
+   * 「US が上がる」ではなく「US の表出が DV34 の勘より控えめになる」が正しい読み。
+   */
+  cultureMapDeltas: {
+    expressiveness: { deltaMean: 0.15 },
+    inhibition: { deltaMean: -0.15 },
+    // Disagreeing の最上位。ここも `deltas` 側が既に -0.10 / +0.20 を主張しており、
+    // 実効変化は両方とも -0.05 にとどまる（感情表出と同じ相殺が起きる）。
+    offenseSensitivity: { deltaMean: -0.15 },
+    humorPreferences: { aggression: { deltaMean: 0.15 } },
+    // Leading の最も平等的な側。conformity は相殺が無いので実効 -0.15 がそのまま効く
+    conformity: { deltaMean: -0.15 },
   },
 }
 
@@ -132,6 +177,24 @@ const gb: RegionPreset = {
     // 英語台本: 母語話者
     en: { deltaMean: 0.45, sdScale: 0.1 / 0.2 },
   },
+  /**
+   * Culture Map「感情表出」の第 2 位。**5 国で実効変化が最も大きい**
+   * （expressiveness -0.10 → +0.05、inhibition +0.10 → -0.05 と符号が反転する）。
+   *
+   * そして GB は 4 軸すべてで一次資料の裏づけが取れておらず、オーナー提示の順位に
+   * 依っている（docs/culture_map_deltas.md）。**最も動く国が最も根拠が薄い**という
+   * 組み合わせなので、実測の解釈はここを最も慎重に見る必要がある。
+   */
+  cultureMapDeltas: {
+    expressiveness: { deltaMean: 0.05 },
+    inhibition: { deltaMean: -0.05 },
+    // Disagreeing 第 2 位。offenseSensitivity は `deltas` 側の -0.05 と**値が一致**する
+    // ため実効変化は 0.00。感情表出（段階 2）で GB が最も動いたのは GB 固有の性質では
+    // なく、`deltas` 側が逆符号だったという偶然だったことがここで分かる。
+    offenseSensitivity: { deltaMean: -0.05 },
+    humorPreferences: { aggression: { deltaMean: 0.05 } },
+    conformity: { deltaMean: -0.05 },
+  },
 }
 
 /** 中国。相声（掛け合い形式）に馴染みがある一方、攻撃的・気まずい笑いは好まれにくい仮定 */
@@ -166,6 +229,20 @@ const cn: RegionPreset = {
     ja: { deltaMean: -0.18, sdScale: 0.12 / 0.2 },
     // 英語台本: 母語ではないが接触はある、という仮定（恣意的初期値）
     en: { deltaMean: -0.15, sdScale: 0.12 / 0.2 },
+  },
+  /**
+   * Culture Map「感情表出」の第 3 位。
+   * `deltas` 側の expressiveness +0.05 を -0.05 に反転させ、inhibition には
+   * （sdScale だけだったところへ）+0.05 を足す。
+   */
+  cultureMapDeltas: {
+    expressiveness: { deltaMean: -0.05 },
+    inhibition: { deltaMean: 0.05 },
+    // Disagreeing 第 3 位。`deltas` 側が +0.15 / -0.10 なので実効変化は -0.10 / +0.05。
+    offenseSensitivity: { deltaMean: 0.05 },
+    humorPreferences: { aggression: { deltaMean: -0.05 } },
+    // Leading の最も階層的な側
+    conformity: { deltaMean: 0.15 },
   },
 }
 

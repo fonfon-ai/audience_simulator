@@ -38,6 +38,7 @@ import type {
   SimulationConfig,
   VenuePreset,
 } from '../simulation/models/types'
+import { stripCultureMapDeltas } from './helpers/cultureMapLayers'
 
 function requireVenue(id: string): VenuePreset {
   const venue = findVenuePreset(id)
@@ -93,8 +94,14 @@ describe('migrateAudienceSpec: 旧 presetId から 2 軸へ', () => {
       const type = findAudienceTypePreset('aud_general_theater')
       const region = findRegionPreset(regionId)
       if (!legacy || !type || !region) throw new Error(`preset missing: ${legacyId}`)
-      // 旧プリセットは「日本語文脈への親しみ」だったので ja 文脈で比較する（DV39）
-      const composed = composeAudienceParams(type.paramDistributions, region, 'ja')
+      // 旧プリセットは「日本語文脈への親しみ」だったので ja 文脈で比較する（DV39）。
+      // Culture Map 層は剥がす（`deltas` が旧プリセットの引き算であることの主張なので。
+      // 剥がさない本番経路との差は下の「Culture Map 層で意図的に離れる」で押さえる）
+      const composed = composeAudienceParams(
+        type.paramDistributions,
+        stripCultureMapDeltas(region),
+        'ja',
+      )
       // 差分は引き算で作ったため厳密一致はしない（浮動小数の丸め）
       expect(composed.knowledgeProfile.subculture.mean).toBeCloseTo(
         legacy.paramDistributions.knowledgeProfile.subculture.mean,
@@ -211,9 +218,55 @@ describe('移行が旧 result を再現する（product_spec §4 再現性原則
       const before = run(legacy, null)
       const { type, region } = resolveMigrated(legacy.id)
       expect(region?.id, `${legacy.id} の移行先の国`).toBe(LEGACY_REGION_PRESET_IDS[legacy.id])
-      const after = run(type, region)
+      // 一致の主張は `deltas` 層について。Culture Map 層は意図して結果を動かす（次のテスト）
+      const after = run(type, region === null ? null : stripCultureMapDeltas(region))
       expect(after.comprehension, `${legacy.id} の理解率`).toBeCloseTo(before.comprehension, 10)
       expect(after.expression, `${legacy.id} の表出率`).toBeCloseTo(before.expression, 10)
+    }
+  }, 60_000)
+
+  /**
+   * **オーナー判断事項（マージ前提条件）。**
+   *
+   * 旧・国別 5 種を保存したスロットを開き直すと、移行先の国が Culture Map 層を
+   * 持つようになったため**結果が変わる**。product_spec §4 の再現性は modelVersion に
+   * 紐づくので、この変化は **MODEL_VERSION を上げた場合にのみ許される**。
+   * このブランチを main にマージするなら 0.8.0 への引き上げが必須になる。
+   *
+   * ここでは「どれだけ変わるか」を golden として固定し、後段（段階 3・4）で
+   * 別のフィールドが増えたときにこの数値が動くことに気づけるようにする。
+   */
+  it('Culture Map 層により旧・国別 5 種の再現が意図的に崩れる（MODEL_VERSION 前提）', () => {
+    const expected: Record<string, { withoutLayer: number; withLayer: number }> = {
+      aud_jp_general: { withoutLayer: 0.2062, withLayer: 0.1338 }, // -7.2pp
+      aud_us_general: { withoutLayer: 0.25, withLayer: 0.2412 }, // -0.9pp（deltas 側が既に主張済み）
+      aud_gb_general: { withoutLayer: 0.1187, withLayer: 0.1825 }, // +6.4pp（段階2で符号が反転した国）
+      aud_cn_general: { withoutLayer: 0.1775, withLayer: 0.1437 }, // -3.4pp
+      // インドは Culture Map の対象外なので 1 ビットも動かない（層の分離の負のコントロール）
+      aud_in_general: { withoutLayer: 0.2775, withLayer: 0.2775 },
+    }
+    for (const legacy of LEGACY_ABSOLUTE_REGION_PRESETS) {
+      const { type, region } = resolveMigrated(legacy.id)
+      if (!region) throw new Error(`region missing: ${legacy.id}`)
+      const run = (r: RegionPreset) => {
+        const result = runSimulation({
+          seed: 1,
+          script: SCRIPT_PRESET_RUSUBAN.script,
+          audienceTypePreset: type,
+          audienceRegionPreset: r,
+          audienceSize: 40,
+          venuePreset: VENUE,
+          coeff: defaultCoefficients,
+        })
+        return result.reactions.filter((x) => x.laughed).length / result.reactions.length
+      }
+      const want = expected[legacy.id]
+      if (!want) throw new Error(`expectation missing: ${legacy.id}`)
+      expect(run(stripCultureMapDeltas(region)), `${legacy.id} 層なし`).toBeCloseTo(
+        want.withoutLayer,
+        3,
+      )
+      expect(run(region), `${legacy.id} 層あり`).toBeCloseTo(want.withLayer, 3)
     }
   }, 60_000)
 })

@@ -1989,3 +1989,176 @@ DV35 が日本語台本で確立した表出順序（IN > US > JP > CN > GB）�
 - `knowledgeProfile.wordSense` は言語依存にしていない。**現状どのステージからも読まれておらず**
   挙動に影響しないため（実測確認済み）。将来 wordSense を式に入れるなら同じ整理が要る。
 
+
+---
+
+## DV40: Culture Map の相対順位を国別差分に転用する（実験ブランチ）
+
+Status: **実験中**（ブランチ `experiment/culture-map-region-deltas`。main 未マージ、modelVersion 据え置き 0.7.0）
+
+Erin Meyer 『The Culture Map』の相対順位を `RegionPreset.cultureMapDeltas` として
+国別差分に転用した。詳細な記録は 2 つの文書に分けてある。
+
+- 出典・裏づけ強度・軸とフィールドの対応・採らなかった軸・GB のリスク:
+  [`docs/culture_map_deltas.md`](culture_map_deltas.md)
+- 段階 1〜4 の実測、事前予測との照合、総合評価とマージ判断の選択肢:
+  [`evalArtifacts/culture_map_summary.md`](../evalArtifacts/culture_map_summary.md)
+
+ここには **DV として残す価値のある 4 点**だけを書く。
+
+### 1. 差分は「出所ごとの 2 層」で持ち、上書きする（加算しない）
+
+`deltas`（DV34 の機械的初期値）と `cultureMapDeltas`（書籍の順位）を物理的に分け、
+合成時は `DistributionDelta` の**プロパティ単位で上書き**する。
+足すと「その国は表出的か」という同じ主張の二重計上になるため。
+
+帰結として**実効変化は「Culture Map の値 − `deltas` の値」**になり、
+指示値の順位と実効変化の順位が**逆転しうる**。実際に、
+「US が最も表出的」という指示値が US を DV34 の勘より控えめに引き戻す方向に働き、
+「GB は中間」という指示値が 5 国中最大の変化を生んだ。
+
+> **2 層構造を採るなら、予測は指示値ではなく実効差分表の上で立てること。**
+> 段階 2 で外した予測 2 件はこれを織り込めば実装前に修正できた。
+
+### 2. `conformity` は現行モデルでは作用しない（**モデル側の未解決事項**）
+
+`conformity` が効く経路は社会項の 2 項だけで、どちらも会場の笑い量に比例する。
+
+```
+localTerm  = neighborMeanIntensity × conformity × localWeight
+globalTerm = sat(recentLaughterLevel) × conformity × socialPermissionToLaugh × globalWeight × intimacy
+```
+
+ところが**イベントが評価される tick では会場が必ず無音**である。表出には
+`reactionDelay`（0.8 秒 + ジッタ）がかかるため笑いはイベントより後に始まり、
+`durationBase` 1.5 秒で次のイベントまでに鳴り止む。実測では同梱 7 台本すべてで
+**イベント開始 tick の `roomLaughterLevel` が 100% のケースで厳密に 0**
+（全 tick 平均でも 0.00008〜0.00177）。
+
+したがって `localTerm = globalTerm = 0` となり、`socialBoost` は `conformity` に
+依存しない `trustTerm` だけになる。`conformity` 0.35〜0.65 の範囲では
+**31,500 反応で表出の反転 0 件**、`laughProbability` の平均差 3.7e-7。
+会場（大ホール 280 人・小箱 intimacy 0.9・深夜ライブ）を変えても同じ。
+
+観測される `socialContagionContribution`（1.1〜4.1%）はすべて `trustTerm` 由来である。
+
+**これは Culture Map とは独立した問題**で、伝播設計そのものの話である。
+`src/test/cultureMapDeltas.test.ts` に回帰テストとして固定してあり、
+タイミングを直せばテストが落ちて気づける。**オーナー判断事項。**
+
+### 3. `offense` の主経路は `aggression` ではなく `embarrassment`
+
+```
+offense = F.aggression    × T.offenseSensitivity × (1 − T.humorPreferences.aggression)
+        + F.embarrassment × T.offenseSensitivity × embarrassWeight
+```
+
+`offenseSensitivity` は**両項に掛かる**。同梱 7 台本の `aggression` は平均 0.000〜0.138
+と低く、`embarrassment`（0.042〜0.250）のほうが一貫して大きい。
+このため「攻撃性の高い台本で効く」という直感は外れ、実際に最も動いたのは
+気まずさの高い台本だった。`aggression` が 0.003 の Muscle/Mussel でも
+JP の `offenseRate` が +0.83pp 動いており、`embarrassment` 経路でしか説明できない。
+
+### 4. 国別順序が変わった（modelVersion 0.8.0 が前提）
+
+DV35 の `IN > US > JP > CN > GB` は `IN > US > GB > CN > JP` になった
+（JP と GB が両端で入れ替わり）。実質的に**段階 2（`expressiveness` / `inhibition`）だけで
+決まっている** — DV29 で `wInhib` 2.67 / `wExpress` 1.33 と素質項の重みを上げた直後のため、
+±0.15 の差分が log-odds を ±0.60 動かす。他の軸にこの規模の経路は無い。
+
+旧・国別 5 種を保存したスロットは開き直すと結果が変わる（JP −7.2pp / GB +6.4pp）。
+product_spec.md §4 の再現性は modelVersion に紐づくため、
+**main へマージする場合は `MODEL_VERSION` の引き上げが必須**。
+崩れ幅は `src/test/migrateConfig.test.ts` に golden として固定済み。
+
+### 副作用: 退化セルが 2 つ増えた
+
+JP × Muscle/Mussel（段階 2）と JP × 筋肉痛（段階 3）が `laughDensity` 0.0000 /
+`timeToFirstLaugh` 全 run null になった（表出そのものは 2〜3% 残る）。
+筋肉痛は DV29 で既に台本側の `featureVector` 見直し待ちの台本であり、
+今回の退化はその素の弱さに JP の offense 増が乗って顕在化したもの。
+
+---
+
+## DV41: Culture Map 反映で見えた構造的懸念（将来課題として保留）
+
+Status: **保留（将来課題）**（modelVersion 0.8.0 でマージ済み。対処は本作業のスコープ外）
+
+DV40 の作業中に見つかった、**Culture Map 反映そのものではなく 2 層方式という設計から
+生じる**懸念を 3 点記録する。いずれも**対処せずマージした**。オーナー判断による。
+
+### 1. 上書き規則の非対称性
+
+`cultureMapDeltas` は `deltas` を**上書きする**ので、実効変化は
+**「Culture Map の値 − `deltas` の値」**になる。ここで `deltas` 側が
+そのフィールドを持っているかどうかで扱いが非対称になる。
+
+| `deltas` 側 | 実効変化 | 該当 |
+| --- | --- | --- |
+| 値を持つ | Culture Map 値との**差**（相殺が起きる） | `expressiveness` / `inhibition` / `offenseSensitivity` / `humorPreferences.aggression` の一部 |
+| 値を持たない | Culture Map 値**そのまま**（相殺なし） | `conformity`（5 国とも）、JP の 4 フィールド |
+
+**帰結として、指示値の順位と実効変化の順位が逆転しうる。**
+
+| 国 | `expressiveness` 指示値 | `deltas` | 実効Δ | 指示値の順位 | 実効Δ の順位 |
+| --- | --- | --- | --- | --- | --- |
+| US | +0.15 | +0.20 | **−0.05** | 1 位（最も表出的） | **4 位（最小）** |
+| GB | +0.05 | −0.10 | **+0.15** | 2 位 | **1 位（最大）** |
+| CN | −0.05 | +0.05 | −0.10 | 3 位 | 3 位 |
+| JP | −0.15 | なし | −0.15 | 4 位 | 1 位タイ |
+
+「US は最も表出的」という指示が、モデル上では **US を DV34 の勘より控えめに引き戻す**
+方向に働いた。段階 2・3 で外した事前予測 3 件はすべてこれが原因である。
+
+> **運用上の教訓（すぐ使える）**: 2 層構造では**予測を指示値ではなく実効差分表の上で立てる**。
+> 段階 3 では実装前に実効差分表を出したため「GB は動かない」を事前に言い当てられた。
+
+### 2. 実効変化の大きさが、根拠の強さと**逆相関しうる**
+
+1 の帰結として、`deltas`（勘で置いた値）と Culture Map（順位由来の値）の
+**食い違いが大きいほど実効変化が大きくなる**。ところが:
+
+- `deltas` は DV34 で「その国らしさ」を勘で置いたもの
+- **裏づけの薄い国ほど、その勘が実際とずれている可能性が高い**
+- ⇒ **裏づけの薄い国ほど大きく動く**という相関が生じうる
+
+実測がこの相関の実例になっている。GB は 4 軸すべてで裏づけ強度が
+**—（オーナー提示・一次資料未確認）**でありながら（`docs/culture_map_deltas.md` §1）、
+段階 2 で **5 国中最大の +4.42pp**（表出率で最下位 → 3 位）を記録した。
+
+**これは GB という国に固有の性質ではない。** 段階 3 では GB の `offenseSensitivity` が
+`deltas` 側と偶然一致して実効変化がゼロになり、その段階で最も動いたのは JP だった。
+問題は「弱い根拠 → 大きな変化」という**写像が存在しうる**ことであって、
+GB が特別なわけではない。
+
+### 3. GB の過大な動きは sigmoid の急峻さではなく**上書きの帰結**である
+
+作業中に「GB は中間値（±0.05）なのに sigmoid の急峻領域に入って過剰反応したのではないか」
+という見立てが出たが、**実測はこれを支持しない**。記録として残す。
+
+- GB の**実効**Δ は ±0.05 ではなく **±0.15**（JP と並ぶ 5 国中最大）。
+  中間値が増幅されたのではなく、最初から最大の入力だった
+- GB の表出率は 8〜12% の帯にあり、sigmoid が最も急峻な p = 0.5 からは遠い
+- 観測 Δlogit は理論値の **84%**（`expressiveness` / `inhibition` の重みから計算した
+  ±0.600 に対し +0.503）。**過剰反応どころか下振れ**しており、
+  社会項の帰還と `clamp01` による目減りで説明がつく
+
+つまり増幅装置は sigmoid ではなく**上書き規則そのもの**である。対処するなら
+1・2 と同じ場所（層の合成規則）を触ることになる。
+
+### 対処: すべて将来課題として保留
+
+| 案 | 内容 | 影響 |
+| --- | --- | --- |
+| (a) 現状維持 | 2 層 + 上書きのまま | **採用**。可逆性は保たれている（`cultureMapDeltas` の削除で撤回できる） |
+| (b) `deltas` 側の該当フィールドを削除 | 指示値＝実効値にする | DV34 の連続性テスト（旧・絶対値プリセットの再現）の前提を全面的に書き直す必要がある |
+| (c) 加算方式に変える | 二重計上になる | 採らない（DV40 §1） |
+
+同じく**将来課題として保留**にした事項:
+
+- **伝播タイミング** — イベント評価時に会場が必ず無音で、`conformity` が沈黙している（DV40 §2）
+- **JP × 高 cd 台本の退化** — JP × Muscle/Mussel と JP × 筋肉痛 が
+  `timeToFirstLaugh` 全 run null（DV40 の副作用節）
+- **GB の一次資料** — 有料の Country Mapping Tool を使わない方針のため未確認のまま
+
+いずれも Culture Map 反映のスコープ外である。
