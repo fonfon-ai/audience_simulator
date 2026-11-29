@@ -55,6 +55,8 @@ export interface ReactionContext {
     /** 前 tick の近傍表出強度の平均 */
     neighborMeanIntensity: number
   }
+  /** 台本の進み 0..1（Stage 8 の温まり項。0.9.0、DV42）。省略時は 0 */
+  progress?: number
   coeff: ModelCoefficients
 }
 
@@ -152,6 +154,7 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
         amusement: 0,
         socialBoost: socialResult.socialBoost,
         contagionPart: socialResult.contagionPart,
+        progress: context.progress,
         coeff: coeff.expr,
       },
       rng,
@@ -246,6 +249,7 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
       amusement: amusement.amusement,
       socialBoost: socialResult.socialBoost,
       contagionPart: socialResult.contagionPart,
+      progress: context.progress,
       coeff: coeff.expr,
     },
     rng,

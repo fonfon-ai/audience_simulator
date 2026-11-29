@@ -56,6 +56,10 @@ export const amusementCoefficientsSchema = z.strictObject({
   deliveryBoost: z.number(),
   gateBias: z.number().positive(),
   noveltyWeight: z.number(),
+  /** 0.9.0（DV42）。省略時 1（0.8.0 と同じ）。旧保存設定との互換のため任意 */
+  coreGain: z.number().min(0).optional(),
+  /** 0.9.0（DV42）。省略時 0 */
+  elaborationWeight: z.number().optional(),
 })
 
 export const socialCoefficientsSchema = z.strictObject({
@@ -79,6 +83,10 @@ export const expressionCoefficientsSchema = z.strictObject({
   delaySpeed: z.number(),
   durationBase: z.number().min(0),
   delayJitter: z.number().min(0),
+  /** 0.9.0（DV42）。省略時 0（温まりなし） */
+  warmupGain: z.number().optional(),
+  /** 0.9.0（DV42）。省略時 3 */
+  warmupRate: z.number().optional(),
 })
 
 export const stateCoefficientsSchema = z.strictObject({
@@ -107,6 +115,8 @@ export const venueCoefficientsSchema = z.strictObject({
   fatigueLaughRate: z.number().min(0),
   tensionGain: z.number(),
   tensionRelease: z.number(),
+  /** 0.9.0（DV42）。省略時 0（床なし） */
+  permissionFloorShare: z.number().min(0).optional(),
 })
 
 export const performerCoefficientsSchema = z.strictObject({

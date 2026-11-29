@@ -15,6 +15,15 @@
  * - deliveryLift = 1 + C.amu.deliveryBoost ×
  *     ((D.emotionalIntensity − 0.5) + (D.pauseAfter − 0.5))
  *   （§5 の「timing 項」= 演者 timingStability との結合は S6 で配線）
+ *
+ * ## 0.9.0 の追加（M-1 準々決勝での再校正。docs/deviations.md DV42）
+ * - core に `C.amu.elaborationWeight × F.cognitiveLoad`（作り込み項）を加える。
+ *   漫才の実データでは「長い・情報の多い文ほど笑いが多い」（長い前振りのあとの一言）。
+ *   従来の CAS は cognitiveLoad を理解の負荷としてしか扱わず、向きが逆だった。
+ *   理解の負荷（Stage 3 の loadPenalty）は残し、正味の向きは係数で決まる。
+ * - (core + relief) 全体に `C.amu.coreGain` を掛ける。不調和・意外さが 0.6〜0.8 ないと
+ *   amusement が表出のしきい（Stage 8）に届かず、入力の差が出力に届かなかったのを緩める。
+ * どちらも既定値（elaborationWeight=0、coreGain=1）では 0.8.0 と完全に同じ。
  */
 import { clamp01 } from '../../utils/math'
 import type { AmusementCoefficients } from '../models/coefficients'
@@ -59,7 +68,9 @@ export function evaluateAmusement(input: {
     coeff,
   } = input
 
-  const core = coeff.wIncong * f.incongruity + coeff.wSurprise * effSurprise + callbackBonus
+  const elaboration = (coeff.elaborationWeight ?? 0) * f.cognitiveLoad
+  const core =
+    coeff.wIncong * f.incongruity + coeff.wSurprise * effSurprise + callbackBonus + elaboration
   const relief = state.tension * f.reliefPotential * coeff.reliefWeight
   const comprehensionGate = understood ? comprehensionConfidence : partialFactor
   const noveltyTerm = 1 + coeff.noveltyWeight * f.novelty * (traits.noveltySeeking - 0.5) * 2
@@ -67,6 +78,7 @@ export function evaluateAmusement(input: {
     1 + coeff.deliveryBoost * (delivery.emotionalIntensity - 0.5 + (delivery.pauseAfter - 0.5))
 
   const base =
+    (coeff.coreGain ?? 1) *
     (core + relief) *
     appraisalGate(appraisal, coeff.gateBias) *
     comprehensionGate *

@@ -75,8 +75,16 @@
  *   `IN > US > GB > CN > JP` へ（JP と GB が両端で入れ替わり）。
  *   旧・国別 5 種を保存したスロットは開き直すと結果が変わるため
  *   （JP -7.2pp / GB +6.4pp）、**このバージョン引き上げが再現性の境界**になる。
+ * - 0.9.0: M-1 の実際の笑いとの照合で見つかった 4 つのずれを直すための式と係数を追加
+ *   （docs/deviations.md DV42）。`amu.coreGain`（しきいの緩和）/ `amu.elaborationWeight`
+ *   （長さ・認知負荷の向き）/ `expr.warmupGain`・`expr.warmupRate`（温まり）/
+ *   `venue.permissionFloorShare`（始まりからの下がりを止める）。
+ *   **既定係数ではすべて 0.8.0 と同じ値**（coreGain=1, elaborationWeight=0, warmupGain=0,
+ *   permissionFloorShare=0）
+ *   なので、既定の結果は不変（係数ハッシュだけが変わる）。M-1 準々決勝で合わせた係数は
+ *   別のセット `m1QfCoefficients`（coefficientsM1.ts）として持つ。
  */
-export const MODEL_VERSION = 'cas-model-0.8.0'
+export const MODEL_VERSION = 'cas-model-0.9.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -167,6 +175,18 @@ export interface AmusementCoefficients {
    * （simulation_model.md §3 Stage 6 の具体化。DV13）。恣意的な初期値。妥当域 0〜0.5
    */
   noveltyWeight: number
+  /**
+   * (core + relief) 全体に掛ける倍率（0.9.0、docs/deviations.md DV42）。省略時 1。
+   * 既定 1 で 0.8.0 と同じ。M-1 校正セット（coefficientsM1.ts）で 1 より大きくし、
+   * 「不調和・意外さが 0.6 未満だとほぼ反応しない」急なしきいを緩める
+   */
+  coreGain?: number
+  /**
+   * 作り込み項の重み: core += elaborationWeight × F.cognitiveLoad（0.9.0、DV42）。省略時 0。
+   * 漫才の実データで「長い・情報の多い文ほど笑う」向きを表す。Stage 3 の理解負荷
+   * （comp.loadWeight）とは逆向きで、正味の向きはこの 2 つで決まる
+   */
+  elaborationWeight?: number
 }
 
 /**
@@ -293,6 +313,13 @@ export interface ExpressionCoefficients {
    * （simulation_model.md §3 Stage 8 の jitter(rng) の具体化。DV13）。恣意的な初期値
    */
   delayJitter: number
+  /**
+   * 温まり項の大きさ（logit 単位、0.9.0、DV42）。省略時 0（温まりなし＝0.8.0 と同じ）。
+   * logit += warmupGain × (1 − exp(−r p)) / (1 − exp(−r))、p = 台本の進み（開始時刻 / 長さ）
+   */
+  warmupGain?: number
+  /** 温まりの曲がり方 r（大きいほど早く温まりきる。0 で直線）。省略時 3 */
+  warmupRate?: number
 }
 
 /**
@@ -349,6 +376,12 @@ export interface VenueCoefficients {
   tensionGain: number
   /** collectiveTension の笑いによる解放率（毎秒 × 笑い量）。恣意的な初期値 */
   tensionRelease: number
+  /**
+   * socialPermissionToLaugh の目標値の床 = permissionFloorShare × baselineWarmth
+   * （0.9.0、docs/deviations.md DV42）。省略時 0（床なし＝0.8.0 と同じ）。
+   * 1 にすると、笑いが少ない間も「笑ってよい」空気が会場の基準の温かさより下がらない
+   */
+  permissionFloorShare?: number
 }
 
 /**
@@ -494,6 +527,8 @@ export const defaultCoefficients: ModelCoefficients = {
     deliveryBoost: 0.25,
     gateBias: 0.3,
     noveltyWeight: 0.2,
+    coreGain: 1,
+    elaborationWeight: 0,
   },
   soc: {
     localWeight: 0.25,
@@ -515,6 +550,8 @@ export const defaultCoefficients: ModelCoefficients = {
     delaySpeed: 0.5,
     durationBase: 1.5,
     delayJitter: 0.15,
+    warmupGain: 0,
+    warmupRate: 3,
   },
   state: {
     fatiguePerEvent: 0.015,
@@ -541,6 +578,7 @@ export const defaultCoefficients: ModelCoefficients = {
     fatigueLaughRate: 0.01,
     tensionGain: 0.15,
     tensionRelease: 0.1,
+    permissionFloorShare: 0,
   },
   performer: {
     feedbackWindow: 3,
