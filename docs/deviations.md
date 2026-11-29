@@ -2211,7 +2211,12 @@ M-1 2026 の音声から機械判定（YAMNet）した笑いと照合したと�
   0.35 → **0**、`expr.warmupGain` **1.0**、`expr.warmupRate` **6**、
   `venue.permissionFloorShare` **1**（固定）。`amu.coreGain` と readiness 系は既定のまま
   （格子のどの値も良くならなかった）。
-- `elaborationWeight` 0.8 と `bias` 2.0 は格子の端。
+- 最初の格子では `bias` 2.0、`elaborationWeight` 0.8、`warmupRate` 6 が端だった。格子を広げて
+  （`bias` 1 / 1.5、`elaborationWeight` 1.2〜3.2、`warmupRate` 9〜20）この値から探し直すと、
+  どれも動かなかった（外へ動かすと準々決勝の AUC が 0.6386 から下がる）。値は端ではなく山の上
+  （M-1 側 `outputs/m1_2026_cas_recal_wide_20261129/REPORT.md`）。
+  - 0.8.0 の値から広い格子で探し直すと、`bias` が先に 1.0 へ下がって笑った割合の条件（0.40）を
+    使い切り、温まりが入らない所で止まった（テスト 0.586）。1 つずつ動かす探索の弱点として記録する。
 
 | ネタ内の文 AUC | 準々決勝（合わせた側） | 1・3 回戦 dev 307 演目（テスト） |
 | --- | --- | --- |
