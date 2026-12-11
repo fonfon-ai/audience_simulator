@@ -72,6 +72,8 @@ export const RNG_STREAMS = {
   generation: 'generation',
   venue: 'venue',
   performer: 'performer',
+  /** 群衆エンジン（1.0.0、DV46）。演目の差と文ごとの共通のゆらぎ */
+  crowd: 'crowd',
   agent: (agentId: string): string => `agent:${agentId}`,
   /**
    * 観客生成の agent index 別サブストリーム。

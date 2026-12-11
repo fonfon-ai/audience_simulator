@@ -80,6 +80,13 @@ export const performerSchema = z.strictObject({
   basePopularity: unitInterval,
 })
 
+export const claudeLineRoleSchema = z.enum(['setup', 'boke', 'tsukkomi', 'reaction', 'intro_outro', 'other'])
+
+export const claudeLineScoreSchema = z.strictObject({
+  role: claudeLineRoleSchema,
+  laugh: z.number().min(0).max(10),
+})
+
 export const scriptEventSchema = z.strictObject({
   id: idString,
   startTime: z.number().min(0),
@@ -93,6 +100,8 @@ export const scriptEventSchema = z.strictObject({
   targetEventIds: z.array(idString).max(20).optional(),
   featureVector: featureVectorSchema,
   delivery: deliverySchema,
+  // 1.0.0（DV46）。群衆エンジンの claude 入力の型だけが使う
+  claude: claudeLineScoreSchema.optional(),
 })
 
 /** MVP の規模上限（docs/assumptions.md A4: イベント ≤ 200、台本 ≤ 15 分、演者 1〜4 人） */

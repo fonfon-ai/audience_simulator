@@ -33,6 +33,7 @@ import type {
   VenueTraits,
   RunWarningCode,
 } from '../models/types'
+import { applyCrowdDecision, crowdEventShare, prepareCrowdRun } from '../crowd/crowdModel'
 import { amusementWithoutCallback } from '../pipeline/counterfactual'
 import { evaluateReaction } from '../pipeline/evaluateReaction'
 import {
@@ -112,6 +113,11 @@ export function runEngine(input: EngineInput): EngineRunResult {
   // 乱数ストリーム（agent 別 + performer）
   const agentRngs = agents.map((agent) => createRng(seed, RNG_STREAMS.agent(agent.id)))
   const performerRng = createRng(seed, RNG_STREAMS.performer)
+  // 群衆エンジン（1.0.0、DV46）。crowd 係数があるときだけ、笑うかどうかを群衆の閾値で決める
+  const crowdRun =
+    coeff.crowd !== undefined
+      ? prepareCrowdRun(script, agents, coeff.crowd, createRng(seed, RNG_STREAMS.crowd))
+      : null
 
   // 評価順は (startTime, id) 辞書順で固定（I9。入力順序に依存しない）
   const events = [...script.events].sort(
@@ -171,6 +177,7 @@ export function runEngine(input: EngineInput): EngineRunResult {
             }
           : original
 
+      const crowdShare = crowdRun !== null ? crowdEventShare(crowdRun, event.id) : null
       let laughs = 0
       agents.forEach((agent, index) => {
         const neighborValues = agent.socialNeighbors.map(
@@ -183,7 +190,7 @@ export function runEngine(input: EngineInput): EngineRunResult {
         const rng = agentRngs[index]
         if (rng === undefined) throw new Error('unreachable: agent rng missing')
 
-        const reaction = evaluateReaction(
+        const staged = evaluateReaction(
           {
             agent,
             event,
@@ -196,6 +203,15 @@ export function runEngine(input: EngineInput): EngineRunResult {
           },
           rng,
         )
+        const reaction =
+          crowdRun !== null && crowdShare !== null
+            ? applyCrowdDecision(
+                staged,
+                crowdShare.share,
+                crowdRun.quantiles[index] ?? 0.5,
+                coeff.expr.durationBase,
+              )
+            : staged
         reactions.push(reaction)
         if (reaction.laughed) laughs++
 

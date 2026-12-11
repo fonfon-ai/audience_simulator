@@ -145,6 +145,26 @@ export const metricCoefficientsSchema = z.strictObject({
   eventLaughThreshold: unitInterval.optional(),
 })
 
+const crowdModeWeightsSchema = z.strictObject({
+  intercept: z.number().finite(),
+  weights: z.array(z.number().finite()).max(32),
+  actSd: z.number().min(0),
+})
+
+/** 群衆エンジン（1.0.0、DV46）。weights の長さは crowdLinearPredictors で検証する */
+export const crowdCoefficientsSchema = z.strictObject({
+  inputMode: z.enum(['text', 'marks', 'claude']),
+  modes: z.strictObject({
+    text: crowdModeWeightsSchema,
+    marks: crowdModeWeightsSchema,
+    claude: crowdModeWeightsSchema,
+  }),
+  tauSeconds: z.number().positive(),
+  roomOffset: z.number().finite(),
+  spread: z.number().positive(),
+  detectFraction: z.number().gt(0).lt(1),
+})
+
 export const modelCoefficientsSchema = z.strictObject({
   modelVersion: z.string().min(1),
   time: timeCoefficientsSchema,
@@ -160,6 +180,7 @@ export const modelCoefficientsSchema = z.strictObject({
   venue: venueCoefficientsSchema,
   performer: performerCoefficientsSchema,
   metric: metricCoefficientsSchema,
+  crowd: crowdCoefficientsSchema.optional(),
 })
 
 /** coefficientsOverride 用（トップレベルの各グループが任意。グループ内は完全指定） */
