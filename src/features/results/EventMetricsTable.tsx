@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react'
 import type { EventMetrics, ScriptEvent } from '../../simulation/models/types'
 import { useT } from '../../i18n/locale'
-import { EVENT_METRIC_COLUMNS, pct } from './resultsFormat'
+import { InfoTip } from '../../components/InfoTip'
+import { EVENT_METRIC_COLUMNS, pct, pct1 } from './resultsFormat'
 import { MetricInfoTip } from './MetricInfoTip'
 
 const CONFUSION_HIGH = 0.4
@@ -13,11 +14,14 @@ export function EventMetricsTable({
   events,
   selectedEventId,
   onSelectEvent,
+  expectedById,
 }: {
   eventMetrics: EventMetrics[]
   events: ScriptEvent[]
   selectedEventId: string | null
   onSelectEvent: (id: string | null) => void
+  /** 群衆モデルの笑いの見込み（期待値）。群衆モデルのときだけ渡す（1.0.0、DV46） */
+  expectedById?: ReadonlyMap<string, number>
 }): ReactElement {
   const t = useT()
   const textById = new Map(events.map((e) => [e.id, e]))
@@ -28,6 +32,14 @@ export function EventMetricsTable({
         <thead>
           <tr>
             <th scope="col">{t.results.eventMetricsTable.eventColumnHeader}</th>
+            {expectedById !== undefined ? (
+              <th scope="col">
+                {t.results.eventMetricsTable.expectedColumnHeader}
+                <InfoTip label={t.results.eventMetricsTable.expectedColumnHeader}>
+                  {t.results.eventMetricsTable.expectedColumnInfo}
+                </InfoTip>
+              </th>
+            ) : null}
             {EVENT_METRIC_COLUMNS.map((col) => {
               const label = t.results.eventMetrics[col.key].label
               return (
@@ -71,6 +83,9 @@ export function EventMetricsTable({
                     {ev?.text ? ev.text.slice(0, 18) : m.eventId}
                   </button>
                 </td>
+                {expectedById !== undefined ? (
+                  <td className="metric-cell">{pct1(expectedById.get(m.eventId) ?? null)}</td>
+                ) : null}
                 {EVENT_METRIC_COLUMNS.map((col) => (
                   <td key={col.key} className="metric-cell">
                     {pct(m[col.key])}

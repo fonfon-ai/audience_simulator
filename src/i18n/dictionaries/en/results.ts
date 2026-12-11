@@ -46,6 +46,9 @@ export const results: typeof jaResults = {
     emptyAudience: 'The audience is empty (0 people), so there is nothing to aggregate.',
   },
   eventMetricsTable: {
+    expectedColumnHeader: 'Laugh chance',
+    expectedColumnInfo:
+      'Crowd model: the chance that this line gets a room laugh (the average over many runs). It is not the laugh share of this single run.',
     eventColumnHeader: 'Event',
     flagTitle: 'High confusion or offense',
     flagAriaLabel: 'Needs attention',

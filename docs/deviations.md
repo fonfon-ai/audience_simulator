@@ -2448,3 +2448,11 @@ F_j = expit(spread·(η_j + u + ε_j) + logit(detectFraction))   笑う人の割
 - dev はこれまでのテストと試算で5回見ている。数字は楽観的。
 - marks の型は、Claude の役割を書き手の印の代わりに使って推定した。書き手が付けた印での精度は分からない。
 - 正解は機械判定（YAMNet）で、人による確認はない。相関であって、温まりが笑いを起こすとは言えない。
+
+### DV46 追記：画面での選択（2026-12-12）
+
+- Setup の「実行条件」に「観客モデル」を追加した。選べるのは、従来の 8 段階と、群衆モデルの text / marks / claude の 4 つ。
+  - 選んだ値は `coefficientsOverride.crowd`（`M1_CROWD_FIT` に inputMode を付けたもの）として持つ。設定ファイルの保存・読み込み、Monte Carlo 画面もそのまま同じ係数を使う。
+  - 従来に戻すと crowd を外し、他の上書きが無ければ `coefficientsOverride` ごと消える。
+  - claude を選び、採点の無い文があるときは件数を注意として出す。採点はこの画面では付けない（`scripts/scoreWithClaude.mts`）。
+- Results のイベント表に、群衆モデルのときだけ「笑いの見込み」列（`crowdExpectedDetection`、小数 1 桁の %）を出す。1 回の実行は文ごとの共通のゆらぎで大きくばらつくので、文の並べ替えにはこちらを使う。
