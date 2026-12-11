@@ -32,6 +32,7 @@ export const comprehensionCoefficientsSchema = z.strictObject({
   tempoMismatch: z.number(),
   exposureBonus: z.number(),
   physicalBypass: z.number(),
+  comprehensibilityWeight: z.number().min(0).max(1).optional(),
 })
 
 export const expectationCoefficientsSchema = z.strictObject({

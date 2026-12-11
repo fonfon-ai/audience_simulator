@@ -87,8 +87,11 @@
  *   笑いどころでない種類（setup / premise / exposition / silence / transition）の
  *   おかしみに掛ける倍率。**既定 1 で 0.9.0 と同じ**なので、既定の結果は不変。
  *   M-1 で合わせた値は `m1RoleCoefficients`（coefficientsM1.ts）。
+ * - 0.11.0: 理解の段階で入力の理解しやすさをどれだけ使うかの `comp.comprehensibilityWeight`
+ *   を追加（docs/deviations.md DV44）。c' = 1 − w × (1 − c)。**既定 1 で 0.10.0 と同じ**なので、
+ *   既定の結果は不変。M-1 で合わせた値は `m1LengthCoefficients`（coefficientsM1.ts）。
  */
-export const MODEL_VERSION = 'cas-model-0.10.0'
+export const MODEL_VERSION = 'cas-model-0.11.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -131,6 +134,12 @@ export interface ComprehensionCoefficients {
   exposureBonus: number
   /** 非理解時に physicality で部分的に先へ進める度合い（見た目で笑える）。恣意的な初期値 */
   physicalBypass: number
+  /**
+   * 入力の理解しやすさ（F.comprehensibility）を理解の段階でどれだけ使うか（0.11.0、DV44）。
+   * c' = 1 − w × (1 − c) を c の代わりに使う。1（省略時）で従来どおり、0 で文の分かりにくさに
+   * よる理解の失敗がなくなる
+   */
+  comprehensibilityWeight?: number
 }
 
 /** Stage 4: 期待差分（docs/simulation_model.md §3 Stage 4） */
@@ -526,7 +535,13 @@ export const defaultCoefficients: ModelCoefficients = {
   time: { tickSeconds: 0.25, afterglowSeconds: 4 },
   attn: { venuePull: 0.3, fatiguePenalty: 0.4, saliencyBonus: 0.15 },
   perc: { k: 6, mid: 0.35, backRowFactor: 0.7 },
-  comp: { loadWeight: 0.35, tempoMismatch: 0.5, exposureBonus: 0.2, physicalBypass: 0.6 },
+  comp: {
+    loadWeight: 0.35,
+    tempoMismatch: 0.5,
+    exposureBonus: 0.2,
+    physicalBypass: 0.6,
+    comprehensibilityWeight: 1,
+  },
   exp: { gapBonus: 0.5, callbackWeight: 0.6 },
   appr: { wPref: 0.45, wGenre: 0.15, wEmpathy: 0.2, wMood: 0.1, wOffense: 0.6, embarrassWeight: 0.5 },
   amu: {

@@ -98,3 +98,44 @@ export const m1RoleCoefficients: ModelCoefficients = {
   },
   expr: { ...m1QfCoefficients.expr, warmupRate: M1_ROLE_FIT['expr.warmupRate'] },
 }
+
+/**
+ * 長い文の理解の取りこぼしを止めた M-1 の係数セット（modelVersion 0.11.0、docs/deviations.md DV44）。
+ *
+ * 入力の前提は `m1RoleCoefficients` と同じ（種類と強さを Claude の採点から付ける）。
+ * `comp.comprehensibilityWeight` = 0 で、入力の理解しやすさ（M-1 の入力では長い文ほど低い）が
+ * 理解の段階で効かなくなる。0.10.0 では、これがおかしみのゲートを通して
+ * 「長いボケほど笑わない」という M-1 と逆の向きを生んでいた。
+ *
+ * 合わせ方は 0.10.0 と同じ（準々決勝 67 演目、seed 101/202、ネタ内の文 AUC、座標探索 2 周）。
+ * 手順は係数を合わせる前に固定（M-1 側 `outputs/m1_2026_cas_len_20261212/PROTOCOL.md`）。
+ * 笑いの量を実データに合わせる段階（`expr.bias` = 4）は、準々決勝の AUC が 0.025 下がったため、
+ * 手順どおり採らなかった。平均の笑った割合は実データより高いまま。
+ *
+ * 注意: `amu.elaborationWeight` 0.8・`expr.warmupRate` 6・`expr.warmupGain` 0.5・`amu.coreGain` 1 は
+ * 格子の端（2 周目でもまだ動いていた）。格子は手順どおり広げていない。
+ */
+export const M1_LENGTH_FIT = {
+  ...M1_ROLE_FIT,
+  'comp.comprehensibilityWeight': 0.0,
+  'amu.nonPunchGain': 0.3,
+  'amu.elaborationWeight': 0.8,
+  'expr.warmupGain': 0.5,
+  'expr.warmupRate': 6.0,
+} as const
+
+/** 長い文の理解の取りこぼしを止めた M-1 の係数セット（0.11.0） */
+export const m1LengthCoefficients: ModelCoefficients = {
+  ...m1RoleCoefficients,
+  comp: { ...m1RoleCoefficients.comp, comprehensibilityWeight: M1_LENGTH_FIT['comp.comprehensibilityWeight'] },
+  amu: {
+    ...m1RoleCoefficients.amu,
+    nonPunchGain: M1_LENGTH_FIT['amu.nonPunchGain'],
+    elaborationWeight: M1_LENGTH_FIT['amu.elaborationWeight'],
+  },
+  expr: {
+    ...m1RoleCoefficients.expr,
+    warmupGain: M1_LENGTH_FIT['expr.warmupGain'],
+    warmupRate: M1_LENGTH_FIT['expr.warmupRate'],
+  },
+}
