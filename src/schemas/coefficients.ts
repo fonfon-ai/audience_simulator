@@ -60,6 +60,8 @@ export const amusementCoefficientsSchema = z.strictObject({
   coreGain: z.number().min(0).optional(),
   /** 0.9.0（DV42）。省略時 0 */
   elaborationWeight: z.number().optional(),
+  /** 0.10.0（DV43）。省略時 1（0.9.0 と同じ） */
+  nonPunchGain: z.number().min(0).optional(),
 })
 
 export const socialCoefficientsSchema = z.strictObject({

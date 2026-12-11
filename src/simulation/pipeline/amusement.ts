@@ -24,10 +24,30 @@
  * - (core + relief) 全体に `C.amu.coreGain` を掛ける。不調和・意外さが 0.6〜0.8 ないと
  *   amusement が表出のしきい（Stage 8）に届かず、入力の差が出力に届かなかったのを緩める。
  * どちらも既定値（elaborationWeight=0、coreGain=1）では 0.8.0 と完全に同じ。
+ *
+ * ## 0.10.0 の追加（文の種類。docs/deviations.md DV43）
+ * - 笑いどころでない種類（NON_PUNCH_EVENT_TYPES）の文は、おかしみに `C.amu.nonPunchGain` を掛ける。
+ *   従来の CAS は種類をおかしみに使わず、前振りの文もボケの文も同じ式で笑っていた。
+ *   既定値（nonPunchGain=1）では 0.9.0 と完全に同じ。
  */
 import { clamp01 } from '../../utils/math'
 import type { AmusementCoefficients } from '../models/coefficients'
-import type { AudienceState, AudienceTraits, Delivery, FeatureVector } from '../models/types'
+import type { AudienceState, AudienceTraits, Delivery, EventType, FeatureVector } from '../models/types'
+
+/** 笑いどころでない種類（0.10.0、DV43）。おかしみに `amu.nonPunchGain` を掛ける */
+export const NON_PUNCH_EVENT_TYPES: ReadonlySet<EventType> = new Set<EventType>([
+  'setup',
+  'premise',
+  'exposition',
+  'silence',
+  'transition',
+])
+
+/** 種類による倍率（0.10.0、DV43）。種類が無い・笑いどころなら 1 */
+export function roleFactor(eventType: EventType | undefined, coeff: AmusementCoefficients): number {
+  if (eventType === undefined || !NON_PUNCH_EVENT_TYPES.has(eventType)) return 1
+  return coeff.nonPunchGain ?? 1
+}
 
 export interface AmusementResult {
   /** clamp(0,1) 後の内的おかしみ（社会影響前） */
@@ -53,6 +73,8 @@ export function evaluateAmusement(input: {
   comprehensionConfidence: number
   partialFactor: number
   coeff: AmusementCoefficients
+  /** 0.10.0（DV43）。省略時は種類による倍率なし */
+  eventType?: EventType
 }): AmusementResult {
   const {
     traits,
@@ -66,6 +88,7 @@ export function evaluateAmusement(input: {
     comprehensionConfidence,
     partialFactor,
     coeff,
+    eventType,
   } = input
 
   const elaboration = (coeff.elaborationWeight ?? 0) * f.cognitiveLoad
@@ -83,7 +106,8 @@ export function evaluateAmusement(input: {
     appraisalGate(appraisal, coeff.gateBias) *
     comprehensionGate *
     noveltyTerm *
-    deliveryLift
+    deliveryLift *
+    roleFactor(eventType, coeff)
 
   return {
     amusement: clamp01(base * (1 - coeff.fatigueDamp * state.fatigue)),

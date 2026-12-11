@@ -67,3 +67,34 @@ export const m1QfCoefficients: ModelCoefficients = {
   },
   venue: { ...D.venue, permissionFloorShare: M1_QF_FIT['venue.permissionFloorShare'] },
 }
+
+/**
+ * 文の種類を入れた M-1 の係数セット（modelVersion 0.10.0、docs/deviations.md DV43）。
+ *
+ * 入力の前提: 各文の種類（eventType）を Claude の採点の役割から付ける
+ * （boke → joke、tsukkomi → tsukkomi、setup → setup、そのほか → premise）。
+ * 意外さ・不調和も Claude の laugh / incongruity 点数（演目内の順位）から作る。
+ * 種類の付いていない台本に使うと、`amu.nonPunchGain` は効かない。
+ *
+ * 合わせ方は 0.9.0 と同じ（準々決勝 67 演目、seed 101/202、ネタ内の文 AUC、座標探索 2 周）。
+ * 手順は係数を合わせる前に固定（M-1 側 `outputs/m1_2026_cas_role_20261211/PROTOCOL.md`）。
+ * `expr.warmupRate` = 12 は格子の端（広げずに止めた）。readiness 系と
+ * `venue.permissionFloorShare` は 0.9.0 のまま固定。
+ */
+export const M1_ROLE_FIT = {
+  ...M1_QF_FIT,
+  'amu.nonPunchGain': 0.5,
+  'amu.elaborationWeight': 1.2,
+  'expr.warmupRate': 12.0,
+} as const
+
+/** 文の種類を入れた M-1 の係数セット（0.10.0） */
+export const m1RoleCoefficients: ModelCoefficients = {
+  ...m1QfCoefficients,
+  amu: {
+    ...m1QfCoefficients.amu,
+    nonPunchGain: M1_ROLE_FIT['amu.nonPunchGain'],
+    elaborationWeight: M1_ROLE_FIT['amu.elaborationWeight'],
+  },
+  expr: { ...m1QfCoefficients.expr, warmupRate: M1_ROLE_FIT['expr.warmupRate'] },
+}

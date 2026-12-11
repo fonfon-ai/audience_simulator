@@ -83,8 +83,12 @@
  *   permissionFloorShare=0）
  *   なので、既定の結果は不変（係数ハッシュだけが変わる）。M-1 準々決勝で合わせた係数は
  *   別のセット `m1QfCoefficients`（coefficientsM1.ts）として持つ。
+ * - 0.10.0: 文の種類で笑いの出方を変える `amu.nonPunchGain` を追加（docs/deviations.md DV43）。
+ *   笑いどころでない種類（setup / premise / exposition / silence / transition）の
+ *   おかしみに掛ける倍率。**既定 1 で 0.9.0 と同じ**なので、既定の結果は不変。
+ *   M-1 で合わせた値は `m1RoleCoefficients`（coefficientsM1.ts）。
  */
-export const MODEL_VERSION = 'cas-model-0.9.0'
+export const MODEL_VERSION = 'cas-model-0.10.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -187,6 +191,12 @@ export interface AmusementCoefficients {
    * （comp.loadWeight）とは逆向きで、正味の向きはこの 2 つで決まる
    */
   elaborationWeight?: number
+  /**
+   * 笑いどころでない種類の文（setup / premise / exposition / silence / transition、
+   * `NON_PUNCH_EVENT_TYPES`）のおかしみに掛ける倍率（0.10.0、DV43）。省略時 1。
+   * 既定 1 で 0.9.0 と同じ。M-1 では前振り・相づちにはほとんど笑いが来ない
+   */
+  nonPunchGain?: number
 }
 
 /**
@@ -529,6 +539,7 @@ export const defaultCoefficients: ModelCoefficients = {
     noveltyWeight: 0.2,
     coreGain: 1,
     elaborationWeight: 0,
+    nonPunchGain: 1,
   },
   soc: {
     localWeight: 0.25,
