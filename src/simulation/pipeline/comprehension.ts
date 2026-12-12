@@ -11,6 +11,12 @@
  * 不成立 → 'notUnderstood'。ただし F.physicality が高い場合は部分理解として
  * partialFactor = F.physicality × C.comp.physicalBypass を持って先へ進める（見た目で笑える）。
  *
+ * ## 0.11.0 の追加（DV44）
+ *
+ * F.comprehensibility の代わりに c' = 1 − C.comp.comprehensibilityWeight × (1 − F.comprehensibility)
+ * を使う（省略時 1 = 従来どおり）。M-1 の文単位の入力では長い文ほど理解しやすさを下げており、
+ * それがおかしみのゲートを通して「長いボケほど笑わない」逆向きを生んでいた。
+ *
  * ## `knowledgeProfile.subculture` の意味（DV39、modelVersion 0.6.0）
  *
  * 「**その台本が前提とする言語文化**への親しみ」である。特定の文化（かつては
@@ -54,13 +60,15 @@ export function evaluateComprehension(
       f.knowledgeDependency * (1 - traits.knowledgeProfile.general) -
       f.culturalDependency * (1 - traits.knowledgeProfile.subculture),
   )
+  const w = coeff.comprehensibilityWeight ?? 1
+  const comp = 1 - w * (1 - f.comprehensibility)
   const loadPenalty = coeff.loadWeight * state.comprehensionLoad
   const speedFit =
     1 - coeff.tempoMismatch * Math.abs(delivery.tempo - 0.5 - (traits.comprehensionSpeed - 0.5))
   const pUnderstand = clamp01(
-    f.comprehensibility * knowledgeFit * speedFit -
+    comp * knowledgeFit * speedFit -
       loadPenalty +
-      coeff.exposureBonus * traits.comedyExposure * (1 - f.comprehensibility),
+      coeff.exposureBonus * traits.comedyExposure * (1 - comp),
   )
   return {
     understood: bernoulli(rng, pUnderstand),

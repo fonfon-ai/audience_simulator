@@ -225,6 +225,7 @@ export function evaluateReaction(context: ReactionContext, rng: Rng): AudienceRe
     comprehensionConfidence: comprehension.comprehensionConfidence,
     partialFactor: comprehension.partialFactor,
     coeff: coeff.amu,
+    eventType: event.eventType,
   })
 
   // Stage 7: 社会的影響（前 tick の表出のみ参照。A3）

@@ -8,12 +8,16 @@
  */
 import type { AudienceReaction, EventMetrics, ScriptEvent } from '../models/types'
 
-/** amusement ≥ θ を「面白かった」とみなす閾値を渡す */
+/**
+ * amusement ≥ θ を「面白かった」とみなす閾値を渡す。
+ * eventLaughThreshold を渡したときだけ、文ごとの「笑いが起きたか」（eventLaughed、0.12.0 / DV45）を付ける。
+ */
 export function computeEventMetrics(
   events: readonly ScriptEvent[],
   reactions: readonly AudienceReaction[],
   audienceSize: number,
   amusedThreshold: number,
+  eventLaughThreshold?: number,
 ): EventMetrics[] {
   const byEvent = new Map<string, AudienceReaction[]>()
   for (const reaction of reactions) {
@@ -35,12 +39,13 @@ export function computeEventMetrics(
       (r) => r.noLaughReason === 'notAttending' || r.secondaryReasons.includes('notAttending'),
     ).length
 
-    return {
+    const expressedLaughRate = rateOverSize(laugherCount)
+    const metrics: EventMetrics = {
       eventId: event.id,
       attentionRate: audienceSize > 0 ? (audienceSize - notAttending) / audienceSize : null,
       comprehensionRate: rateOverSize(group.filter((r) => r.understood).length),
       amusementRate: rateOverSize(group.filter((r) => r.amusement >= amusedThreshold).length),
-      expressedLaughRate: rateOverSize(laugherCount),
+      expressedLaughRate,
       averageLaughIntensity:
         laugherCount > 0
           ? laughers.reduce((sum, r) => sum + r.laughIntensity, 0) / laugherCount
@@ -52,5 +57,9 @@ export function computeEventMetrics(
       confusionRate: rateOverSize(group.filter((r) => r.noLaughReason === 'notUnderstood').length),
       offenseRate: rateOverSize(group.filter((r) => r.noLaughReason === 'offended').length),
     }
+    if (eventLaughThreshold !== undefined) {
+      metrics.eventLaughed = expressedLaughRate === null ? null : expressedLaughRate > eventLaughThreshold
+    }
+    return metrics
   })
 }

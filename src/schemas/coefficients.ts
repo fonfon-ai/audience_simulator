@@ -32,6 +32,7 @@ export const comprehensionCoefficientsSchema = z.strictObject({
   tempoMismatch: z.number(),
   exposureBonus: z.number(),
   physicalBypass: z.number(),
+  comprehensibilityWeight: z.number().min(0).max(1).optional(),
 })
 
 export const expectationCoefficientsSchema = z.strictObject({
@@ -60,6 +61,8 @@ export const amusementCoefficientsSchema = z.strictObject({
   coreGain: z.number().min(0).optional(),
   /** 0.9.0（DV42）。省略時 0 */
   elaborationWeight: z.number().optional(),
+  /** 0.10.0（DV43）。省略時 1（0.9.0 と同じ） */
+  nonPunchGain: z.number().min(0).optional(),
 })
 
 export const socialCoefficientsSchema = z.strictObject({
@@ -139,6 +142,7 @@ export const metricCoefficientsSchema = z.strictObject({
   amusedThreshold: unitInterval,
   offenseFloor: unitInterval,
   laughThresholdFraction: unitInterval,
+  eventLaughThreshold: unitInterval.optional(),
 })
 
 export const modelCoefficientsSchema = z.strictObject({

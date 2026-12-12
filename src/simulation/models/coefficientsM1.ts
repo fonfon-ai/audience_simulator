@@ -67,3 +67,104 @@ export const m1QfCoefficients: ModelCoefficients = {
   },
   venue: { ...D.venue, permissionFloorShare: M1_QF_FIT['venue.permissionFloorShare'] },
 }
+
+/**
+ * 文の種類を入れた M-1 の係数セット（modelVersion 0.10.0、docs/deviations.md DV43）。
+ *
+ * 入力の前提: 各文の種類（eventType）を Claude の採点の役割から付ける
+ * （boke → joke、tsukkomi → tsukkomi、setup → setup、そのほか → premise）。
+ * 意外さ・不調和も Claude の laugh / incongruity 点数（演目内の順位）から作る。
+ * 種類の付いていない台本に使うと、`amu.nonPunchGain` は効かない。
+ *
+ * 合わせ方は 0.9.0 と同じ（準々決勝 67 演目、seed 101/202、ネタ内の文 AUC、座標探索 2 周）。
+ * 手順は係数を合わせる前に固定（M-1 側 `outputs/m1_2026_cas_role_20261211/PROTOCOL.md`）。
+ * `expr.warmupRate` = 12 は格子の端（広げずに止めた）。readiness 系と
+ * `venue.permissionFloorShare` は 0.9.0 のまま固定。
+ */
+export const M1_ROLE_FIT = {
+  ...M1_QF_FIT,
+  'amu.nonPunchGain': 0.5,
+  'amu.elaborationWeight': 1.2,
+  'expr.warmupRate': 12.0,
+} as const
+
+/** 文の種類を入れた M-1 の係数セット（0.10.0） */
+export const m1RoleCoefficients: ModelCoefficients = {
+  ...m1QfCoefficients,
+  amu: {
+    ...m1QfCoefficients.amu,
+    nonPunchGain: M1_ROLE_FIT['amu.nonPunchGain'],
+    elaborationWeight: M1_ROLE_FIT['amu.elaborationWeight'],
+  },
+  expr: { ...m1QfCoefficients.expr, warmupRate: M1_ROLE_FIT['expr.warmupRate'] },
+}
+
+/**
+ * 長い文の理解の取りこぼしを止めた M-1 の係数セット（modelVersion 0.11.0、docs/deviations.md DV44）。
+ *
+ * 入力の前提は `m1RoleCoefficients` と同じ（種類と強さを Claude の採点から付ける）。
+ * `comp.comprehensibilityWeight` = 0 で、入力の理解しやすさ（M-1 の入力では長い文ほど低い）が
+ * 理解の段階で効かなくなる。0.10.0 では、これがおかしみのゲートを通して
+ * 「長いボケほど笑わない」という M-1 と逆の向きを生んでいた。
+ *
+ * 合わせ方は 0.10.0 と同じ（準々決勝 67 演目、seed 101/202、ネタ内の文 AUC、座標探索 2 周）。
+ * 手順は係数を合わせる前に固定（M-1 側 `outputs/m1_2026_cas_len_20261212/PROTOCOL.md`）。
+ * 笑いの量を実データに合わせる段階（`expr.bias` = 4）は、準々決勝の AUC が 0.025 下がったため、
+ * 手順どおり採らなかった。平均の笑った割合は実データより高いまま。
+ *
+ * 注意: `amu.elaborationWeight` 0.8・`expr.warmupRate` 6・`expr.warmupGain` 0.5・`amu.coreGain` 1 は
+ * 格子の端（2 周目でもまだ動いていた）。格子は手順どおり広げていない。
+ */
+export const M1_LENGTH_FIT = {
+  ...M1_ROLE_FIT,
+  'comp.comprehensibilityWeight': 0.0,
+  'amu.nonPunchGain': 0.3,
+  'amu.elaborationWeight': 0.8,
+  'expr.warmupGain': 0.5,
+  'expr.warmupRate': 6.0,
+} as const
+
+/** 長い文の理解の取りこぼしを止めた M-1 の係数セット（0.11.0） */
+export const m1LengthCoefficients: ModelCoefficients = {
+  ...m1RoleCoefficients,
+  comp: { ...m1RoleCoefficients.comp, comprehensibilityWeight: M1_LENGTH_FIT['comp.comprehensibilityWeight'] },
+  amu: {
+    ...m1RoleCoefficients.amu,
+    nonPunchGain: M1_LENGTH_FIT['amu.nonPunchGain'],
+    elaborationWeight: M1_LENGTH_FIT['amu.elaborationWeight'],
+  },
+  expr: {
+    ...m1RoleCoefficients.expr,
+    warmupGain: M1_LENGTH_FIT['expr.warmupGain'],
+    warmupRate: M1_LENGTH_FIT['expr.warmupRate'],
+  },
+}
+
+/**
+ * 文ごとに「笑いが起きたか」を判定する線を足した M-1 の係数セット（modelVersion 0.12.0、docs/deviations.md DV45）。
+ *
+ * シミュレーションの動きは `m1LengthCoefficients`（0.11.0）と同じ。足したのは判定の線だけ。
+ * 文の「笑った人の割合」が `metric.eventLaughThreshold` = 0.46 を超えたら、その文で笑いが起きたとみなす。
+ * これで、笑いのあった文の割合が実データの量（準々決勝 10.9%）に近づく。
+ *
+ * 線の決め方（M-1 側 `outputs/m1_2026_cas_amount_20261212/PROTOCOL.md`、合わせる前に固定）:
+ * - 準々決勝 67 演目で、0.11.0 の文ごとの笑った人の割合の分位点を、
+ *   笑いのあった文の実際の割合（10.9%）に合わせた。
+ * - 手順では 5 seed の平均に対して決め、0.45 だった。準々決勝の 5 分割交差検証では、
+ *   線は 0.43〜0.48、測る組の量 10.3%（実際 10.9%）。ボケ・ツッコミの長さごとの割合の形も合う。
+ * - CAS は 1 回ずつ実行するので、1 回の実行の割合に対して決め直した（0.12.0 を入れたあとの確認、
+ *   M-1 側 `outputs/m1_2026_cas_laughline_20261212`）。1 回の実行は割合がばらつくので、0.45 では
+ *   準々決勝で 12.7% になった。0.46（観客 180 人なら 83 人以上）で 11.1%（seed ごとに 10.2〜13.2%）。
+ * - 前振り・挨拶ほかの文は線に届かず 0%（実際 6.0% / 3.6%）。
+ * - 笑いのあとの笑いは 3.4 倍で、実際（2.1 倍）より強く固まる。
+ * - 1・3 回戦では 12.6% で、実際（7.6%）より多い。量の線は会場で変わる。
+ *
+ * 注意: 観客の人数が少ないと割合の刻みが粗くなり、笑いのあった文の割合がずれやすい（合わせたのは 180 人）。
+ */
+export const M1_LAUGH_LINE = 0.46
+
+/** 文ごとの笑いの判定線を足した M-1 の係数セット（0.12.0） */
+export const m1LaughLineCoefficients: ModelCoefficients = {
+  ...m1LengthCoefficients,
+  metric: { ...m1LengthCoefficients.metric, eventLaughThreshold: M1_LAUGH_LINE },
+}
