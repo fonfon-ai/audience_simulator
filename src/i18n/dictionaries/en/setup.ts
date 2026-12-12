@@ -17,6 +17,27 @@ export const setup: typeof jaSetup = {
     warningTitle: (n: number): string => `${n} warning${n === 1 ? '' : 's'} (safe to run)`,
   },
   runConditions: {
+    audienceModelLabel: 'Audience model',
+    audienceModelHint:
+      'The crowd model treats the audience as people who each start laughing at a different threshold. Laughs depend on line strength, length, warm-up over time, and how the act is going. Coefficients were fitted on 67 M-1 quarterfinal acts (manzai).',
+    audienceModelOptions: {
+      legacy: 'Classic 8 stages (attention, comprehension, amusement…)',
+      text: 'Crowd model: script text only',
+      marks: 'Crowd model: with boke / tsukkomi marks',
+      claude: 'Crowd model: with Claude scores',
+    },
+    audienceModelDesc: {
+      legacy: 'Each person goes through attention, perception, comprehension, appraisal, amusement, social influence and expression in turn (default).',
+      text: 'Estimates laughs from line length, tsukkomi words, a tsukkomi in the next line, repeats and time. Within-act line AUC on M-1 rounds 1 and 3: 0.69.',
+      marks:
+        'Uses each event type as a mark (joke, callback, reveal, escalation and actOut count as boke; tsukkomi as tsukkomi). AUC 0.72 on M-1 rounds 1 and 3 (measured with Claude roles standing in for the marks).',
+      claude:
+        "Uses Claude's score for each line (role and a 0–10 laugh chance). AUC 0.73 on M-1 rounds 1 and 3. Scores cannot be added on this screen: load a script scored with scripts/scoreWithClaude.mts.",
+    },
+    claudeScoresMissing: (scored: number, lines: number): string =>
+      `Only ${scored} of ${lines} lines in this script have Claude scores. Lines without a score count as role "other" with a middle laugh chance.`,
+    crowdRunsVaryNote:
+      'The crowd model adds room-wide chance to every line, so single runs vary a lot. To see which lines are likely to get laughs, use "Laugh chance" on the Results screen (the average over many runs).',
     heading: 'Run conditions',
     titleLabel: 'Script title',
     formatLabel: 'Genre (format)',

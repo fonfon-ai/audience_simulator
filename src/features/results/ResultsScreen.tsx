@@ -11,6 +11,8 @@ import { EventMetricsTable } from './EventMetricsTable'
 import { ComprehensionExpressionChart } from './ComprehensionExpressionChart'
 import { SegmentComparison } from './SegmentComparison'
 import { NoLaughReasonBreakdown } from './NoLaughReasonBreakdown'
+import { crowdExpectedDetection } from '../../simulation/crowd/crowdModel'
+import { resolveCoefficients } from '../../simulation/playback'
 
 /**
  * Results 画面（docs/ui_design.md §3、product_spec F10/F11）。
@@ -26,6 +28,12 @@ export function ResultsScreen(): ReactElement {
   // 300 人 × 200 イベントで描画のたびに約 2.5 秒ブロックしていた。
   const { model, error, computing } = usePlaybackModel(config, validation.ok)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
+  // 群衆モデルのときだけ、文ごとの笑いの見込み（実行をまたいだ期待値）を出す（1.0.0、DV46）
+  const expectedById = useMemo(() => {
+    if (!validation.ok) return undefined
+    const crowd = resolveCoefficients(config).crowd
+    return crowd === undefined ? undefined : crowdExpectedDetection(config.script, crowd)
+  }, [config, validation.ok])
 
   const selectedEvent =
     model !== null && selectedEventId !== null
@@ -80,6 +88,7 @@ export function ResultsScreen(): ReactElement {
               events={model.events}
               selectedEventId={selectedEventId}
               onSelectEvent={setSelectedEventId}
+              expectedById={expectedById}
             />
           </section>
 

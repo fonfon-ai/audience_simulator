@@ -57,6 +57,9 @@ export const results = {
     emptyAudience: '観客0人のため集計は空です',
   },
   eventMetricsTable: {
+    expectedColumnHeader: '笑いの見込み',
+    expectedColumnInfo:
+      '群衆モデルで、この文に部屋の笑いが起きる確率（何度も回したときの平均）。1 回の実行の笑いの割合とは別の値です。',
     eventColumnHeader: 'イベント',
     flagTitle: '混乱／不快が高いイベント',
     flagAriaLabel: '要注意',

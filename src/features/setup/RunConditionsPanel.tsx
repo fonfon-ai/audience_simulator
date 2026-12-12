@@ -7,6 +7,12 @@ import {
 } from '../../simulation/presets/audiencePresets'
 import { REGION_PRESETS, findRegionPreset } from '../../simulation/presets/regionPresets'
 import { VENUE_PRESETS, findVenuePreset } from '../../simulation/presets/venuePresets'
+import {
+  AUDIENCE_MODEL_CHOICES,
+  audienceModelOf,
+  claudeScoreCoverage,
+  type AudienceModelChoice,
+} from '../../simulation/crowd/audienceModel'
 import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
 import { useT } from '../../i18n/locale'
 import { audiencePresetDisplay, regionPresetDisplay, venuePresetDisplay } from './presetDisplay'
@@ -41,6 +47,8 @@ export function RunConditionsPanel(): ReactElement {
         : ''
   const venueDescription =
     venuePreset !== undefined ? venuePresetDisplay(t, venuePreset.id).description : ''
+  const audienceModel = audienceModelOf(config.coefficientsOverride)
+  const coverage = claudeScoreCoverage(script)
 
   return (
     <div className="setup-panel" aria-labelledby="run-conditions-heading">
@@ -198,6 +206,38 @@ export function RunConditionsPanel(): ReactElement {
           {rc.unknownVenuePreset(venuePresetId)}
         </p>
       )}
+
+      {/* 観客モデル（1.0.0、DV46）。群衆モデルは coefficientsOverride.crowd として持つ */}
+      <div className="field">
+        <span className="field-label">
+          {rc.audienceModelLabel}
+          <InfoTip label={rc.audienceModelLabel}>{rc.audienceModelHint}</InfoTip>
+        </span>
+        <select
+          value={audienceModel}
+          aria-label={rc.audienceModelLabel}
+          onChange={(e) =>
+            dispatch({ type: 'setAudienceModel', choice: e.target.value as AudienceModelChoice })
+          }
+        >
+          {AUDIENCE_MODEL_CHOICES.map((c) => (
+            <option key={c} value={c}>
+              {rc.audienceModelOptions[c]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="field-desc">{rc.audienceModelDesc[audienceModel]}</p>
+      {audienceModel === 'claude' && coverage.scored < coverage.lines ? (
+        <p className="field-warning" role="note">
+          {rc.claudeScoresMissing(coverage.scored, coverage.lines)}
+        </p>
+      ) : null}
+      {audienceModel !== 'legacy' ? (
+        <p className="field-hint" role="note">
+          {rc.crowdRunsVaryNote}
+        </p>
+      ) : null}
 
       <p className="field-hint" role="note">
         {rc.reapplyHint}

@@ -74,13 +74,30 @@ export interface ScriptEvent {
    * （整合性ルール 1 + 8。DV3 裁定済み、スキーマ検証で強制）
    */
   performerId: string | null
-  /** 表示・ログ用。特徴量計算には使わない（明示 featureVector が正） */
+  /**
+   * 表示・ログ用。従来の 8 段階では特徴量計算に使わない（明示 featureVector が正）。
+   * 群衆エンジン（1.0.0、DV46）の text / marks 入力の型は、この文字から長さ・ツッコミ語などを作る
+   */
   text: string
   eventType: EventType
   /** callback / tsukkomi / reveal の参照先。存在検証必須・自分より前のイベントのみ */
   targetEventIds?: string[]
   featureVector: FeatureVector
   delivery: Delivery
+  /**
+   * Claude の採点（任意、1.0.0、DV46）。群衆エンジンの `claude` 入力の型だけが使う。
+   * 採点は scripts/scoreWithClaude.ts（M-1_2026 の m1_llm_score.py と同じプロンプト）で付ける
+   */
+  claude?: ClaudeLineScore
+}
+
+/** Claude が付ける文の役割（M-1_2026 m1_llm_score.py の enum と同じ） */
+export type ClaudeLineRole = 'setup' | 'boke' | 'tsukkomi' | 'reaction' | 'intro_outro' | 'other'
+
+export interface ClaudeLineScore {
+  role: ClaudeLineRole
+  /** この文の直後に笑いが起きる可能性 0〜10 */
+  laugh: number
 }
 
 /** コンテンツ特徴。すべて 0〜1（docs/domain_model.md §1 FeatureVector） */

@@ -34,6 +34,27 @@ export const setup = {
     venuePresetLabel: (count: number): string => `会場プリセット（${count} 種）`,
     unknownVenuePreset: (id: string): string => `未知の会場プリセット ID です: ${id}`,
     reapplyHint: '観客・会場・台本系の変更は、Simulation 画面の Reset で再生成されて反映されます',
+    audienceModelLabel: '観客モデル',
+    audienceModelHint:
+      '群衆モデルは、観客を「笑い出す閾値が一人ずつ違う人の集まり」として扱い、文の強さ・長さ・時間での温まり・演目ごとの差で笑いを決めます。係数は M-1 準々決勝 67 演目で推定しました（漫才向け）。',
+    audienceModelOptions: {
+      legacy: '従来の 8 段階（注意・理解・おかしみ…）',
+      text: '群衆モデル：台本の文字だけ',
+      marks: '群衆モデル：ボケ・ツッコミの印あり',
+      claude: '群衆モデル：Claude の採点あり',
+    },
+    audienceModelDesc: {
+      legacy: '一人ずつ注意・知覚・理解・評価・おかしみ・周りの影響・表出を順にたどります（既定）。',
+      text: '文の長さ・ツッコミ語・次の文のツッコミ語・繰り返し・時間から笑いを見積もります。M-1 の 1・3 回戦で、ネタ内の文の当てる力は AUC 0.69。',
+      marks:
+        '各イベントの種類（joke・callback・reveal・escalation・actOut をボケ、tsukkomi をツッコミ）を印として使います。M-1 の 1・3 回戦で AUC 0.72（Claude の役割を印の代わりにして測った値）。',
+      claude:
+        '各文の Claude の採点（役割と笑いの見込み 0〜10）を使います。M-1 の 1・3 回戦で AUC 0.73。採点はこの画面では付けられません。scripts/scoreWithClaude.mts で採点した台本を読み込んでください。',
+    },
+    claudeScoresMissing: (scored: number, lines: number): string =>
+      `この台本には Claude の採点が ${scored} / ${lines} 文にしか付いていません。採点の無い文は「役割その他・中くらいの見込み」として扱います。`,
+    crowdRunsVaryNote:
+      '群衆モデルは文ごとに部屋全体の偶然のゆれを入れるので、1 回ごとの結果は大きくばらつきます。どの文が笑われやすいかは、結果画面の「笑いの見込み」（何度も回したときの平均）で見てください。',
   },
   eventDetail: {
     ariaLabel: (id: string): string => `イベント ${id} の詳細`,

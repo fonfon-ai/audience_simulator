@@ -13,6 +13,8 @@
  * （docs/simulation_model.md 冒頭、docs/design_review.md R9）。
  */
 
+import type { CrowdCoefficients } from '../crowd/crowdModel'
+
 /**
  * モデルのバージョン。係数・式の変更時に semver で更新する。
  * 履歴:
@@ -95,8 +97,12 @@
  *   EventMetrics.eventLaughed = true。**既定では未設定**で、eventLaughed は出ない。
  *   メトリクス専用（シミュレーションの動きには使わない）なので、既定の結果は不変。
  *   M-1 で合わせた値は `m1LaughLineCoefficients`（coefficientsM1.ts）。
+ * - 1.0.0: 群衆エンジン `crowd` を追加（docs/deviations.md DV46）。観客を「反応の閾値が
+ *   一人ずつ違う人の集まり」として扱い、文の強さ（入力の型 text / marks / claude）＋温まり＋
+ *   演目の差で笑いを決める。`crowd` が無い係数セットでは従来の 8 段階のまま（既定の結果は不変）。
+ *   M-1 で推定した値は `m1CrowdCoefficients(mode)`（coefficientsM1.ts）。
  */
-export const MODEL_VERSION = 'cas-model-0.12.0'
+export const MODEL_VERSION = 'cas-model-1.0.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -538,6 +544,11 @@ export interface ModelCoefficients {
   venue: VenueCoefficients
   performer: PerformerCoefficients
   metric: MetricCoefficients
+  /**
+   * 群衆エンジン（1.0.0、DV46）。指定したときだけ、笑うかどうかを群衆の閾値で決める
+   * （それ以外の段階は状態の記録のためにそのまま走る）。省略時は従来の 8 段階
+   */
+  crowd?: CrowdCoefficients
 }
 
 /**

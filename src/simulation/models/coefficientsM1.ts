@@ -26,6 +26,8 @@
  *   示すものではない。
  * - 笑いのあとの笑いの係数（readiness 系）は、格子のどの値も既定より良くならず、既定のまま。
  */
+import type { CrowdCoefficients } from '../crowd/crowdModel'
+import type { CrowdInputMode } from '../crowd/features'
 import { defaultCoefficients, type ModelCoefficients } from './coefficients'
 
 /** 合わせた値（"group.key" → 値）。テストと再現用 */
@@ -167,4 +169,37 @@ export const M1_LAUGH_LINE = 0.46
 export const m1LaughLineCoefficients: ModelCoefficients = {
   ...m1LengthCoefficients,
   metric: { ...m1LengthCoefficients.metric, eventLaughThreshold: M1_LAUGH_LINE },
+}
+
+/**
+ * 群衆エンジンの M-1 係数（modelVersion 1.0.0、docs/deviations.md DV46）。
+ *
+ * 3 つの入力の型の係数を全部持ち、`inputMode` で選ぶ。
+ * - `text`   … 台本の文字だけ（API も印も無いとき）
+ * - `marks`  … 台本＋eventType（joke / callback / reveal / escalation / actOut をボケ、tsukkomi をツッコミとみなす）
+ * - `claude` … 台本＋`ScriptEvent.claude`（scripts/scoreWithClaude.ts で付ける）
+ *
+ * 推定：準々決勝 67 演目の全文（rule 文）にロジスティック回帰（C = 1e4）。特徴は
+ * src/simulation/crowd/features.ts が書き出したもの。時間は文字数から推定（6.51 字/秒）。
+ * actSd は演目ごとの笑いの割合のばらつきに合わせた（0〜1.3、0.1 刻み）。tauSeconds = 60 は固定。
+ * spread（κ = 1）と detectFraction（d = 0.1）は部屋単位のデータでは決まらない仮置きの値。
+ * roomOffset は推定していない（1 回戦は準々決勝より冷えている。手で下げる用）。
+ * 手順は推定の前に固定（M-1 側 `outputs/m1_2026_cas_crowd_20261212/PROTOCOL.md`）。
+ */
+export const M1_CROWD_FIT: CrowdCoefficients = {
+  inputMode: 'claude',
+  modes: {
+    text: { intercept: -5.15539684774877, weights: [-0.44114021666006664, 1.042294401105157, 0.013117307082762326, 0.5348405328570637, 0.7060497964903589, -0.25572565264747915, 0.23576458522379787, 1.5205720691020141, -0.5877429506513747], actSd: 0.6 },
+    marks: { intercept: -4.753363529356919, weights: [0.3148158306903251, 0.5991913532372967, 0.4848116849120571, 0.16226095472778576, 0.1785822075966871, 0.9747630636152121, 0.046828904883984106, 0.5520911259048095], actSd: 0.6 },
+    claude: { intercept: -5.2387912246558015, weights: [0.2394663302246655, 3.20384450680348, -1.4768423240039832, 0.352495322269549, 0.18733917608906908, 0.7202360893826085], actSd: 0.6 },
+  },
+  tauSeconds: 60.0,
+  roomOffset: 0.0,
+  spread: 1.0,
+  detectFraction: 0.1,
+}
+
+/** 群衆エンジンの M-1 係数セット（1.0.0）。入力の型を選んで使う */
+export function m1CrowdCoefficients(inputMode: CrowdInputMode = 'claude'): ModelCoefficients {
+  return { ...m1QfCoefficients, crowd: { ...M1_CROWD_FIT, inputMode } }
 }
