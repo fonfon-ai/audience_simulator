@@ -142,6 +142,7 @@ export const metricCoefficientsSchema = z.strictObject({
   amusedThreshold: unitInterval,
   offenseFloor: unitInterval,
   laughThresholdFraction: unitInterval,
+  eventLaughThreshold: unitInterval.optional(),
 })
 
 export const modelCoefficientsSchema = z.strictObject({

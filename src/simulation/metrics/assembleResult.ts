@@ -62,6 +62,7 @@ export function assembleResult(
     engineResult.reactions,
     context.audienceSize,
     context.coeff.metric.amusedThreshold,
+    context.coeff.metric.eventLaughThreshold,
   )
   const scriptMetrics = computeScriptMetrics({
     events: context.events,

@@ -24,7 +24,10 @@ function toCsv(header: readonly string[], rows: readonly (string | number | null
   return lines.join('\n')
 }
 
-/** eventMetrics を CSV に（1 行 = 1 イベント） */
+/**
+ * eventMetrics を CSV に（1 行 = 1 イベント）。
+ * 文ごとの笑いの判定線（metric.eventLaughThreshold、0.12.0）を使った実行だけ、末尾に eventLaughed（1/0）列を足す。
+ */
 export function eventMetricsCsv(result: SimulationResult): string {
   const header = [
     'eventId',
@@ -37,17 +40,23 @@ export function eventMetricsCsv(result: SimulationResult): string {
     'confusionRate',
     'offenseRate',
   ]
-  const rows = result.eventMetrics.map((m) => [
-    m.eventId,
-    m.attentionRate,
-    m.comprehensionRate,
-    m.amusementRate,
-    m.expressedLaughRate,
-    m.averageLaughIntensity,
-    m.socialContagionShare,
-    m.confusionRate,
-    m.offenseRate,
-  ])
+  const withLaughed = result.eventMetrics.some((m) => m.eventLaughed !== undefined)
+  if (withLaughed) header.push('eventLaughed')
+  const rows = result.eventMetrics.map((m) => {
+    const row: (string | number | null)[] = [
+      m.eventId,
+      m.attentionRate,
+      m.comprehensionRate,
+      m.amusementRate,
+      m.expressedLaughRate,
+      m.averageLaughIntensity,
+      m.socialContagionShare,
+      m.confusionRate,
+      m.offenseRate,
+    ]
+    if (withLaughed) row.push(m.eventLaughed == null ? null : m.eventLaughed ? 1 : 0)
+    return row
+  })
   return toCsv(header, rows)
 }
 

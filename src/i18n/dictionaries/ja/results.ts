@@ -198,7 +198,7 @@ export const results = {
         caution: '高い行はハイライト。攻撃性・気まずさの高いネタで上がる。',
       } satisfies MetricInfo,
     },
-  } satisfies Record<keyof Omit<EventMetrics, 'eventId'>, { label: string; info: MetricInfo }>,
+  } satisfies Record<keyof Omit<EventMetrics, 'eventId' | 'eventLaughed'>, { label: string; info: MetricInfo }>,
   scriptMetrics: {
     timeToFirstLaugh: {
       meaning: 'つかみの速さ。最初に会場が笑った時刻。',

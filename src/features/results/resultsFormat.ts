@@ -73,7 +73,8 @@ function localizeAll<K extends string>(
  * ラベルは言語依存のためここには持たず、消費側が `t.results.eventMetrics[key].label` で引く。
  */
 export const EVENT_METRIC_COLUMNS: {
-  key: keyof Omit<EventMetrics, 'eventId'>
+  // eventLaughed（0.12.0、DV45）は割合ではない判定なので表の列にしない（CSV には出る）
+  key: keyof Omit<EventMetrics, 'eventId' | 'eventLaughed'>
   info: LocalizedMetricInfo
 }[] = (
   Object.keys(dictionaries.ja.results.eventMetrics) as (keyof typeof dictionaries.ja.results.eventMetrics)[]

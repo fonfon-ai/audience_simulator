@@ -462,6 +462,11 @@ export interface EventMetrics {
   /** notUnderstood 比率 */
   confusionRate: number | null
   offenseRate: number | null
+  /**
+   * 文ごとの「笑いが起きたか」（0.12.0、DV45）。expressedLaughRate > metric.eventLaughThreshold。
+   * 線が未設定ならこのフィールドは出ない。観客 0 人なら null。
+   */
+  eventLaughed?: boolean | null
 }
 
 /** 台本構成（docs/simulation_model.md §8 ScriptMetrics） */

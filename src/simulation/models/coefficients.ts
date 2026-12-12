@@ -90,8 +90,13 @@
  * - 0.11.0: 理解の段階で入力の理解しやすさをどれだけ使うかの `comp.comprehensibilityWeight`
  *   を追加（docs/deviations.md DV44）。c' = 1 − w × (1 − c)。**既定 1 で 0.10.0 と同じ**なので、
  *   既定の結果は不変。M-1 で合わせた値は `m1LengthCoefficients`（coefficientsM1.ts）。
+ * - 0.12.0: 文ごとに「笑いが起きたか」を判定する `metric.eventLaughThreshold` を追加
+ *   （docs/deviations.md DV45）。文の expressedLaughRate がこの値を超えたら
+ *   EventMetrics.eventLaughed = true。**既定では未設定**で、eventLaughed は出ない。
+ *   メトリクス専用（シミュレーションの動きには使わない）なので、既定の結果は不変。
+ *   M-1 で合わせた値は `m1LaughLineCoefficients`（coefficientsM1.ts）。
  */
-export const MODEL_VERSION = 'cas-model-0.11.0'
+export const MODEL_VERSION = 'cas-model-0.12.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
@@ -505,6 +510,15 @@ export interface MetricCoefficients {
    * 恣意的較正値であることは変わらず Phase 3 感度分析の対象（design_review R10）。
    */
   laughThresholdFraction: number
+  /**
+   * 文（イベント）ごとに「笑いが起きた」とみなす**笑った人の割合**の線（0.12.0、DV45）。
+   * その文の expressedLaughRate がこの値を**超えたら** EventMetrics.eventLaughed = true。
+   * 未設定（既定）なら eventLaughed は出さない。
+   * laughThresholdFraction は時間の刻みごとの会場の判定で、こちらは文ごとの判定。
+   * 実データの「その文で聞き取れる笑いが起きたか」と比べるための線。
+   * メトリクス専用（シミュレーションの動きには使わない）。
+   */
+  eventLaughThreshold?: number
 }
 
 /** CAS の全モデル係数 */
