@@ -191,6 +191,7 @@ export function runEngine(input: EngineInput): EngineRunResult {
             venue: venueState,
             rowCount,
             social: { intimacy: venueTraits.intimacy, neighborMeanIntensity },
+            progress: script.durationSeconds > 0 ? event.startTime / script.durationSeconds : 0,
             coeff,
           },
           rng,

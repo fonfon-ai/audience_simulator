@@ -1,0 +1,69 @@
+/**
+ * M-1 準々決勝で合わせた係数セット（modelVersion 0.9.0、docs/deviations.md DV42）。
+ *
+ * **既定係数（defaultCoefficients）は変えない。** M-1 の機械判定の笑い（YAMNet）だけで
+ * 合わせた値なので、ほかの台本・国別の傾向の検証（DV29 / DV35 / DV38〜DV41）を崩さないよう、
+ * 別のセットとして持つ。使うときは runSimulation の `coeff` にこのオブジェクトを渡す。
+ *
+ * 合わせ方（手順は係数を合わせる前に固定）:
+ * - データ: M-1 2026 準々決勝 67 演目（6,254 文）。1 イベント = 機械の文区切り 1 文。
+ *   正解 = その文のどれかの語に笑いが付いたか（YAMNet）。
+ * - 設定: aud_general_theater + rgn_jp、180 人、ven_contest_prelim、seed 101/202。
+ * - 目的: 演目の中で笑いのある文を上に並べる力（ネタ内の文 AUC、笑いのある文の数で重み）。
+ * - 格子の座標探索（段階A: しきい・長さ・温まり、段階B: 笑いのあとの笑い、段階C: 段階Aを再度）。
+ * - `venue.permissionFloorShare` = 1 は合わせずに固定（始まりからの下がりを止める）。
+ *
+ * 結果（seed 5 つ）: 準々決勝 0.634（0.8.0 は 0.474）、
+ * テストの 1・3 回戦 dev 307 演目で 0.653（0.8.0 は 0.475、文の字数だけは 0.642）。
+ *
+ * 注意:
+ * - 最初の格子では `expr.bias` = 2.0、`amu.elaborationWeight` = 0.8、`expr.warmupRate` = 6 が
+ *   格子の端だった。格子を広げて確かめると（bias 1/1.5、作り込み項 1.2〜3.2、温まりの速さ 9〜20）、
+ *   3 つとも外へ動かすと準々決勝の AUC は下がり、この値が山の上だった（M-1 側
+ *   `outputs/m1_2026_cas_recal_wide_20261129/REPORT.md`）。
+ * - `comp.loadWeight` = 0（理解の負荷が効かない）は、「長い文は分かりにくい」という
+ *   仮説が M-1 の機械判定の笑いには合わなかったことを表す。観客の心理の正しさを
+ *   示すものではない。
+ * - 笑いのあとの笑いの係数（readiness 系）は、格子のどの値も既定より良くならず、既定のまま。
+ */
+import { defaultCoefficients, type ModelCoefficients } from './coefficients'
+
+/** 合わせた値（"group.key" → 値）。テストと再現用 */
+export const M1_QF_FIT = {
+  'amu.coreGain': 1.0,
+  'expr.bias': 2.0,
+  'amu.elaborationWeight': 0.8,
+  'comp.loadWeight': 0.0,
+  'expr.warmupGain': 1.0,
+  'expr.warmupRate': 6.0,
+  'state.readinessBoost': 0.4,
+  'expr.wReadiness': 1.0,
+  'state.readinessHalfLife': 3.0,
+  'venue.permissionFloorShare': 1.0,
+} as const
+
+const D = defaultCoefficients
+
+/** M-1 準々決勝で合わせた係数セット（modelVersion は既定と同じ。係数ハッシュで区別される） */
+export const m1QfCoefficients: ModelCoefficients = {
+  ...D,
+  comp: { ...D.comp, loadWeight: M1_QF_FIT['comp.loadWeight'] },
+  amu: {
+    ...D.amu,
+    coreGain: M1_QF_FIT['amu.coreGain'],
+    elaborationWeight: M1_QF_FIT['amu.elaborationWeight'],
+  },
+  expr: {
+    ...D.expr,
+    bias: M1_QF_FIT['expr.bias'],
+    wReadiness: M1_QF_FIT['expr.wReadiness'],
+    warmupGain: M1_QF_FIT['expr.warmupGain'],
+    warmupRate: M1_QF_FIT['expr.warmupRate'],
+  },
+  state: {
+    ...D.state,
+    readinessBoost: M1_QF_FIT['state.readinessBoost'],
+    readinessHalfLife: M1_QF_FIT['state.readinessHalfLife'],
+  },
+  venue: { ...D.venue, permissionFloorShare: M1_QF_FIT['venue.permissionFloorShare'] },
+}

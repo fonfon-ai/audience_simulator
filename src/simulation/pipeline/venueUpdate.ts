@@ -67,9 +67,16 @@ export function tickVenueState(input: VenueTickInput): VenueState {
   )
 
   // socialPermissionToLaugh: 「表出者比率」の EMA（simulation_model.md §3 Stage 9）
+  // 0.9.0（DV42）: 目標値に床 permissionFloorShare × baselineWarmth を設ける。床がないと、
+  // 表出者比率が数%しかない間に初期値から下がり続け、「演目の最初が最も笑い、あとは平ら」
+  // という実データ（尻上がり）と逆の時間変化を生んでいた。既定 0 で 0.8.0 と同じ
+  const permissionTarget = Math.max(
+    laughersFraction,
+    (coeff.permissionFloorShare ?? 0) * traits.baselineWarmth,
+  )
   const socialPermissionToLaugh = clamp01(
     state.socialPermissionToLaugh +
-      (laughersFraction - state.socialPermissionToLaugh) * emaAlpha(coeff.permissionTau, tickSeconds),
+      (permissionTarget - state.socialPermissionToLaugh) * emaAlpha(coeff.permissionTau, tickSeconds),
   )
 
   // collectiveAttention: 個人 attention 平均の EMA（simulation_model.md §6）

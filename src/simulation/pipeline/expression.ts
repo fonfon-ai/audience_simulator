@@ -12,6 +12,13 @@
  * reactionDelay  = C.expr.delayBase − C.expr.delaySpeed×T.comprehensionSpeed + jitter(rng)
  * socialContagionContribution = contagionPart / max(laughIntensity, ε)
  *
+ * ## 0.9.0 の追加: 温まり（docs/deviations.md DV42）
+ * logit に `C.expr.warmupGain × warmup(progress)` を足す。
+ *   warmup(p) = (1 − exp(−r p)) / (1 − exp(−r))、r = C.expr.warmupRate、p = 台本の進み 0..1
+ * 実データ（M-1）では演目の最初がもっとも笑いが少なく、尻上がりに増える。従来の CAS は
+ * 「笑ってよい」空気の初期値が減衰するだけで、最初が最も高く、あとは平らだった。
+ * 既定値（warmupGain=0）では 0.8.0 と完全に同じ。
+ *
  * S5 では社会項なし（socialBoost = 0、contagionPart = 0）で評価する。
  * Stage 7（social.ts）の出力配線とつられ笑い強度上限（maxContagionIntensity）は
  * S6 で実装する（docs/deviations.md DV12）。
@@ -38,6 +45,16 @@ export interface ExpressionResult {
   inhibitionEff: number
 }
 
+/** 温まり項（0.9.0）。warmupGain が 0 または未指定なら 0 */
+export function warmupTerm(progress: number, coeff: ExpressionCoefficients): number {
+  const gain = coeff.warmupGain ?? 0
+  if (gain === 0) return 0
+  const rate = coeff.warmupRate ?? 3
+  const p = clamp01(progress)
+  if (Math.abs(rate) < 1e-9) return gain * p
+  return (gain * (1 - Math.exp(-rate * p))) / (1 - Math.exp(-rate))
+}
+
 export function evaluateExpression(
   input: {
     traits: AudienceTraits
@@ -49,12 +66,15 @@ export function evaluateExpression(
     socialBoost: number
     /** つられ笑いの強度寄与（S5 では 0） */
     contagionPart: number
+    /** 台本の進み 0..1（イベント開始時刻 / 台本の長さ）。省略時は 0（温まり項 0） */
+    progress?: number
     coeff: ExpressionCoefficients
   },
   rng: Rng,
 ): ExpressionResult {
   const { traits, state, venue, featureVector: f, amusement, socialBoost, contagionPart, coeff } =
     input
+  const warmTerm = warmupTerm(input.progress ?? 0, coeff)
 
   const inhibitionEff = traits.inhibition * (1 - venue.socialPermissionToLaugh * coeff.permissionRelief)
   const laughProbability = clamp01(
@@ -63,7 +83,8 @@ export function evaluateExpression(
         coeff.wReadiness * state.laughterReadiness +
         coeff.wExpress * traits.expressiveness -
         coeff.wInhib * inhibitionEff -
-        coeff.bias,
+        coeff.bias +
+        warmTerm,
     ),
   )
 
