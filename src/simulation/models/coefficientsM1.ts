@@ -169,6 +169,9 @@ export const M1_LAUGH_LINE = 0.46
 export const m1LaughLineCoefficients: ModelCoefficients = {
   ...m1LengthCoefficients,
   metric: { ...m1LengthCoefficients.metric, eventLaughThreshold: M1_LAUGH_LINE },
+}
+
+/**
  * 群衆エンジンの M-1 係数（modelVersion 1.0.0、docs/deviations.md DV46）。
  *
  * 3 つの入力の型の係数を全部持ち、`inputMode` で選ぶ。
