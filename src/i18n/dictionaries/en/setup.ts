@@ -36,6 +36,21 @@ export const setup: typeof jaSetup = {
     },
     claudeScoresMissing: (scored: number, lines: number): string =>
       `Only ${scored} of ${lines} lines in this script have Claude scores. Lines without a score count as role "other" with a middle laugh chance.`,
+    crowdRoundLabel: 'Venue round (M-1)',
+    crowdRoundHint:
+      'Chooses which M-1 round the crowd model matches for the amount of laughter and for how much acts differ. Rounds 1 and 3 laugh less than the quarterfinal, and their acts differ more.',
+    crowdRoundOptions: {
+      qf: 'Quarterfinal (round used for fitting)',
+      r3: 'Round 3',
+      r1: 'Round 1',
+      custom: 'Edited by hand',
+    },
+    crowdRoundDesc: {
+      qf: 'Values fitted together with the weights on 67 quarterfinal acts. Real share of lines with a laugh: 10.9%.',
+      r3: 'Amount and act spread for round 3 (weights stay at the quarterfinal fit). Real share 8.3%; acts differ more than in the quarterfinal. Chosen after looking at rounds 1 and 3 (post hoc).',
+      r1: 'Amount and act spread for round 1 (weights stay at the quarterfinal fit). Real share 6.7%; acts differ the most. Chosen after looking at rounds 1 and 3 (post hoc).',
+      custom: 'The amount (roomOffset) or act spread (actSd) matches no round. Choosing a round replaces them with that round\'s values.',
+    },
     crowdRunsVaryNote:
       'The crowd model adds room-wide chance to every line, so single runs vary a lot. To see which lines are likely to get laughs, use "Laugh chance" on the Results screen (the average over many runs).',
     heading: 'Run conditions',

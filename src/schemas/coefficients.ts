@@ -149,9 +149,10 @@ const crowdModeWeightsSchema = z.strictObject({
   intercept: z.number().finite(),
   weights: z.array(z.number().finite()).max(32),
   actSd: z.number().min(0),
+  roomOffset: z.number().finite().optional(),
 })
 
-/** 群衆エンジン（1.0.0、DV46）。weights の長さは crowdLinearPredictors で検証する */
+/** 群衆エンジン（1.0.0、DV46。型ごとの roomOffset は 1.1.0、DV47）。weights の長さは crowdLinearPredictors で検証する */
 export const crowdCoefficientsSchema = z.strictObject({
   inputMode: z.enum(['text', 'marks', 'claude']),
   modes: z.strictObject({

@@ -19,7 +19,8 @@ import type {
   ScriptEvent,
   SimulationConfig,
 } from '../../simulation/models/types'
-import { withAudienceModel, type AudienceModelChoice } from '../../simulation/crowd/audienceModel'
+import { withAudienceModel, withCrowdRound, type AudienceModelChoice } from '../../simulation/crowd/audienceModel'
+import type { M1Round } from '../../simulation/models/coefficientsM1'
 import { findScriptPreset } from '../../simulation/presets/scriptPresets'
 import { makeBlankEvent, makeDefaultConfig } from '../../features/setup/defaultConfig'
 
@@ -49,6 +50,7 @@ export type ConfigAction =
   | { type: 'replaceConfig'; config: SimulationConfig }
   /** 観客モデル（従来の 8 段階 / 群衆エンジンの入力の型。1.0.0、DV46） */
   | { type: 'setAudienceModel'; choice: AudienceModelChoice }
+  | { type: 'setCrowdRound'; round: M1Round }
 
 function clampSize(value: number): number {
   if (!Number.isFinite(value)) return 0
@@ -145,6 +147,11 @@ export function configReducer(state: ConfigState, action: ConfigAction): ConfigS
       if (coefficientsOverride === undefined) delete next.coefficientsOverride
       else next.coefficientsOverride = coefficientsOverride
       return { config: next }
+    }
+    case 'setCrowdRound': {
+      const coefficientsOverride = withCrowdRound(config.coefficientsOverride, action.round)
+      if (coefficientsOverride === config.coefficientsOverride) return state
+      return { config: { ...config, coefficientsOverride } }
     }
     default:
       return state

@@ -101,8 +101,12 @@ import type { CrowdCoefficients } from '../crowd/crowdModel'
  *   一人ずつ違う人の集まり」として扱い、文の強さ（入力の型 text / marks / claude）＋温まり＋
  *   演目の差で笑いを決める。`crowd` が無い係数セットでは従来の 8 段階のまま（既定の結果は不変）。
  *   M-1 で推定した値は `m1CrowdCoefficients(mode)`（coefficientsM1.ts）。
+ * - 1.1.0: 群衆エンジンの M-1 係数を、重みと演目の差 actSd を一緒に推定し直した（docs/deviations.md DV47）。
+ *   型ごとの `crowd.modes[型].roomOffset`（任意、既定 0）を追加し、M-1 の回（準々決勝・3 回戦・1 回戦）ごとの
+ *   量と演目の差を `M1_CROWD_ROUNDS` / `m1CrowdCoefficients(mode, round)` で選べるようにした。
+ *   `crowd` が無い係数セットの結果は不変。
  */
-export const MODEL_VERSION = 'cas-model-1.0.0'
+export const MODEL_VERSION = 'cas-model-1.1.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
