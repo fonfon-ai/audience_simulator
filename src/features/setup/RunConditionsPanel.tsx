@@ -10,9 +10,12 @@ import { VENUE_PRESETS, findVenuePreset } from '../../simulation/presets/venuePr
 import {
   AUDIENCE_MODEL_CHOICES,
   audienceModelOf,
+  CROWD_ROUND_CHOICES,
+  crowdRoundOf,
   claudeScoreCoverage,
   type AudienceModelChoice,
 } from '../../simulation/crowd/audienceModel'
+import type { M1Round } from '../../simulation/models/coefficientsM1'
 import { useConfigDispatch, useConfigState } from '../../app/store/configStore'
 import { useT } from '../../i18n/locale'
 import { audiencePresetDisplay, regionPresetDisplay, venuePresetDisplay } from './presetDisplay'
@@ -48,6 +51,7 @@ export function RunConditionsPanel(): ReactElement {
   const venueDescription =
     venuePreset !== undefined ? venuePresetDisplay(t, venuePreset.id).description : ''
   const audienceModel = audienceModelOf(config.coefficientsOverride)
+  const crowdRound = crowdRoundOf(config.coefficientsOverride)
   const coverage = claudeScoreCoverage(script)
 
   return (
@@ -233,10 +237,36 @@ export function RunConditionsPanel(): ReactElement {
           {rc.claudeScoresMissing(coverage.scored, coverage.lines)}
         </p>
       ) : null}
-      {audienceModel !== 'legacy' ? (
-        <p className="field-hint" role="note">
-          {rc.crowdRunsVaryNote}
-        </p>
+      {audienceModel !== 'legacy' && crowdRound !== undefined ? (
+        <>
+          {/* 回ごとの量と演目の差（1.1.0、DV47） */}
+          <div className="field">
+            <span className="field-label">
+              {rc.crowdRoundLabel}
+              <InfoTip label={rc.crowdRoundLabel}>{rc.crowdRoundHint}</InfoTip>
+            </span>
+            <select
+              value={crowdRound}
+              aria-label={rc.crowdRoundLabel}
+              onChange={(e) => dispatch({ type: 'setCrowdRound', round: e.target.value as M1Round })}
+            >
+              {crowdRound === 'custom' ? (
+                <option value="custom" disabled>
+                  {rc.crowdRoundOptions.custom}
+                </option>
+              ) : null}
+              {CROWD_ROUND_CHOICES.map((r) => (
+                <option key={r} value={r}>
+                  {rc.crowdRoundOptions[r]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="field-desc">{rc.crowdRoundDesc[crowdRound]}</p>
+          <p className="field-hint" role="note">
+            {rc.crowdRunsVaryNote}
+          </p>
+        </>
       ) : null}
 
       <p className="field-hint" role="note">

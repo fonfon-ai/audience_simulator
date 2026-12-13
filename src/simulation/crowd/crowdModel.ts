@@ -4,7 +4,7 @@
  * 観客を「反応の閾値が一人ずつ違う人の集まり」として扱う。8 段階の認知処理
  * （注意・知覚・理解・評価・おかしみ・社会・表出）は使わず、笑うかどうかを次で決める。
  *
- *   η_j   = b0 + w·x_j(型) + roomOffset                 x_j は features.ts
+ *   η_j   = b0 + w·x_j(型) + roomOffset(型) + roomOffset   x_j は features.ts（型ごとの roomOffset は 1.1.0、DV47）
  *   u     ~ N(0, actSd²)                                 演目ごとの差（型ごと、1 回の実行で 1 回）
  *   ε_j   ~ Logistic(0, 1)                               その文の、全員に共通のゆらぎ
  *   F_j   = expit(spread · (η_j + u + ε_j) + logit(detectFraction))   笑う人の割合
@@ -24,6 +24,8 @@ export interface CrowdModeWeights {
   weights: number[]
   /** 演目ごとの差の標準偏差（ロジット）。型ごとに説明できる差が違うので型ごとに持つ */
   actSd: number
+  /** 型ごとの会場の量の補正（ロジット、既定 0）。M-1 の回ごとの値は M1_CROWD_ROUNDS（1.1.0、DV47） */
+  roomOffset?: number
 }
 
 export interface CrowdCoefficients {
@@ -59,7 +61,7 @@ export function crowdLinearPredictors(script: Script, coeff: CrowdCoefficients):
   }
   const out = new Map<string, number>()
   for (const row of crowdFeatures(script.events, mode, coeff.tauSeconds)) {
-    let eta = w.intercept + coeff.roomOffset
+    let eta = w.intercept + (w.roomOffset ?? 0) + coeff.roomOffset
     row.x.forEach((v, k) => {
       eta += (w.weights[k] ?? 0) * v
     })

@@ -179,19 +179,21 @@ export const m1LaughLineCoefficients: ModelCoefficients = {
  * - `marks`  … 台本＋eventType（joke / callback / reveal / escalation / actOut をボケ、tsukkomi をツッコミとみなす）
  * - `claude` … 台本＋`ScriptEvent.claude`（scripts/scoreWithClaude.ts で付ける）
  *
- * 推定：準々決勝 67 演目の全文（rule 文）にロジスティック回帰（C = 1e4）。特徴は
- * src/simulation/crowd/features.ts が書き出したもの。時間は文字数から推定（6.51 字/秒）。
- * actSd は演目ごとの笑いの割合のばらつきに合わせた（0〜1.3、0.1 刻み）。tauSeconds = 60 は固定。
+ * 推定（1.1.0、DV47）：準々決勝 67 演目の全文（rule 文）で、重みと actSd を一緒に最尤推定した
+ * （演目ごとの差 u ~ N(0, actSd²) を積分した周辺尤度、ガウス・エルミート 30 点）。特徴は
+ * src/simulation/crowd/features.ts が書き出したもの。時間は文字数から推定（6.51 字/秒）。tauSeconds = 60 は固定。
+ * 1.0.0 は重みを u なしのロジスティック回帰で推定し、あとから actSd = 0.6 を足していたため、効きが薄まっていた
+ * （温まりの重みが半分ほどになり、最初の笑いが早すぎた）。
  * spread（κ = 1）と detectFraction（d = 0.1）は部屋単位のデータでは決まらない仮置きの値。
- * roomOffset は推定していない（1 回戦は準々決勝より冷えている。手で下げる用）。
- * 手順は推定の前に固定（M-1 側 `outputs/m1_2026_cas_crowd_20261212/PROTOCOL.md`）。
+ * 回ごとの量と演目の差は `M1_CROWD_ROUNDS`（1・3 回戦で推定）。ここの値は準々決勝のもの。
+ * 手順：M-1 側 `outputs/m1_2026_cas_round_sd_20261214/`（1.0.0 の手順は `outputs/m1_2026_cas_crowd_20261212/PROTOCOL.md`）。
  */
 export const M1_CROWD_FIT: CrowdCoefficients = {
   inputMode: 'claude',
   modes: {
-    text: { intercept: -5.15539684774877, weights: [-0.44114021666006664, 1.042294401105157, 0.013117307082762326, 0.5348405328570637, 0.7060497964903589, -0.25572565264747915, 0.23576458522379787, 1.5205720691020141, -0.5877429506513747], actSd: 0.6 },
-    marks: { intercept: -4.753363529356919, weights: [0.3148158306903251, 0.5991913532372967, 0.4848116849120571, 0.16226095472778576, 0.1785822075966871, 0.9747630636152121, 0.046828904883984106, 0.5520911259048095], actSd: 0.6 },
-    claude: { intercept: -5.2387912246558015, weights: [0.2394663302246655, 3.20384450680348, -1.4768423240039832, 0.352495322269549, 0.18733917608906908, 0.7202360893826085], actSd: 0.6 },
+    text: { intercept: -5.931803368665564, weights: [-0.5841031731802919, 0.8631549869170863, 0.05060267903754536, 0.47813504808973933, 0.7678145438973677, -0.1617120010297794, 0.29313580568067055, 2.208080559517503, -0.8839230941351794], actSd: 0.8523958965045504 },
+    marks: { intercept: -5.533869386283871, weights: [0.06971585462956355, 0.7305460788493909, 0.5298706617584463, 0.24344011622247708, 0.1806764703968062, 1.6609631294759521, 0.08459868850476278, 0.5037344210409442], actSd: 0.8577530505248531 },
+    claude: { intercept: -5.936335374642356, weights: [0.1832081347387387, 2.9410741636501374, -1.3792662335942059, 0.40379872275560236, 0.22342495121429798, 1.4449721143696377], actSd: 0.8014854558539226 },
   },
   tauSeconds: 60.0,
   roomOffset: 0.0,
@@ -199,7 +201,49 @@ export const M1_CROWD_FIT: CrowdCoefficients = {
   detectFraction: 0.1,
 }
 
-/** 群衆エンジンの M-1 係数セット（1.0.0）。入力の型を選んで使う */
-export function m1CrowdCoefficients(inputMode: CrowdInputMode = 'claude'): ModelCoefficients {
-  return { ...m1QfCoefficients, crowd: { ...M1_CROWD_FIT, inputMode } }
+/** M-1 の回。準々決勝（qf）・3 回戦（r3）・1 回戦（r1） */
+export type M1Round = 'qf' | 'r3' | 'r1'
+export const M1_ROUNDS: readonly M1Round[] = ['qf', 'r3', 'r1']
+
+/**
+ * 回ごとの量（型ごとの roomOffset、ロジット）と演目の差（actSd）（1.1.0、DV47）。
+ * 重みは `M1_CROWD_FIT` に固定し、1・3 回戦それぞれで roomOffset と actSd を最尤推定した。
+ * 1・3 回戦は準々決勝より笑いが少なく（7.6% 対 10.9%）、演目ごとの出来のばらつきが大きい。
+ * この値は 1・3 回戦（開発用データ、8 回目の使用）を見て決めた事後の値。
+ */
+export const M1_CROWD_ROUNDS: Record<M1Round, Record<CrowdInputMode, { roomOffset: number; actSd: number }>> = {
+  qf: {
+    text: { roomOffset: 0, actSd: M1_CROWD_FIT.modes.text.actSd },
+    marks: { roomOffset: 0, actSd: M1_CROWD_FIT.modes.marks.actSd },
+    claude: { roomOffset: 0, actSd: M1_CROWD_FIT.modes.claude.actSd },
+  },
+  r3: {
+    text: { roomOffset: -0.37381915127856746, actSd: 0.966141049212094 },
+    marks: { roomOffset: -0.3975925513976217, actSd: 0.9697261351929859 },
+    claude: { roomOffset: -0.3856495255391419, actSd: 0.9163592386510425 },
+  },
+  r1: {
+    text: { roomOffset: -0.3985798302658072, actSd: 1.0455766873758499 },
+    marks: { roomOffset: -0.502909029463362, actSd: 1.0313843944138008 },
+    claude: { roomOffset: -0.5329257669044697, actSd: 1.0064866311222542 },
+  },
+}
+
+/** その回の量と演目の差を 3 つの型すべてに入れた群衆係数（全体の roomOffset は既定 0 のまま） */
+export function m1CrowdFitFor(round: M1Round, inputMode: CrowdInputMode = 'claude'): CrowdCoefficients {
+  const r = M1_CROWD_ROUNDS[round]
+  return {
+    ...M1_CROWD_FIT,
+    inputMode,
+    modes: {
+      text: { ...M1_CROWD_FIT.modes.text, ...r.text },
+      marks: { ...M1_CROWD_FIT.modes.marks, ...r.marks },
+      claude: { ...M1_CROWD_FIT.modes.claude, ...r.claude },
+    },
+  }
+}
+
+/** 群衆エンジンの M-1 係数セット（1.1.0）。入力の型と回を選んで使う（回の既定は準々決勝） */
+export function m1CrowdCoefficients(inputMode: CrowdInputMode = 'claude', round: M1Round = 'qf'): ModelCoefficients {
+  return { ...m1QfCoefficients, crowd: m1CrowdFitFor(round, inputMode) }
 }
