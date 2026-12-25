@@ -24,8 +24,8 @@ function initial(): ConfigState {
 }
 
 describe('群衆モデルの回ごとの量と演目の差（1.1.0、DV47）', () => {
-  it('modelVersion は 1.1.0', () => {
-    expect(MODEL_VERSION).toBe('cas-model-1.1.0')
+  it('modelVersion は 1.1.0 以降（1.2.0 で M-1 アンサンブルを追加、DV48）', () => {
+    expect(MODEL_VERSION).toBe('cas-model-1.2.0')
   })
 
   it('3 つの回 × 3 つの型の係数が検証を通り、回の値が入る', () => {

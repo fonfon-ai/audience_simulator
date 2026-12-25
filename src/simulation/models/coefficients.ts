@@ -106,7 +106,7 @@ import type { CrowdCoefficients } from '../crowd/crowdModel'
  *   量と演目の差を `M1_CROWD_ROUNDS` / `m1CrowdCoefficients(mode, round)` で選べるようにした。
  *   `crowd` が無い係数セットの結果は不変。
  */
-export const MODEL_VERSION = 'cas-model-1.1.0'
+export const MODEL_VERSION = 'cas-model-1.2.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {

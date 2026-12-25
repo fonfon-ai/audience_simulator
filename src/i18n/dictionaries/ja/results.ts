@@ -64,6 +64,30 @@ export const results = {
     flagTitle: '混乱／不快が高いイベント',
     flagAriaLabel: '要注意',
   },
+  m1Ensemble: {
+    heading: 'M-1 アンサンブル（文の笑いやすさの順位）',
+    intro:
+      '旧エンジン（M-1 の長さ合わせの係数、5 回の平均）と群衆エンジン（Claude の採点の型）の文ごとの予測を、台本の中の順位にして半々で平均します。M-1 の 1・3 回戦の開発用 307 演目では、演目の中の当たり（AUC）が単独の 0.74 前後から 0.749 に上がりました（事後の確認）。',
+    caution:
+      '順位なので、何割の文で笑いが起きるかは表しません。観客・会場は M-1 の検証と同じ条件（一般の劇場客 × 日本、180 人、コンテスト予選の会場）で固定し、この画面の設定は使いません。',
+    coverage: (scored: number, lines: number): string => `Claude の採点がある文：${scored} / ${lines}`,
+    noClaude: 'Claude の採点がないため、群衆エンジン側は文の長さと時間だけで並びます。',
+    run: '計算する',
+    running: '計算しています…',
+    stale: '台本が変わりました。もう一度計算してください。',
+    showAll: (n: number): string => `全部の文を表示（${n} 文）`,
+    showTop: (n: number): string => `上位 ${n} 文だけ表示`,
+    colRank: '順位',
+    colTime: '時刻',
+    colLine: '文',
+    colEnsemble: 'アンサンブル',
+    colLegacy: '旧エンジン',
+    colCrowd: '群衆エンジン',
+    ensembleInfo: '2 つの予測の、台本の中の百分位（0〜100）の平均。大きいほど笑いやすい側。',
+    legacyInfo: '旧エンジンの笑った割合（5 回の平均）と、その台本内の百分位。',
+    crowdInfo: '群衆エンジンの笑いの見込み（期待値）と、その台本内の百分位。',
+    error: (message: string): string => `計算できませんでした: ${message}`,
+  },
   scriptMetricsCards: {
     /** 最長ドライスパンの「長さ（開始〜終了）」表記。約物が言語依存のため辞書側に置く */
     drySpellRange: (duration: string, start: string, end: string): string => `${duration}（${start}〜${end}）`,

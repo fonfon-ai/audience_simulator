@@ -1,0 +1,110 @@
+/**
+ * M-1 アンサンブル（1.2.0、DV48）。
+ *
+ * 旧エンジン（8 段階、M-1 の長さ合わせの係数 `m1LengthCoefficients`）と群衆エンジン（`claude` の型、
+ * `M1_CROWD_FIT`）の文ごとの予測を、**台本の中の順位**にしてから半々で平均する。
+ *
+ * - 旧エンジンの値：決まった 5 つの seed で回した `expressedLaughRate` の平均（M-1 の検証と同じ条件：
+ *   一般の劇場客 × 日本、180 人、コンテスト予選の会場）。画面で選んだ観客・会場は使わない。
+ * - 群衆エンジンの値：`crowdExpectedDetection`（実行をまたいだ期待値。乱数を使わない）。
+ * - 順位：silence を除いた文の中での百分位（pandas の rank(pct=True) と同じ。同点は平均順位）。値は 0〜1 で、大きいほど「笑いやすい側」。
+ *
+ * 性質：
+ * - **順位なので、笑いの量（何割の文で笑うか）は表さない。** 台本の中でどの文が笑いやすいかの並びだけ。
+ * - 群衆エンジンの期待値は η について単調なので、回（準々決勝・3 回戦・1 回戦）の roomOffset と actSd は
+ *   台本の中の順位を変えない。そのため回を選ぶ引数は持たない。
+ * - 既定の係数・既定の挙動は変えない。この関数を呼んだときだけ動く。
+ *
+ * 根拠（事後の確認）：M-1 の 1・3 回戦の開発用 307 演目で、演目の中の文の当たり（AUC）が
+ * 旧エンジン 0.739・群衆エンジン 0.740 に対し、半々の順位平均 0.749（M-1 側
+ * `outputs/m1_2026_cas_ensemble_20261226/`）。重みは調整していない。
+ */
+import { crowdExpectedDetection } from '../crowd/crowdModel'
+import { crowdLines, percentileRanks } from '../crowd/features'
+import { m1CrowdFitFor, m1LengthCoefficients } from '../models/coefficientsM1'
+import type { Script } from '../models/types'
+import { findAudienceTypePreset } from '../presets/audiencePresets'
+import { findRegionPreset } from '../presets/regionPresets'
+import { findVenuePreset } from '../presets/venuePresets'
+import { runSimulation } from '../runSimulation'
+
+/** M-1 の検証で旧エンジンを回した条件 */
+export const M1_ENSEMBLE_SETTING = {
+  seeds: [101, 202, 303, 404, 505] as readonly number[],
+  audienceTypePresetId: 'aud_general_theater',
+  audienceRegionPresetId: 'rgn_jp',
+  audienceSize: 180,
+  venuePresetId: 'ven_contest_prelim',
+} as const
+
+export interface M1EnsembleLine {
+  eventId: string
+  /** 旧エンジンの笑った割合（5 seed の平均） */
+  legacyRate: number
+  /** 群衆エンジンの検出の期待値 */
+  crowdExpected: number
+  /** 旧エンジンの台本内の百分位（0〜1） */
+  legacyRank: number
+  /** 群衆エンジンの台本内の百分位（0〜1） */
+  crowdRank: number
+  /** 2 つの百分位の平均（0〜1）。大きいほど笑いやすい側 */
+  ensemble: number
+}
+
+/** 2 つの予測（文 id → 値）を、台本の中の百分位の平均にまとめる。ids の順に返す */
+export function combineByRank(
+  ids: readonly string[],
+  legacy: ReadonlyMap<string, number>,
+  crowd: ReadonlyMap<string, number>,
+): M1EnsembleLine[] {
+  const lv = ids.map((id) => legacy.get(id) ?? 0)
+  const cv = ids.map((id) => crowd.get(id) ?? 0)
+  const lr = percentileRanks(lv)
+  const cr = percentileRanks(cv)
+  return ids.map((eventId, i) => ({
+    eventId,
+    legacyRate: lv[i]!,
+    crowdExpected: cv[i]!,
+    legacyRank: lr[i]!,
+    crowdRank: cr[i]!,
+    ensemble: (lr[i]! + cr[i]!) / 2,
+  }))
+}
+
+/** 旧エンジン（M-1 長さ合わせの係数）を決まった seed で回し、文ごとの笑った割合の平均を返す */
+export function m1LegacyRates(script: Script, seeds: readonly number[] = M1_ENSEMBLE_SETTING.seeds): Map<string, number> {
+  const aud = findAudienceTypePreset(M1_ENSEMBLE_SETTING.audienceTypePresetId)
+  const rgn = findRegionPreset(M1_ENSEMBLE_SETTING.audienceRegionPresetId)
+  const ven = findVenuePreset(M1_ENSEMBLE_SETTING.venuePresetId)
+  if (aud === undefined || rgn === undefined || ven === undefined) {
+    throw new Error('M-1 アンサンブルのプリセットが見つかりません')
+  }
+  if (seeds.length === 0) throw new Error('seed が 1 つもありません')
+  const sum = new Map<string, number>()
+  for (const seed of seeds) {
+    const r = runSimulation({
+      seed,
+      script,
+      audienceTypePreset: aud,
+      audienceRegionPreset: rgn,
+      audienceSize: M1_ENSEMBLE_SETTING.audienceSize,
+      venuePreset: ven,
+      coeff: m1LengthCoefficients,
+    })
+    for (const m of r.eventMetrics) {
+      sum.set(m.eventId, (sum.get(m.eventId) ?? 0) + (m.expressedLaughRate ?? 0))
+    }
+  }
+  return new Map([...sum].map(([id, s]) => [id, s / seeds.length]))
+}
+
+/**
+ * M-1 アンサンブルの文ごとの値（silence を除く、台本の時間順）。
+ * Claude の採点（`ScriptEvent.claude`）がない文は、群衆エンジンの中で中位（0.5）として扱われる。
+ */
+export function m1EnsembleScores(script: Script, seeds: readonly number[] = M1_ENSEMBLE_SETTING.seeds): M1EnsembleLine[] {
+  const ids = crowdLines(script.events).map((e) => e.id)
+  const legacy = m1LegacyRates(script, seeds)
+  const crowd = crowdExpectedDetection(script, m1CrowdFitFor('qf', 'claude'))
+  return combineByRank(ids, legacy, crowd)
+}
