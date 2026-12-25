@@ -50,8 +50,34 @@ export const results: typeof jaResults = {
     expectedColumnInfo:
       'Crowd model: the chance that this line gets a room laugh (the average over many runs). It is not the laugh share of this single run.',
     eventColumnHeader: 'Event',
+    crowdNotMeaningfulNote:
+      'In the crowd model the crowd decision sets who laughs, so attention, contagion, confusion and offense carry no meaning here (shown as —). In the no-laugh reason breakdown below, everyone who did not laugh is counted as "understood but not amused".',
     flagTitle: 'High confusion or offense',
     flagAriaLabel: 'Needs attention',
+  },
+  m1Ensemble: {
+    heading: 'M-1 ensemble (ranking lines by laugh chance)',
+    intro:
+      'Averages, as within-script ranks, the per-line predictions of the legacy engine (M-1 length-fitted coefficients, mean of 5 runs) and the crowd engine (Claude-score mode). On the 307 M-1 round 1 / round 3 development acts, the within-act AUC rose from about 0.74 for either engine alone to 0.749 (a post hoc check).',
+    caution:
+      'Because it is a ranking, it does not say how many lines get a laugh. The audience and venue are fixed to the M-1 validation setting (general theatre crowd × Japan, 180 people, contest preliminary venue); the settings on this screen are not used.',
+    coverage: (scored: number, lines: number): string => `Lines with a Claude score: ${scored} / ${lines}`,
+    noClaude: 'No Claude scores, so the crowd-engine half ranks lines only by length and time.',
+    run: 'Compute',
+    running: 'Computing…',
+    stale: 'The script has changed. Compute again.',
+    showAll: (n: number): string => `Show all lines (${n})`,
+    showTop: (n: number): string => `Show only the top ${n}`,
+    colRank: 'Rank',
+    colTime: 'Time',
+    colLine: 'Line',
+    colEnsemble: 'Ensemble',
+    colLegacy: 'Legacy engine',
+    colCrowd: 'Crowd engine',
+    ensembleInfo: 'Mean of the two within-script percentiles (0–100). Higher = more likely to get a laugh.',
+    legacyInfo: 'Legacy engine laugh share (mean of 5 runs) and its within-script percentile.',
+    crowdInfo: 'Crowd engine laugh chance (expected value) and its within-script percentile.',
+    error: (message: string): string => `Could not compute: ${message}`,
   },
   scriptMetricsCards: {
     drySpellRange: (duration: string, start: string, end: string): string => `${duration} (${start}–${end})`,

@@ -11,6 +11,7 @@ import { EventMetricsTable } from './EventMetricsTable'
 import { ComprehensionExpressionChart } from './ComprehensionExpressionChart'
 import { SegmentComparison } from './SegmentComparison'
 import { NoLaughReasonBreakdown } from './NoLaughReasonBreakdown'
+import { M1EnsemblePanel } from './M1EnsemblePanel'
 import { crowdExpectedDetection } from '../../simulation/crowd/crowdModel'
 import { resolveCoefficients } from '../../simulation/playback'
 
@@ -90,6 +91,11 @@ export function ResultsScreen(): ReactElement {
               onSelectEvent={setSelectedEventId}
               expectedById={expectedById}
             />
+          </section>
+
+          <section className="results-block" aria-labelledby="rb-m1-ensemble">
+            <h3 id="rb-m1-ensemble">{t.results.m1Ensemble.heading}</h3>
+            <M1EnsemblePanel script={config.script} />
           </section>
 
           <section className="results-block" aria-labelledby="rb-ce">

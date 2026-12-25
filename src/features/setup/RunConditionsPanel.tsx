@@ -243,7 +243,9 @@ export function RunConditionsPanel(): ReactElement {
           <div className="field">
             <span className="field-label">
               {rc.crowdRoundLabel}
-              <InfoTip label={rc.crowdRoundLabel}>{rc.crowdRoundHint}</InfoTip>
+              <InfoTip label={rc.crowdRoundLabel}>
+                {audienceModel === 'legacyM1' ? rc.legacyRoundHint : rc.crowdRoundHint}
+              </InfoTip>
             </span>
             <select
               value={crowdRound}
@@ -262,10 +264,14 @@ export function RunConditionsPanel(): ReactElement {
               ))}
             </select>
           </div>
-          <p className="field-desc">{rc.crowdRoundDesc[crowdRound]}</p>
-          <p className="field-hint" role="note">
-            {rc.crowdRunsVaryNote}
+          <p className="field-desc">
+            {audienceModel === 'legacyM1' ? rc.legacyRoundDesc[crowdRound] : rc.crowdRoundDesc[crowdRound]}
           </p>
+          {audienceModel !== 'legacyM1' ? (
+            <p className="field-hint" role="note">
+              {rc.crowdRunsVaryNote}
+            </p>
+          ) : null}
         </>
       ) : null}
 
