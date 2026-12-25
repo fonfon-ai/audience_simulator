@@ -61,6 +61,8 @@ export const results = {
     expectedColumnInfo:
       '群衆モデルで、この文に部屋の笑いが起きる確率（何度も回したときの平均）。1 回の実行の笑いの割合とは別の値です。',
     eventColumnHeader: 'イベント',
+    crowdNotMeaningfulNote:
+      '群衆モデルでは、笑うかどうかを群衆の判定で決めるので、注意・つられ・混乱・不快は意味を持ちません（「—」）。下の「笑わなかった理由の内訳」も、笑わなかった人はみな「理解したが笑わない」になります。',
     flagTitle: '混乱／不快が高いイベント',
     flagAriaLabel: '要注意',
   },

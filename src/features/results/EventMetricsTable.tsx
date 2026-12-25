@@ -6,6 +6,11 @@ import { EVENT_METRIC_COLUMNS, pct, pct1 } from './resultsFormat'
 import { MetricInfoTip } from './MetricInfoTip'
 
 const CONFUSION_HIGH = 0.4
+/**
+ * 群衆モデルでは意味を持たない指標（1.2.0、DV48）。群衆の判定は笑わなかった人をみな「理解したが笑わない」に寄せ、
+ * つられも 0 にするので、注意・つられ・混乱・不快は見かけの値になる。表では「—」にする。
+ */
+const CROWD_NOT_MEANINGFUL = new Set(['attentionRate', 'socialContagionShare', 'confusionRate', 'offenseRate'])
 const OFFENSE_HIGH = 0.05
 
 /** イベント別反応表（F10・局所 8 指標、docs/ui_design.md §3） */
@@ -25,9 +30,15 @@ export function EventMetricsTable({
 }): ReactElement {
   const t = useT()
   const textById = new Map(events.map((e) => [e.id, e]))
+  const crowdMode = expectedById !== undefined
 
   return (
     <div className="table-scroll">
+      {crowdMode ? (
+        <p className="field-hint" role="note">
+          {t.results.eventMetricsTable.crowdNotMeaningfulNote}
+        </p>
+      ) : null}
       <table className="event-metrics-table">
         <thead>
           <tr>
@@ -55,8 +66,9 @@ export function EventMetricsTable({
           {eventMetrics.map((m) => {
             const ev = textById.get(m.eventId)
             const flagged =
-              (m.confusionRate != null && m.confusionRate >= CONFUSION_HIGH) ||
-              (m.offenseRate != null && m.offenseRate >= OFFENSE_HIGH)
+              !crowdMode &&
+              ((m.confusionRate != null && m.confusionRate >= CONFUSION_HIGH) ||
+                (m.offenseRate != null && m.offenseRate >= OFFENSE_HIGH))
             const selected = m.eventId === selectedEventId
             return (
               <tr
@@ -88,7 +100,7 @@ export function EventMetricsTable({
                 ) : null}
                 {EVENT_METRIC_COLUMNS.map((col) => (
                   <td key={col.key} className="metric-cell">
-                    {pct(m[col.key])}
+                    {crowdMode && CROWD_NOT_MEANINGFUL.has(col.key) ? '—' : pct(m[col.key])}
                   </td>
                 ))}
               </tr>

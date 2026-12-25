@@ -50,6 +50,8 @@ export const results: typeof jaResults = {
     expectedColumnInfo:
       'Crowd model: the chance that this line gets a room laugh (the average over many runs). It is not the laugh share of this single run.',
     eventColumnHeader: 'Event',
+    crowdNotMeaningfulNote:
+      'In the crowd model the crowd decision sets who laughs, so attention, contagion, confusion and offense carry no meaning here (shown as —). In the no-laugh reason breakdown below, everyone who did not laugh is counted as "understood but not amused".',
     flagTitle: 'High confusion or offense',
     flagAriaLabel: 'Needs attention',
   },
