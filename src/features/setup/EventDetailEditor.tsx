@@ -3,7 +3,6 @@ import { InfoTip } from '../../components/InfoTip'
 import type {
   Delivery,
   FeatureVector,
-  Performer,
   ScriptEvent,
 } from '../../simulation/models/types'
 import { useConfigDispatch } from '../../app/store/configStore'
@@ -52,11 +51,9 @@ function Slider({
 /** Setup 中央: 選択イベントの詳細編集（featureVector 17 + delivery 8 + 参照先） */
 export function EventDetailEditor({
   event,
-  performers,
   earlierEvents,
 }: {
   event: ScriptEvent
-  performers: readonly Performer[]
   earlierEvents: readonly ScriptEvent[]
 }): ReactElement {
   const t = useT()
@@ -91,29 +88,6 @@ export function EventDetailEditor({
 
   return (
     <div className="event-detail" aria-label={ed.ariaLabel(event.id)}>
-      <div className="event-detail-head">
-        <label className="field">
-          <span className="field-label">{ed.performerLabel}</span>
-          <select
-            value={event.performerId ?? ''}
-            onChange={(e) =>
-              dispatch({
-                type: 'updateEvent',
-                id: event.id,
-                patch: { performerId: e.target.value === '' ? null : e.target.value },
-              })
-            }
-          >
-            <option value="">{ed.performerNoneOption}</option>
-            {performers.map((p) => (
-              <option key={p.id} value={p.id}>
-                {ed.performerOptionLabel(p.name, p.id)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
       {REFERENCING_TYPES.has(event.eventType) ? (
         <fieldset className="target-fieldset">
           <legend>

@@ -49,7 +49,7 @@ export function ResultsLaughterChart({
           y={0}
           width={Math.max(0, xForTime(longestDrySpell.end) - xForTime(longestDrySpell.start))}
           height={H}
-          fill="#e1e6ea"
+          fill="#e1e7e4"
           opacity={0.8}
         />
       ) : null}
@@ -61,12 +61,12 @@ export function ResultsLaughterChart({
               y1={0}
               x2={xForTime(e.startTime)}
               y2={H}
-              stroke="#eef1f4"
+              stroke="#ebefed"
               strokeWidth={0.5}
             />
           ))
         : null}
-      <polyline points={points} fill="none" stroke="#dc2626" strokeWidth={1.2} />
+      <polyline points={points} fill="none" stroke="#c2604f" strokeWidth={1.2} />
     </svg>
   )
 }
