@@ -47,14 +47,6 @@ export const about: typeof jaAbout = {
     delete:
       'To delete it: use “Delete” on each slot under “localStorage slots” on the Setup screen, or clear this site’s data in your browser to remove everything.',
   },
-  copyrightHeading: 'Copyright',
-  copyrightItems: {
-    original:
-      'The bundled sample scripts (“留守番のプロ”, “猫舌”, “新人ウェイター”) are entirely original. They contain no routines by real comedians and no dialogue from TV shows.',
-    notice:
-      'A note to users: please do not load copyrighted material (routines by real comedians, dialogue from TV shows and the like) and publish or' +
-      ' share it without permission. The same notice is shown permanently next to the import controls on the Setup screen.',
-  },
   ethicsHeading: 'A note on ethics',
   ethicsBody:
     'Differences in reaction by attribute such as age band, gender or country/region are values set as assumptions within the presets;' +

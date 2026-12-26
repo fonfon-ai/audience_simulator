@@ -5,7 +5,7 @@ import { useT } from '../../i18n/locale'
 /**
  * About 画面 フル版（docs/ui_design.md §5、product_spec §7・§8、simulation_model.md §10）。
  * 目的・モデルの限界（§10 全項目）・セキュリティ/法務/倫理（§7 全項目）・プライバシー・
- * 著作権・ライセンス・モデルバージョン履歴・免責を掲載する。
+ * ライセンス・モデルバージョン履歴・免責を掲載する。
  * 文言本体は src/i18n/dictionaries/ja/about.ts に集約する（P2-2）。
  */
 export function AboutScreen(): ReactElement {
@@ -45,12 +45,6 @@ export function AboutScreen(): ReactElement {
           {a.privacyItems.storagePost}
         </li>
         <li>{a.privacyItems.delete}</li>
-      </ul>
-
-      <h3>{a.copyrightHeading}</h3>
-      <ul>
-        <li>{a.copyrightItems.original}</li>
-        <li>{a.copyrightItems.notice}</li>
       </ul>
 
       <h3>{a.ethicsHeading}</h3>

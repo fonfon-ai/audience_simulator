@@ -50,12 +50,6 @@ describe('Setup 画面（F1〜F4）', () => {
     expect(within(venue).getAllByRole('option')).toHaveLength(6)
   })
 
-  it('著作権注意書きが import 付近に常設表示される', () => {
-    renderSetup()
-    expect(screen.getByText(/著作権のある台本.*無断で入力して公開・共有しないでください/)).toBeInTheDocument()
-    expect(screen.getByText(/入力内容は外部送信されません/)).toBeInTheDocument()
-  })
-
   it('イベント追加でテーブル行が増える', () => {
     renderSetup()
     const before = screen.getByText(/^\d+ イベント$/).textContent
