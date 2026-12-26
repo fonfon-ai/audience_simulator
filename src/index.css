@@ -1,6 +1,6 @@
 :root {
   /* ============================================================
-     Design tokens — light theme（frontend-design: 単一の出所から
+     Design tokens — light theme「Fjord」（北欧風の淡い配色・アクセントは緑・選択は青・2026-12-26。frontend-design: 単一の出所から
      配色・角丸・影・書体を供給し、画面間の一貫性を担保する）
      ダークモードは今回スコープ外（Phase 2）。
      ============================================================ */
@@ -10,72 +10,73 @@
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
 
   /* ---- 面（サーフェス）---- */
-  --color-canvas: #f6f8fa; /* ページ地 */
+  --color-canvas: #f3f5f4; /* ページ地 */
   --color-surface: #ffffff; /* パネル・カード地 */
-  --color-surface-muted: #f6f8fa; /* 表ヘッダ・inset・JSON ビュー */
-  --color-neutral-subtle: #eef1f4; /* トラック・薄い罫線・タグ地 */
-  --color-neutral-bg: #eaeef2; /* バッジ地・note */
-  --color-emphasis: #1f2328; /* ステージ帯・ツールチップ等の暗色面 */
+  --color-surface-muted: #f6f8f7; /* 表ヘッダ・inset・JSON ビュー */
+  --color-neutral-subtle: #ebefed; /* トラック・薄い罫線・タグ地 */
+  --color-neutral-bg: #e6ece9; /* バッジ地・note */
+  --color-emphasis: #2e3a3f; /* ステージ帯・ツールチップ等の暗色面 */
 
   /* ---- 文字 ---- */
-  --color-fg-default: #1f2328;
-  --color-fg-muted: #57606a;
-  --color-fg-subtle: #6e7781;
-  --color-fg-label: #414852;
+  --color-fg-default: #2e3a3f;
+  --color-fg-muted: #56656b;
+  --color-fg-subtle: #6a777c;
+  --color-fg-label: #3f4c51;
   --color-fg-on-emphasis: #ffffff;
-  --color-fg-gold: #7d4e00; /* 金地の上の文字（バッジ・著作権注記）*/
+  --color-fg-gold: #6b5320; /* 金地の上の文字（バッジ）*/
 
   /* ---- 罫線 ---- */
-  --color-border-default: #d0d7de;
-  --color-border-muted: #e1e6ea;
-  --color-border-subtle: #eef1f4;
-  --color-border-strong: #c4ccd4; /* 入力の縁 */
+  --color-border-default: #d5ddda;
+  --color-border-muted: #e1e7e4;
+  --color-border-subtle: #ebefed;
+  --color-border-strong: #bfcac6; /* 入力の縁 */
 
   /* ---- アクセント ---- */
-  --color-accent-fg: #1f6feb; /* リンク・主ボタン・フォーカス */
-  --color-accent-hover: #195fce;
-  --color-gold: #d4a72c; /* シグネチャ金：選択・アクティブタブ・目盛 */
-  --color-success-fg: #1a7f37;
-  --color-danger-fg: #b42318;
-  --color-attention-fg: #9a3412;
+  --color-accent-fg: #4a7363; /* リンク・主ボタン・フォーカス（くすんだ緑・白地で 5.3:1）*/
+  --color-accent-hover: #3c5f51;
+  --color-gold: #4f6f8c; /* 名前は互換のため残す。くすんだ青：選択・目盛・左の帯（白地で 5.3:1）*/
+  --color-success-fg: #3d7a57;
+  --color-danger-fg: #a8463a;
+  --color-attention-fg: #8a5a1f;
 
   /* ---- 着色したコールアウト地 ---- */
-  --color-attention-bg: #fff8c5; /* 金系（ステータス・警告）*/
-  --color-attention-border: #e6d27a;
-  --color-warning-bg: #fff4e5; /* 橙系（注意）*/
-  --color-warning-border: #f0c088;
-  --color-danger-bg: #fbeae8;
-  --color-danger-border: #e6b7b2;
-  --color-info-bg: #f0f6ff; /* 青系（進捗・情報）*/
-  --color-info-border: #b6d2f2;
+  --color-attention-bg: #f5efdf; /* 砂色（ステータス・警告）*/
+  --color-attention-border: #e2d5b0;
+  --color-warning-bg: #fbf1e6; /* 橙系（注意）*/
+  --color-warning-border: #e8c9a6;
+  --color-danger-bg: #f8ece9;
+  --color-danger-border: #e3c2bb;
+  --color-info-bg: #edf5f1; /* 緑系（進捗・情報）*/
+  --color-info-border: #c0d8cc;
 
   /* ---- データ可視化のスウォッチ ---- */
-  --color-viz-comprehension: #b6c9e0;
-  --color-viz-expression: #1f6feb;
+  --color-viz-comprehension: #c9dbd2;
+  --color-viz-expression: #4a7363;
 
   /* ---- 時系列 4 系列＋ヒーロー折れ線（色相をはっきり分ける・S12 スタイリング）---- */
-  --series-laughter: #e11d48; /* 会場の笑い量（ヒーロー）: 鮮やかな赤 */
-  --series-warmth: #ea7a0c; /* roomWarmth: 橙（温度＝暖色）*/
-  --series-attention: #1a7f37; /* collectiveAttention: 緑 */
-  --series-tension: #7c3aed; /* collectiveTension: 菫 */
-  --series-fatigue: #475569; /* roomFatigue: 濃いスレート */
+  --series-laughter: #c2604f; /* 会場の笑い量（ヒーロー）: テラコッタ。強い色はこれだけ */
+  --series-warmth: #d9a86c; /* roomWarmth: 砂色（温度＝暖色）*/
+  --series-attention: #3f7f86; /* collectiveAttention: 青緑 */
+  --series-tension: #9a8fc4; /* collectiveTension: 薄い菫 */
+  --series-fatigue: #56656b; /* roomFatigue: スレート */
 
   /* ---- 角丸スケール ---- */
   --radius-2xs: 2px; /* スウォッチ */
   --radius-xs: 4px; /* 小バー・タグ・スパークライン地 */
   --radius-sm: 5px; /* 入力 */
-  --radius: 6px; /* ボタン・コールアウト */
-  --radius-md: 8px; /* パネル */
+  --radius: 8px; /* ボタン・コールアウト */
+  --radius-md: 10px; /* パネル */
   --radius-pill: 999px;
 
   /* ---- 影（elevation）---- */
-  --shadow-xs: 0 1px 2px rgba(31, 35, 40, 0.06);
-  --shadow-sm: 0 1px 3px rgba(31, 35, 40, 0.08), 0 1px 2px rgba(31, 35, 40, 0.04);
-  --shadow-md: 0 4px 12px rgba(31, 35, 40, 0.1);
-  --shadow-pop: 0 6px 18px rgba(31, 35, 40, 0.18);
+  --shadow-xs: none; /* Fjord: 面は影でなく細い線と余白で分ける */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-pop: 0 4px 14px rgba(46, 58, 63, 0.12); /* 浮く部品（ツールチップ）だけ */
 
   font-family: var(--font-sans);
-  line-height: 1.6;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
   color: var(--color-fg-default);
   background-color: var(--color-canvas);
   color-scheme: light;
@@ -127,8 +128,8 @@ body {
 .app-title {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .app-subtitle {
@@ -166,17 +167,17 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  border-bottom: 2px solid var(--color-border-default);
+  border-bottom: 1px solid var(--color-border-default);
 }
 
 .tab-button {
   padding: 0.5rem 1rem;
   border: none;
   border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
+  margin-bottom: -1px;
   background: none;
   color: var(--color-fg-muted);
-  font-size: 0.95rem;
+  font-size: 1rem;
   cursor: pointer;
 }
 
@@ -185,7 +186,7 @@ body {
 }
 
 .tab-button--active {
-  border-bottom-color: var(--color-gold);
+  border-bottom-color: var(--color-accent-fg);
   color: var(--color-fg-default);
   font-weight: 600;
 }
@@ -417,6 +418,7 @@ body {
 .btn-small {
   padding: 0.2rem 0.5rem;
   font-size: 0.78rem;
+  white-space: nowrap; /* 「選択中」が 1 文字ずつ折れないように */
 }
 
 .editor-toolbar {
@@ -446,7 +448,7 @@ body {
   position: absolute;
   top: 0;
   bottom: 0;
-  background: #7d8fa8;
+  background: #9aabb5;
   border-radius: var(--radius-2xs);
 }
 
@@ -575,16 +577,6 @@ body {
 
 .json-view {
   background: var(--color-surface-muted);
-}
-
-.copyright-notice {
-  font-size: 0.78rem;
-  color: var(--color-fg-gold);
-  background: var(--color-attention-bg);
-  border: 1px solid var(--color-attention-border);
-  border-radius: var(--radius-sm);
-  padding: 0.35rem 0.45rem;
-  margin: 0.3rem 0;
 }
 
 .storage-usage {
@@ -804,7 +796,7 @@ body {
 .stage-tag {
   font-size: 0.7rem;
   letter-spacing: 0.08em;
-  color: #9aa4af;
+  color: #a9b6bb;
 }
 
 .stage-performer {
@@ -812,7 +804,7 @@ body {
 }
 
 .stage-text {
-  color: #d7dde3;
+  color: #dce3e1;
 }
 
 .event-badge {
@@ -1137,7 +1129,7 @@ body {
 }
 
 .metric-info-row b {
-  color: #9db4d6;
+  color: #a9c0d3;
   margin-right: 0.25rem;
 }
 
@@ -1453,7 +1445,7 @@ body {
 }
 
 .mc-histogram-bar {
-  fill: #4c8bf5;
+  fill: #8aa5ba;
 }
 
 .mc-histogram-bar:hover {
@@ -1461,7 +1453,7 @@ body {
 }
 
 .mc-axis {
-  stroke: #b6c2cf;
+  stroke: #bfcac6;
   stroke-width: 1;
 }
 
