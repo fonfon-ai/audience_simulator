@@ -7,7 +7,7 @@
  * featureVector / delivery の値は係数と同様 **恣意的な初期値**（作者の主観入力の
  * 見本であり、正解値ではない。A6: featureVector は利用者の手動入力が原則）。
  *
- * 日本語 5 本（漫才「人生ナビ」「留守番のプロ」「猫舌」「筋肉痛」+ コント「新人ウェイター」）と
+ * 日本語 6 本（漫才「人生ナビ」「勇者の転職」「留守番のプロ」「猫舌」「筋肉痛」+ コント「新人ウェイター」）と
  * 英語 2 本（スタンダップ Self-Checkout + コント The Very Helpful Waiter）の計 6 本。
  * ui_design §1 の「3 本以上」は言語ごとに満たす。落語調は今後追加する。
  *
@@ -926,14 +926,69 @@ export const SCRIPT_PRESET_NAVI: ScriptPreset = {
   },
 }
 
+const YUSHA_BOKE = 'prf_yusha_boke'
+const YUSHA_TSU = 'prf_yusha_tsukkomi'
+
 /**
- * サンプル台本一覧（日本語 5 本 + 英語 2 本。先頭の日本語台本「人生ナビ」が日本語の既定。落語調は今後追加する）。
+ * 漫才「勇者の転職」（約 129 秒、完全オリジナル）。
+ * 魔王を倒して失業した元勇者が転職の面接を練習する。実績・役割・退職理由・長所・希望年収と、面接の型に勇者の常識をぶつけ、最後は冒頭のツボで締める。
+ */
+export const SCRIPT_PRESET_YUSHA: ScriptPreset = {
+  id: 'scrp_yusha_tenshoku',
+  name: '漫才「勇者の転職」',
+  script: {
+    schemaVersion: 1,
+    id: 'scr_yusha_tenshoku',
+    title: '勇者の転職',
+    format: 'manzai',
+    durationSeconds: 131,
+    metadata: { language: 'ja' },
+    performers: [
+      { id: YUSHA_BOKE, name: 'あおば', role: 'boke', basePopularity: 0.4 },
+      { id: YUSHA_TSU, name: 'くろだ', role: 'tsukkomi', basePopularity: 0.4 },
+    ],
+    events: [
+      ev('evt_y01', 0, 5, YUSHA_TSU, 'setup', 'どうもー、あおばとくろだです。よろしくお願いしますー。', { comprehensibility: 1, relatability: 0.3 }),
+      ev('evt_y02', 5, 5, YUSHA_BOKE, 'premise', 'くろだ、俺な、転職したいねん。前の仕事が終わってもうて。', { comprehensibility: 1, relatability: 0.6, tensionBuild: 0.3 }),
+      ev('evt_y03', 10, 3, YUSHA_TSU, 'setup', '前、何の仕事してたん。', { comprehensibility: 1, tensionBuild: 0.4 }),
+      ev('evt_y04', 13, 3, YUSHA_BOKE, 'reveal', '勇者。', { incongruity: 0.8, surprise: 0.75, comprehensibility: 0.95, absurdity: 0.5, novelty: 0.6 }, { pauseBefore: 0.5, facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_y05', 16, 5, YUSHA_TSU, 'tsukkomi', '勇者！？　職歴に書かれへんやろ！', { incongruity: 0.55, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.55 }, { volume: 0.95, emotionalIntensity: 0.85, pauseAfter: 0.6 }, ['evt_y04']),
+      ev('evt_y06', 21, 6, YUSHA_BOKE, 'joke', '魔王倒したら世界が平和になって、仕事なくなってん。', { incongruity: 0.65, surprise: 0.5, comprehensibility: 0.95, absurdity: 0.4, culturalDependency: 0.3 }, { pauseAfter: 0.5 }),
+      ev('evt_y07', 27, 4, YUSHA_TSU, 'tsukkomi', '平和のせいで失業すな！', { incongruity: 0.55, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.6 }, { volume: 0.9, emotionalIntensity: 0.8, pauseAfter: 0.6 }, ['evt_y06']),
+      ev('evt_y08', 31, 5, YUSHA_TSU, 'transition', 'ほな俺が面接官やるから、練習しよか。', { comprehensibility: 1, tensionBuild: 0.3 }, { tempo: 0.5 }),
+      ev('evt_y09', 36, 4, YUSHA_TSU, 'setup', 'では、前職での実績を教えてください。', { comprehensibility: 1, tensionBuild: 0.4 }, { tempo: 0.5 }),
+      ev('evt_y10', 40, 7, YUSHA_BOKE, 'joke', '魔王を倒しました。あと、よその家のツボを割って回ってました。', { incongruity: 0.75, surprise: 0.65, comprehensibility: 0.9, culturalDependency: 0.35, knowledgeDependency: 0.3, novelty: 0.55, aggression: 0.15 }, { facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_y11', 47, 5, YUSHA_TSU, 'tsukkomi', '後半は器物損壊や！　面接で言うな！', { incongruity: 0.55, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.6 }, { volume: 0.95, emotionalIntensity: 0.85, pauseAfter: 0.6 }, ['evt_y10']),
+      ev('evt_y12', 52, 3, YUSHA_TSU, 'setup', 'チームでは、どんな役割でしたか？', { comprehensibility: 1, tensionBuild: 0.4 }, { tempo: 0.5 }),
+      ev('evt_y13', 55, 6, YUSHA_BOKE, 'joke', '先頭を歩いてました。後ろの三人は、ずっと一列でついてきます。', { incongruity: 0.75, surprise: 0.6, comprehensibility: 0.9, culturalDependency: 0.35, knowledgeDependency: 0.3, absurdity: 0.4, novelty: 0.55 }, { facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_y14', 61, 4, YUSHA_TSU, 'tsukkomi', '遠足か！　横に並んで歩け！', { incongruity: 0.5, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.6 }, { volume: 0.9, emotionalIntensity: 0.8, pauseAfter: 0.6 }, ['evt_y13']),
+      ev('evt_y15', 65, 3, YUSHA_TSU, 'setup', '退職理由は？', { comprehensibility: 1, tensionBuild: 0.45 }, { tempo: 0.5 }),
+      ev('evt_y16', 68, 6, YUSHA_BOKE, 'joke', '給料が、倒したモンスターが落とすお金だけやったんです。', { incongruity: 0.7, surprise: 0.6, comprehensibility: 0.9, relatability: 0.4, culturalDependency: 0.3, novelty: 0.55 }, { facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_y17', 74, 5, YUSHA_TSU, 'tsukkomi', '完全歩合制！　労働基準監督署に行け！', { incongruity: 0.55, surprise: 0.45, comprehensibility: 0.95, relatability: 0.5, reliefPotential: 0.6 }, { volume: 0.95, emotionalIntensity: 0.85, pauseAfter: 0.6 }, ['evt_y16']),
+      ev('evt_y18', 79, 3, YUSHA_TSU, 'setup', '長所を教えてください。', { comprehensibility: 1, tensionBuild: 0.45 }, { tempo: 0.5 }),
+      ev('evt_y19', 82, 5, YUSHA_BOKE, 'joke', '何回やられても、教会で生き返れます。', { incongruity: 0.75, surprise: 0.65, comprehensibility: 0.9, absurdity: 0.5, culturalDependency: 0.35, novelty: 0.55 }, { facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_y20', 87, 6, YUSHA_TSU, 'tsukkomi', '長所の規模がちゃうねん！　根性とか言うとこやろ！', { incongruity: 0.55, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.6 }, { volume: 0.95, emotionalIntensity: 0.85, pauseAfter: 0.5 }, ['evt_y19']),
+      ev('evt_y21', 93, 5, YUSHA_BOKE, 'escalation', 'ただ、生き返るたびに、お金が半分になります。', { incongruity: 0.8, surprise: 0.7, comprehensibility: 0.9, absurdity: 0.5, culturalDependency: 0.35, novelty: 0.6, tensionBuild: 0.4 }, { pauseBefore: 0.4, facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_y22', 98, 4, YUSHA_TSU, 'tsukkomi', '命の値段、安すぎるやろ！', { incongruity: 0.6, surprise: 0.5, comprehensibility: 1, reliefPotential: 0.65 }, { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.7 }, ['evt_y21']),
+      ev('evt_y23', 102, 3, YUSHA_TSU, 'setup', '希望年収はおいくらですか？', { comprehensibility: 1, tensionBuild: 0.45 }, { tempo: 0.5 }),
+      ev('evt_y24', 105, 4, YUSHA_BOKE, 'joke', 'やくそう、九十九個。', { incongruity: 0.8, surprise: 0.75, comprehensibility: 0.9, absurdity: 0.5, culturalDependency: 0.35, novelty: 0.6 }, { pauseBefore: 0.5, facialExpression: 0.65, pauseAfter: 0.7 }),
+      ev('evt_y25', 109, 5, YUSHA_TSU, 'tsukkomi', '現物支給！　しかも持てる上限まで！', { incongruity: 0.6, surprise: 0.5, comprehensibility: 0.95, knowledgeDependency: 0.25, reliefPotential: 0.65 }, { volume: 0.95, emotionalIntensity: 0.9, pauseAfter: 0.6 }, ['evt_y24']),
+      ev('evt_y26', 114, 4, YUSHA_TSU, 'setup', '最後に、何か質問はありますか？', { comprehensibility: 1, tensionBuild: 0.5 }, { tempo: 0.5 }),
+      ev('evt_y27', 118, 5, YUSHA_BOKE, 'callback', 'はい。……この会社の、ツボはどこですか。', { incongruity: 0.8, surprise: 0.7, comprehensibility: 0.95, callbackStrength: 0.8, novelty: 0.55, reliefPotential: 0.5 }, { pauseBefore: 0.5, facialExpression: 0.65, pauseAfter: 0.5 }, ['evt_y10']),
+      ev('evt_y28', 123, 6, YUSHA_TSU, 'ending', 'また割る気や！　不採用！　もうええわ。どうも、ありがとうございましたー。', { incongruity: 0.55, surprise: 0.45, comprehensibility: 1, callbackStrength: 0.5, reliefPotential: 0.75 }, { volume: 0.95, emotionalIntensity: 0.9 }, ['evt_y27']),
+    ],
+  },
+}
+
+/**
+ * サンプル台本一覧（日本語 6 本 + 英語 2 本。先頭の日本語台本「人生ナビ」が日本語の既定。落語調は今後追加する）。
  *
  * UI は現在の表示言語に一致する台本だけを出す（scriptPresetLocale.ts / A23）。
  * 英語 2 本はオーナー入稿の JSON をそのまま取り込んでいる（scriptAssets.ts）。
  */
 export const SCRIPT_PRESETS: readonly ScriptPreset[] = [
   SCRIPT_PRESET_NAVI,
+  SCRIPT_PRESET_YUSHA,
   SCRIPT_PRESET_RUSUBAN,
   SCRIPT_PRESET_NEKOJITA,
   SCRIPT_PRESET_WAITER,

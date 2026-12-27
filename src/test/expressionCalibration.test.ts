@@ -67,6 +67,9 @@ export interface CalibrationMeasurement {
  * ずらして計算する。**打ち切られた反応（notAttending / notPerceived / notUnderstood）は
  * `laughProbability` が 0 で記録される**ため除外しないと分母が歪む（S7 調査で判明）。
  */
+/** DV29 の校正のあとに足した台本 */
+const LATER_PRESET_IDS = new Set(['scrp_jinsei_navi', 'scrp_yusha_tenshoku'])
+
 export function measureCalibration(coeff: ModelCoefficients): CalibrationMeasurement {
   const logit = (p: number) => Math.log(p / (1 - p))
   const sigmoid = (z: number) => 1 / (1 + Math.exp(-z))
@@ -80,9 +83,9 @@ export function measureCalibration(coeff: ModelCoefficients): CalibrationMeasure
   let expectedActual = 0
   let expectedWithoutOwnAmusement = 0
 
-  // DV29 の校正は、そのときの同梱台本で測った。あとから足した台本（「人生ナビ」）は含めず、
+  // DV29 の校正は、そのときの同梱台本で測った。あとから足した台本（「人生ナビ」「勇者の転職」）は含めず、
   // 記録した基準の数値（docs/deviations.md DV29）と比べられるようにする。
-  for (const preset of SCRIPT_PRESETS.filter((p) => p.id !== 'scrp_jinsei_navi')) {
+  for (const preset of SCRIPT_PRESETS.filter((p) => !LATER_PRESET_IDS.has(p.id))) {
     const script = preset.script
     for (const seed of SEEDS) {
       const result = runSimulation({
