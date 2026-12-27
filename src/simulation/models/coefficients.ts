@@ -105,8 +105,11 @@ import type { CrowdCoefficients } from '../crowd/crowdModel'
  *   型ごとの `crowd.modes[型].roomOffset`（任意、既定 0）を追加し、M-1 の回（準々決勝・3 回戦・1 回戦）ごとの
  *   量と演目の差を `M1_CROWD_ROUNDS` / `m1CrowdCoefficients(mode, round)` で選べるようにした。
  *   `crowd` が無い係数セットの結果は不変。
+ * - 1.3.0: M-1 アンサンブルの群衆エンジン側に、台本チェックツールの LightGBM の確率（`ScriptEvent.lgbm`、任意）から
+ *   η を作る型を足した（docs/deviations.md DV49、`src/simulation/crowd/lgbmLine.ts`）。`lgbm` が 8 割以上の文に
+ *   付いている台本だけで使う。シミュレーション（8 段階・群衆エンジン）の動きと既定の結果は不変。
  */
-export const MODEL_VERSION = 'cas-model-1.2.0'
+export const MODEL_VERSION = 'cas-model-1.3.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {

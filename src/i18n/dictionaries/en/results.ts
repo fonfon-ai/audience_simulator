@@ -58,11 +58,16 @@ export const results: typeof jaResults = {
   m1Ensemble: {
     heading: 'M-1 ensemble (ranking lines by laugh chance)',
     intro:
-      'Averages, as within-script ranks, the per-line predictions of the legacy engine (M-1 length-fitted coefficients, mean of 5 runs) and the crowd engine (Claude-score mode). On the 307 M-1 round 1 / round 3 development acts, the within-act AUC rose from about 0.74 for either engine alone to 0.749 (a post hoc check).',
+      'Averages, as within-script ranks, the per-line predictions of the legacy engine (M-1 length-fitted coefficients, mean of 5 runs) and the crowd engine (mode shown below). On the 307 M-1 round 1 / round 3 development acts, the within-act AUC rose from about 0.74 for either engine alone to 0.749 (a post hoc check).',
     caution:
       'Because it is a ranking, it does not say how many lines get a laugh. The audience and venue are fixed to the M-1 validation setting (general theatre crowd × Japan, 180 people, contest preliminary venue); the settings on this screen are not used.',
     coverage: (scored: number, lines: number): string => `Lines with a Claude score: ${scored} / ${lines}`,
     noClaude: 'No Claude scores, so the crowd-engine half ranks lines only by length and time.',
+    sourceLgbm:
+      'Crowd-engine half: computed from the script-check LightGBM probabilities (on 77 M-1 acts, 0.745 → 0.753 over the Claude-score ensemble; a second look at those acts).',
+    sourceClaude:
+      'Crowd-engine half: computed from the Claude scores. If at least 80% of lines carry a script-check LightGBM probability, that is used instead.',
+    lgbmCoverage: (scored: number, lines: number): string => `Lines with a LightGBM probability: ${scored} / ${lines}`,
     run: 'Compute',
     running: 'Computing…',
     stale: 'The script has changed. Compute again.',

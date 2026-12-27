@@ -15,12 +15,17 @@
  *   台本の中の順位を変えない。そのため回を選ぶ引数は持たない。
  * - 既定の係数・既定の挙動は変えない。この関数を呼んだときだけ動く。
  *
+ * 1.3.0（DV49）：台本に台本チェックツールの LightGBM の確率（`ScriptEvent.lgbm`）が 8 割以上の文に付いていれば、
+ * 群衆エンジン側を LightGBM の型（`lgbmLine.ts`）にする。M-1 の 77 演目（2026 決勝・敗者復活戦・THE MANZAI 2026、
+ * 2 回目の使用）で、今のアンサンブル 0.745 → 0.753（+0.009 [+0.003, +0.014]）。
+ *
  * 根拠（事後の確認）：M-1 の 1・3 回戦の開発用 307 演目で、演目の中の文の当たり（AUC）が
  * 旧エンジン 0.739・群衆エンジン 0.740 に対し、半々の順位平均 0.749（M-1 側
  * `outputs/m1_2026_cas_ensemble_20261226/`）。重みは調整していない。
  */
 import { crowdExpectedDetection } from '../crowd/crowdModel'
 import { crowdLines, percentileRanks } from '../crowd/features'
+import { hasLgbmScores, lgbmExpectedDetection } from '../crowd/lgbmLine'
 import { m1CrowdFitFor, m1LengthCoefficients } from '../models/coefficientsM1'
 import type { Script } from '../models/types'
 import { findAudienceTypePreset } from '../presets/audiencePresets'
@@ -98,13 +103,28 @@ export function m1LegacyRates(script: Script, seeds: readonly number[] = M1_ENSE
   return new Map([...sum].map(([id, s]) => [id, s / seeds.length]))
 }
 
+/** 群衆エンジン側に使う入力（1.3.0、DV49） */
+export type M1EnsembleCrowdSource = 'lgbm' | 'claude'
+
+/**
+ * 群衆エンジン側の入力を選ぶ。台本チェックツールの LightGBM の確率（`ScriptEvent.lgbm`）が
+ * 8 割以上の文にあれば `lgbm`（M-1 の 77 演目で今のアンサンブルより +0.009、DV49）、なければ `claude`（1.2.0 のまま）。
+ */
+export function m1EnsembleCrowdSource(script: Script): M1EnsembleCrowdSource {
+  return hasLgbmScores(script) ? 'lgbm' : 'claude'
+}
+
 /**
  * M-1 アンサンブルの文ごとの値（silence を除く、台本の時間順）。
- * Claude の採点（`ScriptEvent.claude`）がない文は、群衆エンジンの中で中位（0.5）として扱われる。
+ * 群衆エンジン側は `m1EnsembleCrowdSource` で選ぶ。`claude` のとき、Claude の採点（`ScriptEvent.claude`）が
+ * ない文は群衆エンジンの中で中位（0.5）として扱われる。
  */
 export function m1EnsembleScores(script: Script, seeds: readonly number[] = M1_ENSEMBLE_SETTING.seeds): M1EnsembleLine[] {
   const ids = crowdLines(script.events).map((e) => e.id)
   const legacy = m1LegacyRates(script, seeds)
-  const crowd = crowdExpectedDetection(script, m1CrowdFitFor('qf', 'claude'))
+  const crowd =
+    m1EnsembleCrowdSource(script) === 'lgbm'
+      ? lgbmExpectedDetection(script)
+      : crowdExpectedDetection(script, m1CrowdFitFor('qf', 'claude'))
   return combineByRank(ids, legacy, crowd)
 }

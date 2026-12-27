@@ -25,8 +25,8 @@ scored.events.forEach((e, k) => {
 })
 
 describe('M-1 アンサンブル（1.2.0、DV48）', () => {
-  it('modelVersion は 1.2.0', () => {
-    expect(MODEL_VERSION).toBe('cas-model-1.2.0')
+  it('modelVersion は 1.2.0 以降（1.3.0 で LightGBM の型を追加、DV49）', () => {
+    expect(MODEL_VERSION).toBe('cas-model-1.3.0')
   })
 
   it('2 つの百分位の平均になり、同点は平均順位', () => {
