@@ -76,6 +76,8 @@ export const results = {
     noClaude: 'Claude の採点がないため、群衆エンジン側は文の長さと時間だけで並びます。',
     sourceLgbm:
       '群衆エンジン側：台本チェックツールの LightGBM の確率で計算します。M-1 関連の 77 演目では、演目の中の当たり（AUC）は 0.753 で、Claude の型のアンサンブル（0.745）より上でした。LightGBM の型だけ（0.749）との差は確かめられていません（77 演目は 2 回目の使用）。',
+    sourceLight:
+      '群衆エンジン側：このページの中で動く軽い LightGBM で計算します（M-1 2026 の 404 演目で学習、日本語の台本だけ）。学習に使った演目での交差検証では、演目の中の当たり（AUC）は 0.725 で、文の長さだけ（0.657）より上、台本チェックツールの LightGBM（0.750）より下でした。新しい演目では確かめていません。書き起こしで学習したので、書かれた台本では当たりが変わる可能性があります。',
     sourceClaude:
       '群衆エンジン側：Claude の採点の型で計算します（M-1 関連の 77 演目では 0.745 で、群衆エンジンだけの 0.746 と変わりませんでした）。台本チェックツールの LightGBM の確率が 8 割以上の文に付いていれば、そちらを使います。',
     lgbmCoverage: (scored: number, lines: number): string => `LightGBM の確率がある文：${scored} / ${lines}`,
@@ -90,9 +92,11 @@ export const results = {
     colEnsemble: 'アンサンブル',
     colLegacy: '旧エンジン',
     colCrowd: '群衆エンジン',
+    colLgbm: 'LightGBM',
     ensembleInfo: '2 つの予測の、台本の中の百分位（0〜100）の平均。大きいほど笑いやすい側。',
     legacyInfo: '旧エンジンの笑った割合（5 回の平均）と、その台本内の百分位。',
     crowdInfo: '群衆エンジンの笑いの見込み（期待値）と、その台本内の百分位。',
+    lgbmInfo: 'LightGBM が出した、その文の後に笑い声が検出される確率。面白さの点数ではありません。',
     error: (message: string): string => `計算できませんでした: ${message}`,
   },
   scriptMetricsCards: {

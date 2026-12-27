@@ -111,8 +111,11 @@ import type { CrowdCoefficients } from '../crowd/crowdModel'
  * - 1.3.0: M-1 アンサンブルを、群衆エンジン側を台本チェックツールの LightGBM の確率（`ScriptEvent.lgbm`、任意）から
  *   η を作る型にして入れた（docs/deviations.md DV49、`src/simulation/crowd/lgbmLine.ts`）。`lgbm` が 8 割以上の文に
  *   付いていない台本では Claude の型で計算する。シミュレーション（8 段階・群衆エンジン）の動きと既定の結果は不変。
+ * - 1.4.0: M-1 アンサンブルに、ブラウザの中で動く軽い LightGBM（`src/simulation/crowd/lightLgbm.ts`、M-1 の 404 演目で
+ *   学習）を足した（docs/deviations.md DV50）。`lgbm` も Claude の採点もない日本語の台本で使う。
+ *   シミュレーション（8 段階・群衆エンジン）の動きと既定の結果は不変。
  */
-export const MODEL_VERSION = 'cas-model-1.3.0'
+export const MODEL_VERSION = 'cas-model-1.4.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {

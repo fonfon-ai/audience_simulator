@@ -19,13 +19,18 @@
  * 群衆エンジン側を LightGBM の型（`lgbmLine.ts`）にする。M-1 の 77 演目（2026 決勝・敗者復活戦・THE MANZAI 2026、
  * 2 回目の使用）で、今のアンサンブル 0.745 → 0.753（+0.009 [+0.003, +0.014]）。
  *
+ * 1.4.0（DV50）：確率も Claude の採点もない日本語の台本では、ブラウザの中で動く軽い LightGBM（`lightLgbm.ts`）で
+ * その場で確率を出し、同じ型で計算する。
+ *
  * 根拠（事後の確認）：M-1 の 1・3 回戦の開発用 307 演目で、演目の中の文の当たり（AUC）が
  * 旧エンジン 0.739・群衆エンジン 0.740 に対し、半々の順位平均 0.749（M-1 側
  * `outputs/m1_2026_cas_ensemble_20261226/`）。重みは調整していない。
  */
 import { crowdExpectedDetection } from '../crowd/crowdModel'
 import { crowdLines, percentileRanks } from '../crowd/features'
-import { hasLgbmScores, lgbmExpectedDetection } from '../crowd/lgbmLine'
+import { hasLgbmScores, LGBM_MIN_COVERAGE, lgbmExpectedDetection } from '../crowd/lgbmLine'
+import { isJapaneseScript, lightLineProbabilities } from '../crowd/lightLgbm'
+import { lightLgbmModel } from '../crowd/lightLgbmModel'
 import { m1CrowdFitFor, m1LengthCoefficients } from '../models/coefficientsM1'
 import type { Script } from '../models/types'
 import { findAudienceTypePreset } from '../presets/audiencePresets'
@@ -103,15 +108,39 @@ export function m1LegacyRates(script: Script, seeds: readonly number[] = M1_ENSE
   return new Map([...sum].map(([id, s]) => [id, s / seeds.length]))
 }
 
-/** 群衆エンジン側に使う入力（1.3.0、DV49） */
-export type M1EnsembleCrowdSource = 'lgbm' | 'claude'
+/** 群衆エンジン側に使う入力（1.3.0、DV49。`light` は 1.4.0、DV50） */
+export type M1EnsembleCrowdSource = 'lgbm' | 'claude' | 'light'
 
 /**
  * 群衆エンジン側の入力を選ぶ。台本チェックツールの LightGBM の確率（`ScriptEvent.lgbm`）が
- * 8 割以上の文にあれば `lgbm`（M-1 の 77 演目で今のアンサンブルより +0.009、DV49）、なければ `claude`（1.2.0 のまま）。
+ * 8 割以上の文にあれば `lgbm`（M-1 の 77 演目で今のアンサンブルより +0.009、DV49）、Claude の採点が 8 割以上の文にあれば `claude`、
+ * どちらもない日本語の台本は `light`（ブラウザの中の軽い LightGBM、DV50）、それ以外は `claude`（1.2.0 のまま）。
  */
 export function m1EnsembleCrowdSource(script: Script): M1EnsembleCrowdSource {
-  return hasLgbmScores(script) ? 'lgbm' : 'claude'
+  if (hasLgbmScores(script)) return 'lgbm'
+  const lines = crowdLines(script.events)
+  const scored = lines.filter((e) => e.claude !== undefined).length
+  if (lines.length > 0 && scored / lines.length >= LGBM_MIN_COVERAGE) return 'claude'
+  return isJapaneseScript(script) ? 'light' : 'claude'
+}
+
+/**
+ * アンサンブルが使う LightGBM の確率（文 id → 0〜1）。`lgbm` は台本に付いている値、`light` はその場で計算した値。
+ * LightGBM を使わないときは undefined
+ */
+export function m1EnsembleLgbm(script: Script): Map<string, number> | undefined {
+  const source = m1EnsembleCrowdSource(script)
+  if (source === 'claude') return undefined
+  if (source === 'light') return lightLineProbabilities(script, lightLgbmModel())
+  return new Map(crowdLines(script.events).flatMap((e) => (e.lgbm === undefined ? [] : [[e.id, e.lgbm] as const])))
+}
+
+/** 軽い LightGBM の確率で、群衆エンジンの期待値を出す（値のない文は 1.3.0 と同じく中央値で埋まる） */
+export function lightExpectedDetection(script: Script): Map<string, number> {
+  const model = lightLgbmModel()
+  const p = lightLineProbabilities(script, model)
+  const events = script.events.map((e) => ({ ...e, lgbm: p.get(e.id) }))
+  return lgbmExpectedDetection({ ...script, events }, model.eta)
 }
 
 /**
@@ -122,9 +151,12 @@ export function m1EnsembleCrowdSource(script: Script): M1EnsembleCrowdSource {
 export function m1EnsembleScores(script: Script, seeds: readonly number[] = M1_ENSEMBLE_SETTING.seeds): M1EnsembleLine[] {
   const ids = crowdLines(script.events).map((e) => e.id)
   const legacy = m1LegacyRates(script, seeds)
+  const source = m1EnsembleCrowdSource(script)
   const crowd =
-    m1EnsembleCrowdSource(script) === 'lgbm'
+    source === 'lgbm'
       ? lgbmExpectedDetection(script)
-      : crowdExpectedDetection(script, m1CrowdFitFor('qf', 'claude'))
+      : source === 'light'
+        ? lightExpectedDetection(script)
+        : crowdExpectedDetection(script, m1CrowdFitFor('qf', 'claude'))
   return combineByRank(ids, legacy, crowd)
 }
