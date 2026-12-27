@@ -2,7 +2,7 @@
  * アプリ共通シェルの辞書（App / TabNav / screens / AppFooter、docs/ui_design.md §0）。
  */
 export const common = {
-  appTitle: 'Comedy Audience Simulator',
+  appTitle: 'Audience Simulator',
   appSubtitle: 'Hypothesis-driven audience reaction simulation',
   appStatusBadge: 'MVP implementation in progress',
   tabs: {

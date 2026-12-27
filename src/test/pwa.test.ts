@@ -111,7 +111,7 @@ describe('manifest.json（F16）', () => {
   const manifest = JSON.parse(readFileSync('public/manifest.json', 'utf-8')) as Record<string, unknown>
 
   it('インストール可能性に必要な項目が揃っている', () => {
-    expect(manifest.name).toBe('Comedy Audience Simulator')
+    expect(manifest.name).toBe('Audience Simulator')
     expect(typeof manifest.short_name).toBe('string')
     expect(manifest.start_url).toBeDefined()
     expect(manifest.display).toBe('standalone')
