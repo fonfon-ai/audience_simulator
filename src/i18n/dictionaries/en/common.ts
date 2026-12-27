@@ -5,7 +5,7 @@
 import type { common as jaCommon } from '../ja/common'
 
 export const common: typeof jaCommon = {
-  appTitle: 'Comedy Audience Simulator',
+  appTitle: 'Audience Simulator',
   appSubtitle: 'Hypothesis-driven audience reaction simulation',
   appStatusBadge: 'MVP implementation in progress',
   tabs: {

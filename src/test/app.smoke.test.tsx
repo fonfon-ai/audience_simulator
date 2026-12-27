@@ -15,7 +15,7 @@ describe('App smoke test', () => {
   it('タイトル・サブタイトル・進行状態が表示される', () => {
     render(<App />)
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Comedy Audience Simulator' }),
+      screen.getByRole('heading', { level: 1, name: 'Audience Simulator' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Hypothesis-driven audience reaction simulation')).toBeInTheDocument()
     expect(screen.getByText('MVP implementation in progress')).toBeInTheDocument()

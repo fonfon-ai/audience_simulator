@@ -66,6 +66,35 @@ export const results = {
     flagTitle: '混乱／不快が高いイベント',
     flagAriaLabel: '要注意',
   },
+  m1Ensemble: {
+    heading: 'M-1 アンサンブル（文の笑いやすさの順位）',
+    intro:
+      '旧エンジン（M-1 の長さ合わせの係数、5 回の平均）と群衆エンジン（型は下に表示）の文ごとの予測を、台本の中の順位にして半々で平均します。',
+    caution:
+      '順位なので、何割の文で笑いが起きるかは表しません。観客・会場は M-1 の検証と同じ条件（一般の劇場客 × 日本、180 人、コンテスト予選の会場）で固定し、この画面の設定は使いません。',
+    coverage: (scored: number, lines: number): string => `Claude の採点がある文：${scored} / ${lines}`,
+    noClaude: 'Claude の採点がないため、群衆エンジン側は文の長さと時間だけで並びます。',
+    sourceLgbm:
+      '群衆エンジン側：台本チェックツールの LightGBM の確率で計算します。M-1 関連の 77 演目では、演目の中の当たり（AUC）は 0.753 で、Claude の型のアンサンブル（0.745）より上でした。LightGBM の型だけ（0.749）との差は確かめられていません（77 演目は 2 回目の使用）。',
+    sourceClaude:
+      '群衆エンジン側：Claude の採点の型で計算します（M-1 関連の 77 演目では 0.745 で、群衆エンジンだけの 0.746 と変わりませんでした）。台本チェックツールの LightGBM の確率が 8 割以上の文に付いていれば、そちらを使います。',
+    lgbmCoverage: (scored: number, lines: number): string => `LightGBM の確率がある文：${scored} / ${lines}`,
+    run: '計算する',
+    running: '計算しています…',
+    stale: '台本が変わりました。もう一度計算してください。',
+    showAll: (n: number): string => `全部の文を表示（${n} 文）`,
+    showTop: (n: number): string => `上位 ${n} 文だけ表示`,
+    colRank: '順位',
+    colTime: '時刻',
+    colLine: '文',
+    colEnsemble: 'アンサンブル',
+    colLegacy: '旧エンジン',
+    colCrowd: '群衆エンジン',
+    ensembleInfo: '2 つの予測の、台本の中の百分位（0〜100）の平均。大きいほど笑いやすい側。',
+    legacyInfo: '旧エンジンの笑った割合（5 回の平均）と、その台本内の百分位。',
+    crowdInfo: '群衆エンジンの笑いの見込み（期待値）と、その台本内の百分位。',
+    error: (message: string): string => `計算できませんでした: ${message}`,
+  },
   scriptMetricsCards: {
     /** 最長ドライスパンの「長さ（開始〜終了）」表記。約物が言語依存のため辞書側に置く */
     drySpellRange: (duration: string, start: string, end: string): string => `${duration}（${start}〜${end}）`,

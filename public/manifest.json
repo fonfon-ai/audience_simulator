@@ -1,5 +1,5 @@
 {
-  "name": "Comedy Audience Simulator",
+  "name": "Audience Simulator",
   "short_name": "CAS",
   "description": "Hypothesis-driven audience reaction simulation — observe how a simulated audience reacts to a comedy script. 台本に対する観客エージェント集団の反応を観察するシミュレーター",
   "lang": "ja",

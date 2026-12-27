@@ -1,4 +1,4 @@
-# Comedy Audience Simulator (CAS)
+# Audience Simulator (CAS)
 
 Hypothesis-driven audience reaction simulation
 

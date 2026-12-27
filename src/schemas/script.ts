@@ -102,6 +102,8 @@ export const scriptEventSchema = z.strictObject({
   delivery: deliverySchema,
   // 1.0.0（DV46）。群衆エンジンの claude 入力の型だけが使う
   claude: claudeLineScoreSchema.optional(),
+  // 1.3.0（DV49）。台本チェックツールの LightGBM の確率。M-1 アンサンブルだけが使う
+  lgbm: z.number().min(0).max(1).optional(),
 })
 
 /** MVP の規模上限（docs/assumptions.md A4: イベント ≤ 200、台本 ≤ 15 分、演者 1〜4 人） */

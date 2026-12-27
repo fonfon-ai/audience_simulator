@@ -89,6 +89,12 @@ export interface ScriptEvent {
    * 採点は scripts/scoreWithClaude.ts（M-1_2026 の m1_llm_score.py と同じプロンプト）で付ける
    */
   claude?: ClaudeLineScore
+  /**
+   * 台本チェックツール（M-1_2026 scripts/m1_script_check.py、Claude あり＋文字の並びの手がかり `claude_tg`）の
+   * LightGBM が出した、この文の後に笑いが起きる確率 0〜1（任意、1.3.0、DV49）。M-1 アンサンブルだけが使う。
+   * 付けるのは M-1_2026 scripts/m1_cas_from_check.py（ツールの report の出力を CAS の台本にする）
+   */
+  lgbm?: number
 }
 
 /** Claude が付ける文の役割（M-1_2026 m1_llm_score.py の enum と同じ） */
