@@ -80,7 +80,9 @@ export function measureCalibration(coeff: ModelCoefficients): CalibrationMeasure
   let expectedActual = 0
   let expectedWithoutOwnAmusement = 0
 
-  for (const preset of SCRIPT_PRESETS) {
+  // DV29 の校正は、そのときの同梱台本で測った。あとから足した台本（「人生ナビ」）は含めず、
+  // 記録した基準の数値（docs/deviations.md DV29）と比べられるようにする。
+  for (const preset of SCRIPT_PRESETS.filter((p) => p.id !== 'scrp_jinsei_navi')) {
     const script = preset.script
     for (const seed of SEEDS) {
       const result = runSimulation({

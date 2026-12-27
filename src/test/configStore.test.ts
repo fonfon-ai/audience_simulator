@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { configReducer, type ConfigState } from '../app/store/configStore'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
-import { SCRIPT_PRESET_RUSUBAN, SCRIPT_PRESETS } from '../simulation/presets/scriptPresets'
+import { SCRIPT_PRESET_NAVI, SCRIPT_PRESETS } from '../simulation/presets/scriptPresets'
 import { validateSimulationConfig } from '../schemas'
 
 function initial(): ConfigState {
@@ -117,12 +117,12 @@ describe('configReducer', () => {
     const knownId = SCRIPT_PRESETS[0]?.id
     if (knownId === undefined) throw new Error('前提: 台本プリセットが 1 件以上ある')
     const loaded = configReducer(dirtied, { type: 'loadScriptPreset', presetId: knownId })
-    expect(loaded.config.script.id).toBe(SCRIPT_PRESET_RUSUBAN.script.id)
-    expect(loaded.config.script.title).toBe(SCRIPT_PRESET_RUSUBAN.script.title)
-    expect(loaded.config.script).toEqual(SCRIPT_PRESET_RUSUBAN.script)
+    expect(loaded.config.script.id).toBe(SCRIPT_PRESET_NAVI.script.id)
+    expect(loaded.config.script.title).toBe(SCRIPT_PRESET_NAVI.script.title)
+    expect(loaded.config.script).toEqual(SCRIPT_PRESET_NAVI.script)
     // deep clone: プリセット本体とは別インスタンス（参照共有していない）
-    expect(loaded.config.script).not.toBe(SCRIPT_PRESET_RUSUBAN.script)
-    expect(loaded.config.script.events).not.toBe(SCRIPT_PRESET_RUSUBAN.script.events)
+    expect(loaded.config.script).not.toBe(SCRIPT_PRESET_NAVI.script)
+    expect(loaded.config.script.events).not.toBe(SCRIPT_PRESET_NAVI.script.events)
 
     // 未知 ID は不変（同一参照）
     const unchanged = configReducer(s0, { type: 'loadScriptPreset', presetId: 'scr_does_not_exist' })
@@ -151,9 +151,9 @@ describe('configReducer', () => {
     expect(b.script.events[0]?.text).not.toBe('MUTATED_IN_PLACE')
     expect(b.script.events[0]?.featureVector.incongruity).not.toBe(0.999)
     // 共有プリセット本体も不変
-    expect(SCRIPT_PRESET_RUSUBAN.script.events[0]?.text).not.toBe('MUTATED_IN_PLACE')
+    expect(SCRIPT_PRESET_NAVI.script.events[0]?.text).not.toBe('MUTATED_IN_PLACE')
     // 各 config は別インスタンス
     expect(a.script).not.toBe(b.script)
-    expect(a.script).not.toBe(SCRIPT_PRESET_RUSUBAN.script)
+    expect(a.script).not.toBe(SCRIPT_PRESET_NAVI.script)
   })
 })

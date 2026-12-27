@@ -7,7 +7,7 @@
  * featureVector / delivery の値は係数と同様 **恣意的な初期値**（作者の主観入力の
  * 見本であり、正解値ではない。A6: featureVector は利用者の手動入力が原則）。
  *
- * 日本語 4 本（漫才「留守番のプロ」「猫舌」「筋肉痛」+ コント「新人ウェイター」）と
+ * 日本語 5 本（漫才「人生ナビ」「留守番のプロ」「猫舌」「筋肉痛」+ コント「新人ウェイター」）と
  * 英語 2 本（スタンダップ Self-Checkout + コント The Very Helpful Waiter）の計 6 本。
  * ui_design §1 の「3 本以上」は言語ごとに満たす。落語調は今後追加する。
  *
@@ -873,13 +873,67 @@ export const SCRIPT_PRESET_WAITER: ScriptPreset = {
   },
 }
 
+const NAVI_BOKE = 'prf_navi_boke'
+const NAVI_TSU = 'prf_navi_tsukkomi'
+
 /**
- * サンプル台本一覧（日本語 4 本 + 英語 2 本。落語調は今後追加する）。
+ * 漫才「人生ナビ」（約 142 秒、完全オリジナル）。既定のサンプル台本（日本語）。
+ * 人生にナビを入れたボケと、それにツッコむ相方。二度寝・告白・リルートと畳みかけ、最後はナビの音声で締める天丼。
+ */
+export const SCRIPT_PRESET_NAVI: ScriptPreset = {
+  id: 'scrp_jinsei_navi',
+  name: '漫才「人生ナビ」',
+  script: {
+    schemaVersion: 1,
+    id: 'scr_jinsei_navi',
+    title: '人生ナビ',
+    format: 'manzai',
+    durationSeconds: 144,
+    metadata: { language: 'ja' },
+    performers: [
+      { id: NAVI_BOKE, name: 'まがり', role: 'boke', basePopularity: 0.4 },
+      { id: NAVI_TSU, name: 'すぐる', role: 'tsukkomi', basePopularity: 0.4 },
+    ],
+    events: [
+      ev('evt_n01', 0, 5, NAVI_TSU, 'setup', 'どうもー、まがりとすぐるです。お願いしますー。', { comprehensibility: 1, relatability: 0.3 }),
+      ev('evt_n02', 5, 5, NAVI_BOKE, 'premise', 'すぐる、俺な、最近人生にナビ入れてん。', { incongruity: 0.5, surprise: 0.45, comprehensibility: 0.95, novelty: 0.5 }),
+      ev('evt_n03', 10, 5, NAVI_TSU, 'tsukkomi', '人生にナビ？　車ちゃうねんから。', { incongruity: 0.35, comprehensibility: 1, reliefPotential: 0.3 }, { volume: 0.85, emotionalIntensity: 0.65 }, ['evt_n02']),
+      ev('evt_n04', 15, 7, NAVI_BOKE, 'exposition', 'スマホのアプリでな、次に何したらええか、全部音声で教えてくれんねん。', { comprehensibility: 0.95, relatability: 0.6, cognitiveLoad: 0.3, tensionBuild: 0.2 }),
+      ev('evt_n05', 22, 4, NAVI_TSU, 'setup', '便利そうやけど……ほな朝とかどうなんの。', { comprehensibility: 1, tensionBuild: 0.3 }),
+      ev('evt_n06', 26, 5, NAVI_BOKE, 'joke', '朝七時、「目的地まで、あと二度寝です」。', { incongruity: 0.7, surprise: 0.65, comprehensibility: 0.9, relatability: 0.7, wordplay: 0.3, novelty: 0.55 }, { facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_n07', 31, 5, NAVI_TSU, 'tsukkomi', '二度寝を経由地にすな！　起こせや！', { incongruity: 0.5, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.55, wordplay: 0.3 }, { volume: 0.9, emotionalIntensity: 0.8, pauseAfter: 0.6 }, ['evt_n06']),
+      ev('evt_n08', 36, 8, NAVI_BOKE, 'joke', 'ほんで家出たら「この先、しばらく道なりです」って言うて、そこから昼まで何も言わへん。', { incongruity: 0.65, surprise: 0.55, comprehensibility: 0.9, relatability: 0.6, novelty: 0.5 }, { pauseAfter: 0.5 }),
+      ev('evt_n09', 44, 6, NAVI_TSU, 'tsukkomi', '仕事中ずっと道なり！　一番案内してほしいとこやろ！', { incongruity: 0.5, surprise: 0.4, comprehensibility: 1, relatability: 0.6, reliefPotential: 0.55 }, { volume: 0.9, emotionalIntensity: 0.8, pauseAfter: 0.6 }, ['evt_n08']),
+      ev('evt_n10', 50, 4, NAVI_BOKE, 'setup', 'この前な、好きな子とご飯行ってん。', { comprehensibility: 1, relatability: 0.6, tensionBuild: 0.35 }),
+      ev('evt_n11', 54, 3, NAVI_TSU, 'setup', 'おお、ナビの出番やん。', { comprehensibility: 1, tensionBuild: 0.4 }),
+      ev('evt_n12', 57, 4, NAVI_BOKE, 'joke', '「三百メートル先、告白です」。', { incongruity: 0.8, surprise: 0.75, comprehensibility: 0.95, novelty: 0.65, tensionBuild: 0.3, reliefPotential: 0.4 }, { pauseBefore: 0.5, facialExpression: 0.65, pauseAfter: 0.6 }),
+      ev('evt_n13', 61, 5, NAVI_TSU, 'tsukkomi', '距離で言うな！　心の準備させろ！', { incongruity: 0.5, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.6 }, { volume: 0.95, emotionalIntensity: 0.85, pauseAfter: 0.6 }, ['evt_n12']),
+      ev('evt_n14', 66, 7, NAVI_BOKE, 'escalation', 'で、緊張して言いそびれたら「ルートを外れました。リルートします」。', { incongruity: 0.7, surprise: 0.6, comprehensibility: 0.9, relatability: 0.55, embarrassment: 0.35, tensionBuild: 0.35 }, { tempo: 0.6, emotionalIntensity: 0.6 }),
+      ev('evt_n15', 73, 5, NAVI_TSU, 'tsukkomi', '振られる前にナビに見捨てられとる！', { incongruity: 0.55, surprise: 0.45, comprehensibility: 1, embarrassment: 0.3, reliefPotential: 0.55 }, { volume: 0.9, emotionalIntensity: 0.8, pauseAfter: 0.5 }, ['evt_n14']),
+      ev('evt_n16', 78, 6, NAVI_BOKE, 'escalation', '「新しいルート。友達のままです。到着予定、一生」。', { incongruity: 0.8, surprise: 0.7, comprehensibility: 0.9, absurdity: 0.45, embarrassment: 0.4, novelty: 0.6, tensionBuild: 0.4 }, { pauseBefore: 0.4, facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_n17', 84, 5, NAVI_TSU, 'tsukkomi', '到着予定「一生」ってなんやねん！　一番遠いわ！', { incongruity: 0.55, surprise: 0.45, comprehensibility: 1, reliefPotential: 0.65 }, { volume: 0.95, emotionalIntensity: 0.85, pauseAfter: 0.7 }, ['evt_n16']),
+      ev('evt_n18', 89, 5, NAVI_BOKE, 'joke', 'ほんで最後に「有料道路を使いますか？」って聞いてきてん。', { incongruity: 0.55, surprise: 0.45, comprehensibility: 0.9, tensionBuild: 0.4 }),
+      ev('evt_n19', 94, 2, NAVI_TSU, 'setup', '有料道路？', { comprehensibility: 1, tensionBuild: 0.45 }),
+      ev('evt_n20', 96, 4, NAVI_BOKE, 'reveal', '花束、一万二千円。', { incongruity: 0.75, surprise: 0.7, comprehensibility: 0.85, relatability: 0.5, novelty: 0.6, reliefPotential: 0.4 }, { pauseBefore: 0.5, facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_n21', 100, 5, NAVI_TSU, 'tsukkomi', '課金で恋愛をショートカットすな！', { incongruity: 0.55, surprise: 0.45, comprehensibility: 1, relatability: 0.5, reliefPotential: 0.6 }, { volume: 0.9, emotionalIntensity: 0.8, pauseAfter: 0.6 }, ['evt_n20']),
+      ev('evt_n22', 105, 6, NAVI_BOKE, 'transition', 'でもな、たまにええこと言うねん。この前、仕事で落ち込んでたら……', { comprehensibility: 1, relatability: 0.6, tensionBuild: 0.45 }, { tempo: 0.45, emotionalIntensity: 0.45 }),
+      ev('evt_n23', 111, 7, NAVI_BOKE, 'joke', '「この先、渋滞です。……あなたの人生も、だいたいそうです」。', { incongruity: 0.75, surprise: 0.65, comprehensibility: 0.85, relatability: 0.65, aggression: 0.2, absurdity: 0.4, novelty: 0.6, reliefPotential: 0.45 }, { pauseBefore: 0.5, facialExpression: 0.6, pauseAfter: 0.6 }),
+      ev('evt_n24', 118, 6, NAVI_TSU, 'tsukkomi', '励ましとんのか、けなしとんのか、どっちやねん！', { incongruity: 0.5, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.6 }, { volume: 0.9, emotionalIntensity: 0.8, pauseAfter: 0.6 }, ['evt_n23']),
+      ev('evt_n25', 124, 5, NAVI_TSU, 'setup', 'お前な、ナビに頼らんと、自分の足で歩けや。', { comprehensibility: 1, relatability: 0.5, tensionBuild: 0.4 }, { tempo: 0.5 }),
+      ev('evt_n26', 129, 7, NAVI_BOKE, 'callback', 'わかった。ほな最後はナビなしで締めるわ。……「目的地に到着しました。案内を終了します」。', { incongruity: 0.75, surprise: 0.65, comprehensibility: 0.9, callbackStrength: 0.7, novelty: 0.55, reliefPotential: 0.5 }, { pauseBefore: 0.4, facialExpression: 0.65, pauseAfter: 0.5 }, ['evt_n04']),
+      ev('evt_n27', 136, 6, NAVI_TSU, 'ending', '結局ナビで締めとるやないか！　もうええわ。どうも、ありがとうございましたー。', { incongruity: 0.5, surprise: 0.4, comprehensibility: 1, reliefPotential: 0.7, callbackStrength: 0.4 }, { volume: 0.95, emotionalIntensity: 0.85 }, ['evt_n26']),
+    ],
+  },
+}
+
+/**
+ * サンプル台本一覧（日本語 5 本 + 英語 2 本。先頭の日本語台本「人生ナビ」が日本語の既定。落語調は今後追加する）。
  *
  * UI は現在の表示言語に一致する台本だけを出す（scriptPresetLocale.ts / A23）。
  * 英語 2 本はオーナー入稿の JSON をそのまま取り込んでいる（scriptAssets.ts）。
  */
 export const SCRIPT_PRESETS: readonly ScriptPreset[] = [
+  SCRIPT_PRESET_NAVI,
   SCRIPT_PRESET_RUSUBAN,
   SCRIPT_PRESET_NEKOJITA,
   SCRIPT_PRESET_WAITER,

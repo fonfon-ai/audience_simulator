@@ -8,7 +8,7 @@ import {
 } from '../simulation/monteCarlo'
 import { findAudienceTypePreset } from '../simulation/presets/audiencePresets'
 import { findVenuePreset } from '../simulation/presets/venuePresets'
-import { SCRIPT_PRESET_RUSUBAN } from '../simulation/presets/scriptPresets'
+import { SCRIPT_PRESET_NAVI } from '../simulation/presets/scriptPresets'
 import { makeDefaultConfig } from '../features/setup/defaultConfig'
 import {
   compareConditionsIncremental,
@@ -18,7 +18,8 @@ import {
   summarizeCondition,
 } from '../features/monteCarlo/monteCarloRun'
 
-const SCRIPT = SCRIPT_PRESET_RUSUBAN.script
+/** 既定 config の台本（日本語の既定は「人生ナビ」） */
+const SCRIPT = SCRIPT_PRESET_NAVI.script
 
 function condition(overrides: Partial<RunCondition> = {}): RunCondition {
   const audiencePreset = findAudienceTypePreset('aud_general_theater')
