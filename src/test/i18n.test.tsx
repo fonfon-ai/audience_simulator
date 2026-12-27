@@ -106,8 +106,8 @@ describe('i18n 辞書の整合性', () => {
   })
 
   it('en 辞書に日本語が残っていない（翻訳漏れ検出。型では防げないため値を検査）', () => {
-    // 例外: 同梱サンプル台本のタイトルは固有名詞として原題のまま英文中に出す（A23: 台本は翻訳しない）
-    const ALLOWED_JAPANESE_PATHS = new Set(['about.copyrightItems.original'])
+    // 例外を足すときはここにパスを書く（About の著作権節を外したので現在は無し）
+    const ALLOWED_JAPANESE_PATHS = new Set<string>()
     const leaked = leafStrings(dictionaries.en)
       .filter(({ path, value }) => hasJapanese(value) && !ALLOWED_JAPANESE_PATHS.has(path))
       // 言語トグルの「日本語」ラベルは en UI でも日本語表記が正しい

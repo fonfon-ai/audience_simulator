@@ -8,13 +8,13 @@ const MAIN_H = 44
 
 // 時系列の系列色。src/index.css の --series-* トークンと一致させ、色相をはっきり分ける。
 // （SVG の stroke 属性は CSS 変数 var() を確実には解決しないため、同値の定数で持つ）
-const SERIES_LAUGHTER = '#e11d48' // 会場の笑い量（ヒーロー）: 鮮やかな赤
-const SERIES_WARMTH = '#ea7a0c' // roomWarmth: 橙
-const SERIES_ATTENTION = '#1a7f37' // collectiveAttention: 緑
-const SERIES_TENSION = '#7c3aed' // collectiveTension: 菫
-const SERIES_FATIGUE = '#475569' // roomFatigue: 濃いスレート
-const CURSOR = '#1f6feb' // 再生カーソル（アクセント青）
-const EVENT_MARK = '#e1e6ea' // イベント目盛（薄い罫線）
+const SERIES_LAUGHTER = '#c2604f' // 会場の笑い量（ヒーロー）: テラコッタ（index.css の --series-laughter と同じ）
+const SERIES_WARMTH = '#d9a86c' // roomWarmth: 砂色
+const SERIES_ATTENTION = '#3f7f86' // collectiveAttention: 青緑
+const SERIES_TENSION = '#9a8fc4' // collectiveTension: 薄い菫
+const SERIES_FATIGUE = '#56656b' // roomFatigue: スレート
+const CURSOR = '#4a7363' // 再生カーソル（アクセントのくすんだ緑）
+const EVENT_MARK = '#e1e7e4' // イベント目盛（薄い罫線）
 
 /** 0..1 の系列を viewBox 0..W × 0..height の polyline points 文字列にする（y 反転・上下クランプ） */
 function toPoints(values: readonly number[], height: number): string {

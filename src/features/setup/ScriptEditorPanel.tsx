@@ -86,7 +86,6 @@ export function ScriptEditorPanel(): ReactElement {
                 <th scope="col">{se.columnSelect}</th>
                 <th scope="col">{se.columnStart}</th>
                 <th scope="col">{se.columnDuration}</th>
-                <th scope="col">{se.columnPerformer}</th>
                 <th scope="col">
                   {se.columnType}
                   <InfoTip label={se.columnTypeInfoLabel}>{se.columnTypeHint}</InfoTip>
@@ -142,26 +141,6 @@ export function ScriptEditorPanel(): ReactElement {
                   </td>
                   <td>
                     <select
-                      value={e.performerId ?? ''}
-                      aria-label={se.performerAriaLabel(e.id)}
-                      onChange={(ev) =>
-                        dispatch({
-                          type: 'updateEvent',
-                          id: e.id,
-                          patch: { performerId: ev.target.value === '' ? null : ev.target.value },
-                        })
-                      }
-                    >
-                      <option value="">{se.performerNoneOption}</option>
-                      {script.performers.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <select
                       value={e.eventType}
                       aria-label={se.typeAriaLabel(e.id)}
                       onChange={(ev) =>
@@ -199,7 +178,6 @@ export function ScriptEditorPanel(): ReactElement {
       {selected !== null ? (
         <EventDetailEditor
           event={selected}
-          performers={script.performers}
           earlierEvents={earlierThan(script.events, selected)}
         />
       ) : (

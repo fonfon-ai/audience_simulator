@@ -22,15 +22,15 @@ const MAX_R = SEAT / 2 - 1
  * level 0 は「静音の席がそこにある」ことが分かる冷色寄りニュートラル。
  */
 const LEVEL_COLORS = [
-  '#eef1f4', // 0 静音
-  '#ffe8a3', // 1
-  '#ffd166', // 2
-  '#ffb43d', // 3
-  '#fb9223', // 4
-  '#f2751a', // 5
-  '#e35513', // 6
-  '#cf330e', // 7
-  '#a81d09', // 8
+  '#ebefed', // 0 静音
+  '#f6e4d6', // 1
+  '#f1d0ba', // 2
+  '#ebbb9e', // 3
+  '#e2a383', // 4
+  '#d68b6b', // 5
+  '#c77356', // 6
+  '#b25d44', // 7
+  '#974a35', // 8
 ]
 
 function levelColor(level: number): string {
@@ -133,7 +133,7 @@ export function VenueView({
                     cy={cy}
                     r={r}
                     fill={levelColor(level)}
-                    stroke={selected ? '#1f6feb' : '#c4ccd4'}
+                    stroke={selected ? '#4a7363' : '#bfcac6'}
                     strokeWidth={selected ? 2.5 : 0.75}
                     tabIndex={0}
                     role="button"

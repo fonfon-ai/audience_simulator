@@ -93,13 +93,13 @@ export const SCRIPT_METRIC_INFO: Record<keyof ScriptMetrics, LocalizedMetricInfo
  * ラベル・説明は言語依存のため辞書側（`t.results.noLaughReason.reasons`）から引く。
  */
 export const NO_LAUGH_REASONS: { key: NoLaughReason; color: string }[] = [
-  { key: 'notAttending', color: '#9aa4af' },
-  { key: 'notPerceived', color: '#b6c2cf' },
-  { key: 'notUnderstood', color: '#8250df' },
-  { key: 'understoodNotAmused', color: '#57606a' },
-  { key: 'offended', color: '#b91c1c' },
-  { key: 'suppressed', color: '#1f6feb' },
-  { key: 'fatigued', color: '#d4a72c' },
+  { key: 'notAttending', color: '#b8c2c5' },
+  { key: 'notPerceived', color: '#dce3e1' },
+  { key: 'notUnderstood', color: '#9a8fc4' },
+  { key: 'understoodNotAmused', color: '#4a585e' },
+  { key: 'offended', color: '#b05a4c' },
+  { key: 'suppressed', color: '#3f7f86' },
+  { key: 'fatigued', color: '#d9b36e' },
 ]
 
 /** セグメント指標の ⓘ（イベント別と同じ指標のためそれを流用＋n の注意） */

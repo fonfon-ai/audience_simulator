@@ -35,7 +35,7 @@ function triggerDownload(fileName: string, text: string): void {
   URL.revokeObjectURL(url)
 }
 
-/** Setup 右カラム: 保存とデータ（プリセット読込 / JSON I/O / スロット / 著作権注意） */
+/** Setup 右カラム: 保存とデータ（プリセット読込 / JSON I/O / スロット） */
 export function DataPanel(): ReactElement {
   const t = useT()
   const dp = t.setup.dataPanel
@@ -196,9 +196,6 @@ export function DataPanel(): ReactElement {
 
       <section className="data-section">
         <h4>{dp.importSectionHeading}</h4>
-        <p className="copyright-notice" role="note">
-          {dp.copyrightNotice}
-        </p>
         <input
           type="file"
           accept="application/json,.json"
