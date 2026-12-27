@@ -142,13 +142,13 @@ describe('Setup 画面（F1〜F4）', () => {
 
 describe('App 統合（Setup が既定描画される）', () => {
   it('初期表示で Setup の実行条件パネルが見える', () => {
-    render(<App />)
+    render(<App initialScreen="setup" />)
     expect(screen.getByRole('heading', { level: 3, name: '実行条件' })).toBeInTheDocument()
   })
 
   // DV31: About は React.lazy なのでチャンク解決を待つ
   it('About タブでプライバシー・ライセンス・限界が表示される', async () => {
-    render(<App />)
+    render(<App initialScreen="setup" />)
     fireEvent.click(screen.getByRole('button', { name: 'About' }))
     expect(await screen.findByRole('heading', { level: 3, name: 'プライバシー' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: 'ライセンス' })).toBeInTheDocument()

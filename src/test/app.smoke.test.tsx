@@ -29,9 +29,12 @@ describe('App smoke test', () => {
   })
 
   // DV31: Setup 以外は React.lazy なので、切替後はチャンク解決を待ってから検証する
-  it('初期表示は Setup 画面で、タブクリックで画面が切り替わる', async () => {
+  it('初期表示は Simulation 画面で、タブクリックで画面が切り替わる', async () => {
     render(<App />)
-    // Setup は eager なので同期で出る
+    // Simulation は eager なので同期で出る
+    expect(screen.getByRole('heading', { level: 2, name: 'Simulation' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Setup' }))
     expect(screen.getByRole('heading', { level: 2, name: 'Setup' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Monte Carlo' }))
