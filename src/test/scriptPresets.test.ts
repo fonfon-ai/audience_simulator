@@ -104,6 +104,7 @@ describe('同梱サンプル台本プリセット', () => {
 
   it('ja / en の一覧に相手言語の台本が混入しない（A23）', () => {
     expect(scriptPresetsForLocale('ja').map((p) => p.id)).toEqual([
+      'scrp_jinsei_navi',
       'scrp_rusuban_no_pro',
       'scrp_nekojita',
       'scrp_waiter',

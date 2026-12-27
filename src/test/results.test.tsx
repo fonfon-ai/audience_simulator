@@ -24,7 +24,7 @@ async function renderResults(size = 30) {
 describe('Results 画面（F10/F11）', () => {
   it('実行条件ヘッダ（台本 / seed / modelVersion）を表示する', async () => {
     await renderResults()
-    expect(screen.getByText('留守番のプロ')).toBeInTheDocument()
+    expect(screen.getByText('人生ナビ')).toBeInTheDocument()
     expect(screen.getByText('12345')).toBeInTheDocument() // 既定 seed
     expect(screen.getByText(MODEL_VERSION)).toBeInTheDocument()
   })
