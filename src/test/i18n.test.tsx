@@ -158,7 +158,7 @@ describe('初期ロケールの決定', () => {
 describe('言語切替 UI', () => {
   it('ブラウザ言語が en のとき英語で描画され、トグルで日本語へ即時切替できる', () => {
     vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US'] })
-    render(<App />)
+    render(<App initialScreen="setup" />)
 
     // 既定は en（footer 免責が英語）
     expect(screen.getByText(/does not judge whether material is funny/)).toBeInTheDocument()
@@ -174,26 +174,26 @@ describe('言語切替 UI', () => {
 
   it('選択が localStorage に保存され、再マウント時に復元される', () => {
     vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US'] })
-    const first = render(<App />)
+    const first = render(<App initialScreen="setup" />)
     fireEvent.click(screen.getByRole('button', { name: '日本語' }))
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('ja')
 
     first.unmount()
-    render(<App />)
+    render(<App initialScreen="setup" />)
     // ブラウザ言語は en のままだが、保存済み選択で日本語が復元される
     expect(screen.getByRole('heading', { level: 3, name: '実行条件' })).toBeInTheDocument()
   })
 
   it('トグルは現在の言語を aria-pressed で示す', () => {
     vi.stubGlobal('navigator', { language: 'ja-JP', languages: ['ja-JP'] })
-    render(<App />)
+    render(<App initialScreen="setup" />)
     expect(screen.getByRole('button', { name: '日本語' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('切替に応じて <html lang> が更新される', () => {
     vi.stubGlobal('navigator', { language: 'ja-JP', languages: ['ja-JP'] })
-    render(<App />)
+    render(<App initialScreen="setup" />)
     expect(document.documentElement.lang).toBe('ja')
     fireEvent.click(screen.getByRole('button', { name: 'English' }))
     expect(document.documentElement.lang).toBe('en')
@@ -222,7 +222,7 @@ describe('台本プリセットの言語出し分け（A23）', () => {
 
   it('en UI では英語台本のみが選択肢になり、「準備中」の案内は出ない（DV27 クローズ）', () => {
     vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US'] })
-    render(<App />)
+    render(<App initialScreen="setup" />)
     const select = screen.getByRole('combobox', { name: 'Script preset' })
     const options = within(select).getAllByRole('option')
     expect(options).toHaveLength(scriptPresetsForLocale('en').length)
@@ -233,14 +233,14 @@ describe('台本プリセットの言語出し分け（A23）', () => {
 
   it('ja UI では日本語台本のみが選択肢になる（退行なし）', () => {
     vi.stubGlobal('navigator', { language: 'ja-JP', languages: ['ja-JP'] })
-    render(<App />)
+    render(<App initialScreen="setup" />)
     const select = screen.getByRole('combobox', { name: '台本プリセット' })
     expect(within(select).getAllByRole('option')).toHaveLength(scriptPresetsForLocale('ja').length)
   })
 
   it('ja→en 切替後は「別言語の台本が読み込まれている」注記が出る（DV27 の残る仕様）', () => {
     vi.stubGlobal('navigator', { language: 'ja-JP', languages: ['ja-JP'] })
-    render(<App />)
+    render(<App initialScreen="setup" />)
     // ja のうちは注記なし（台本と表示言語が一致している）
     expect(screen.queryByText(/編集中の台本は別の言語のものです/)).not.toBeInTheDocument()
 
@@ -254,7 +254,7 @@ describe('台本プリセットの言語出し分け（A23）', () => {
 
   it('en UI の初期台本は英語台本で、日本語の台詞が編集欄に出ない（DV27）', () => {
     vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US'] })
-    render(<App />)
+    render(<App initialScreen="setup" />)
     const firstEnPreset = scriptPresetsForLocale('en')[0]
     expect(firstEnPreset).toBeDefined()
     if (firstEnPreset === undefined) return
@@ -269,7 +269,7 @@ describe('台本プリセットの言語出し分け（A23）', () => {
 describe('検証メッセージの言語追従（非 React 層）', () => {
   it('言語を切り替えると import エラーの文言も切り替わる', () => {
     vi.stubGlobal('navigator', { language: 'ja-JP', languages: ['ja-JP'] })
-    render(<App />)
+    render(<App initialScreen="setup" />)
 
     const paste = (): void => {
       fireEvent.change(screen.getByLabelText('インポートする JSON'), {
@@ -293,7 +293,7 @@ describe('検証メッセージの言語追従（非 React 層）', () => {
 
   it('整合性ルール違反（superRefine）の文言も言語に追従する', () => {
     vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US'] })
-    render(<App />)
+    render(<App initialScreen="setup" />)
     // 総尺を 1 秒にして「イベント終了時刻が durationSeconds を超える」を誘発する
     fireEvent.change(screen.getByLabelText('Script length (seconds)'), { target: { value: '1' } })
     // 総尺超過は複数イベントで同時に起きるため件数は問わず、言語だけを見る
@@ -457,7 +457,7 @@ describe('観客・会場プリセットの表示名/説明の翻訳（P2-5）',
 describe('全ロケールでの描画', () => {
   it.each(LOCALES)('%s でアプリが破綻せず主要タブが描画できる', async (locale: Locale) => {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale)
-    render(<App />)
+    render(<App initialScreen="setup" />)
     for (const tab of ['Setup', 'Simulation', 'Results', 'Monte Carlo', 'About']) {
       expect(screen.getByRole('button', { name: tab })).toBeInTheDocument()
     }
