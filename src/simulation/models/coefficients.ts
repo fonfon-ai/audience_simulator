@@ -107,9 +107,12 @@ import type { CrowdCoefficients } from '../crowd/crowdModel'
  *   `crowd` が無い係数セットの結果は不変。
  * - 1.2.0: 観客モデル「従来の 8 段階：M-1 の係数」（`m1LaughLineCoefficientsFor(round)`、回ごとの判定線）と、
  *   群衆モデルの実行の文ごとの `eventLaughed` を追加（docs/deviations.md DV48）。既定の結果は不変。
- *   旧エンジンと群衆エンジンの M-1 アンサンブルは試したが入れていない（同 DV48）。
+ *   旧エンジンと群衆エンジンの M-1 アンサンブル（Claude の型）は試したが入れていない（同 DV48）。
+ * - 1.3.0: M-1 アンサンブルを、群衆エンジン側を台本チェックツールの LightGBM の確率（`ScriptEvent.lgbm`、任意）から
+ *   η を作る型にして入れた（docs/deviations.md DV49、`src/simulation/crowd/lgbmLine.ts`）。`lgbm` が 8 割以上の文に
+ *   付いていない台本では Claude の型で計算する。シミュレーション（8 段階・群衆エンジン）の動きと既定の結果は不変。
  */
-export const MODEL_VERSION = 'cas-model-1.2.0'
+export const MODEL_VERSION = 'cas-model-1.3.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {
