@@ -2,7 +2,7 @@
  * 1.3.0 の LightGBM の型（docs/deviations.md DV49）のテスト。
  * - η = b0 + w1·logit(p) + w2·warm(t)、p は 1e-4〜1−1e-4 に切る
  * - `lgbm` のない文は、その台本の logit の中央値で埋める
- * - 8 割以上の文に `lgbm` があればアンサンブルは LightGBM 版、なければ Claude 版（1.2.0 のまま）
+ * - 8 割以上の文に `lgbm` があればアンサンブルは LightGBM 版、なければ Claude 版（採点もなければ軽い LightGBM、DV50）
  * - スキーマは `lgbm` を 0〜1 で受け付ける
  */
 import { describe, expect, it } from 'vitest'
@@ -80,7 +80,7 @@ describe('LightGBM の型（1.3.0、DV49）', () => {
     expect(hasLgbmScores(half)).toBe(false)
     expect(m1EnsembleCrowdSource(half)).toBe('claude')
     const none: Script = structuredClone(SCRIPT_PRESET_RUSUBAN.script)
-    expect(m1EnsembleCrowdSource(none)).toBe('claude')
+    expect(m1EnsembleCrowdSource(none)).toBe('light')
   })
 
   it('LightGBM 版のアンサンブルは、旧エンジンと LightGBM の型の期待値の順位の平均', () => {

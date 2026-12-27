@@ -65,6 +65,8 @@ export const results: typeof jaResults = {
     noClaude: 'No Claude scores, so the crowd-engine half ranks lines only by length and time.',
     sourceLgbm:
       'Crowd-engine half: computed from the script-check LightGBM probabilities. On 77 M-1-related acts the within-act AUC was 0.753, above the Claude-score ensemble (0.745). The gain over the LightGBM mode alone (0.749) is not established (second use of those acts).',
+    sourceLight:
+      'Crowd-engine half: computed by a light LightGBM that runs inside this page (trained on 404 M-1 2026 acts, Japanese scripts only). In cross-validation on those acts the within-act AUC was 0.725, above line length alone (0.657) and below the script-check LightGBM (0.750). It has not been checked on new acts. It learned from transcripts, so it may do worse or better on written scripts.',
     sourceClaude:
       'Crowd-engine half: computed from the Claude scores (on 77 M-1-related acts: 0.745, no better than the crowd engine alone at 0.746). If at least 80% of lines carry a script-check LightGBM probability, that is used instead.',
     lgbmCoverage: (scored: number, lines: number): string => `Lines with a LightGBM probability: ${scored} / ${lines}`,
@@ -79,8 +81,10 @@ export const results: typeof jaResults = {
     colEnsemble: 'Ensemble',
     colLegacy: 'Legacy engine',
     colCrowd: 'Crowd engine',
+    colLgbm: 'LightGBM',
     ensembleInfo: 'Mean of the two within-script percentiles (0–100). Higher = more likely to get a laugh.',
     legacyInfo: 'Legacy engine laugh share (mean of 5 runs) and its within-script percentile.',
+    lgbmInfo: 'LightGBM probability that laughter is detected after the line. It is not a funniness score.',
     crowdInfo: 'Crowd engine laugh chance (expected value) and its within-script percentile.',
     error: (message: string): string => `Could not compute: ${message}`,
   },
