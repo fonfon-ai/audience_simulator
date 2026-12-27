@@ -206,6 +206,29 @@ export type M1Round = 'qf' | 'r3' | 'r1'
 export const M1_ROUNDS: readonly M1Round[] = ['qf', 'r3', 'r1']
 
 /**
+ * 旧エンジン（m1LengthCoefficients）の、回ごとの笑いの判定線（1.2.0、DV48。もとは未 push のブランチ
+ * calibrate/m1-laugh-line の 2ab39b1）。
+ *
+ * 会場が違うと、笑いのあった文の割合が違う（1 回戦 6.7%、3 回戦 8.3%、準々決勝 10.9%）。
+ * 準々決勝で決めた 0.46 のままだと、1・3 回戦では 12.2% と多すぎた。
+ * そこで回ごとに、その回の全演目の 1 回ずつの実行（観客 180 人、seed 101〜505）で、
+ * 線を超える文の割合が実際に一番近くなる線を決めた（M-1 側 `outputs/m1_2026_cas_venue_line_20261213`）。
+ * - 1 回戦 0.48：6.7%（実際 6.7%）
+ * - 3 回戦 0.475：7.7%（実際 8.3%）
+ * - 準々決勝 0.46：11.1%（実際 10.9%）
+ * 線は観客 180 人で決めた。人数が違うと割合の刻みが変わる。1・3 回戦を見て決めた事後の値。
+ */
+export const M1_LAUGH_LINE_BY_ROUND: Record<M1Round, number> = { qf: M1_LAUGH_LINE, r3: 0.475, r1: 0.48 }
+
+/** 旧エンジンの M-1 係数（m1LengthCoefficients）に、その回の判定線を入れたもの */
+export function m1LaughLineCoefficientsFor(round: M1Round): ModelCoefficients {
+  return {
+    ...m1LengthCoefficients,
+    metric: { ...m1LengthCoefficients.metric, eventLaughThreshold: M1_LAUGH_LINE_BY_ROUND[round] },
+  }
+}
+
+/**
  * 回ごとの量（型ごとの roomOffset、ロジット）と演目の差（actSd）（1.1.0、DV47）。
  * 重みは `M1_CROWD_FIT` に固定し、1・3 回戦それぞれで roomOffset と actSd を最尤推定した。
  * 1・3 回戦は準々決勝より笑いが少なく（7.6% 対 10.9%）、演目ごとの出来のばらつきが大きい。

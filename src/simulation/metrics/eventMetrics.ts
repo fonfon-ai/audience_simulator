@@ -11,6 +11,9 @@ import type { AudienceReaction, EventMetrics, ScriptEvent } from '../models/type
 /**
  * amusement ≥ θ を「面白かった」とみなす閾値を渡す。
  * eventLaughThreshold を渡したときだけ、文ごとの「笑いが起きたか」（eventLaughed、0.12.0 / DV45）を付ける。
+ * crowdDetectFraction（群衆モデルの部屋の笑いの線、1.2.0 / DV48）を渡したときは、線が無くても
+ * expressedLaughRate ≥ crowdDetectFraction で eventLaughed を付ける（M-1 の検証と同じ判定）。
+ * 両方あるときは eventLaughThreshold を使う。
  */
 export function computeEventMetrics(
   events: readonly ScriptEvent[],
@@ -18,6 +21,7 @@ export function computeEventMetrics(
   audienceSize: number,
   amusedThreshold: number,
   eventLaughThreshold?: number,
+  crowdDetectFraction?: number,
 ): EventMetrics[] {
   const byEvent = new Map<string, AudienceReaction[]>()
   for (const reaction of reactions) {
@@ -59,6 +63,8 @@ export function computeEventMetrics(
     }
     if (eventLaughThreshold !== undefined) {
       metrics.eventLaughed = expressedLaughRate === null ? null : expressedLaughRate > eventLaughThreshold
+    } else if (crowdDetectFraction !== undefined) {
+      metrics.eventLaughed = expressedLaughRate === null ? null : expressedLaughRate >= crowdDetectFraction
     }
     return metrics
   })

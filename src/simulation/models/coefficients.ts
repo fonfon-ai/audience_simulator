@@ -105,8 +105,11 @@ import type { CrowdCoefficients } from '../crowd/crowdModel'
  *   型ごとの `crowd.modes[型].roomOffset`（任意、既定 0）を追加し、M-1 の回（準々決勝・3 回戦・1 回戦）ごとの
  *   量と演目の差を `M1_CROWD_ROUNDS` / `m1CrowdCoefficients(mode, round)` で選べるようにした。
  *   `crowd` が無い係数セットの結果は不変。
+ * - 1.2.0: 観客モデル「従来の 8 段階：M-1 の係数」（`m1LaughLineCoefficientsFor(round)`、回ごとの判定線）と、
+ *   群衆モデルの実行の文ごとの `eventLaughed` を追加（docs/deviations.md DV48）。既定の結果は不変。
+ *   旧エンジンと群衆エンジンの M-1 アンサンブルは試したが入れていない（同 DV48）。
  */
-export const MODEL_VERSION = 'cas-model-1.1.0'
+export const MODEL_VERSION = 'cas-model-1.2.0'
 
 /** 時間モデル（docs/simulation_model.md §1） */
 export interface TimeCoefficients {

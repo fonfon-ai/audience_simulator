@@ -22,12 +22,15 @@ export const setup: typeof jaSetup = {
       'The crowd model treats the audience as people who each start laughing at a different threshold. Laughs depend on line strength, length, warm-up over time, and how the act is going. Coefficients were fitted on 67 M-1 quarterfinal acts (manzai).',
     audienceModelOptions: {
       legacy: 'Classic 8 stages (attention, comprehension, amusement…)',
+      legacyM1: 'Classic 8 stages: M-1 coefficients',
       text: 'Crowd model: script text only',
       marks: 'Crowd model: with boke / tsukkomi marks',
       claude: 'Crowd model: with Claude scores',
     },
     audienceModelDesc: {
-      legacy: 'Each person goes through attention, perception, comprehension, appraisal, amusement, social influence and expression in turn (default).',
+      legacy: 'Each person goes through attention, perception, comprehension, appraisal, amusement, social influence and expression in turn (default coefficients, not fitted to M-1).',
+      legacyM1:
+        'The classic 8 stages with the coefficients fitted to M-1 (0.11.0). Within-act line AUC on M-1 round 1 / round 3: 0.74. A line counts as getting a laugh when the share of people laughing passes the round\'s line. This replaces the coefficient overrides with this set.',
       text: 'Estimates laughs from line length, tsukkomi words, a tsukkomi in the next line, repeats and time. Within-act line AUC on M-1 rounds 1 and 3: 0.69.',
       marks:
         'Uses each event type as a mark (joke, callback, reveal, escalation and actOut count as boke; tsukkomi as tsukkomi). AUC 0.72 on M-1 rounds 1 and 3 (measured with Claude roles standing in for the marks).',
@@ -51,6 +54,13 @@ export const setup: typeof jaSetup = {
       r1: 'Amount and act spread for round 1 (weights stay at the quarterfinal fit). Real share 6.7%; acts differ the most. Chosen after looking at rounds 1 and 3 (post hoc).',
       custom: 'The amount (roomOffset) or act spread (actSd) matches no round. Choosing a round replaces them with that round\'s values.',
     },
+    legacyRoundDesc: {
+      qf: 'Quarter-final line 0.46 (83 or more of 180 people laughing). 11.1% of lines get a laugh (real 10.9%).',
+      r3: 'Round 3 line 0.475 (86 or more). 7.7% (real 8.3%). Chosen after looking at rounds 1 and 3 (post hoc).',
+      r1: 'Round 1 line 0.48 (87 or more). 6.7% (real 6.7%). Chosen after looking at rounds 1 and 3 (post hoc).',
+      custom: 'The laugh line matches no round. Picking a round replaces it with that round\'s line.',
+    },
+    legacyRoundHint: 'With the legacy M-1 coefficients, the round only changes the line for counting a laugh (not the amount of laughter). The lines were set with 180 people.',
     crowdRunsVaryNote:
       'The crowd model adds room-wide chance to every line, so single runs vary a lot. To see which lines are likely to get laughs, use "Laugh chance" on the Results screen (the average over many runs).',
     heading: 'Run conditions',

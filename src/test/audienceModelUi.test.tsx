@@ -8,7 +8,7 @@ import { LocaleProvider } from '../i18n/locale'
 import { withAudienceModel } from '../simulation/crowd/audienceModel'
 
 describe('観客モデルの画面（1.0.0、DV46）', () => {
-  it('実行条件で 4 つから選べ、型ごとの説明と注意が出る', () => {
+  it('実行条件で 5 つから選べ（1.2.0 で M-1 の係数の 8 段階を追加）、型ごとの説明と注意が出る', () => {
     render(
       <LocaleProvider initialLocale="ja" persist={false}>
         <ConfigProvider initialConfig={makeDefaultConfig('ja')}>
@@ -17,7 +17,7 @@ describe('観客モデルの画面（1.0.0、DV46）', () => {
       </LocaleProvider>,
     )
     const select = screen.getByRole('combobox', { name: '観客モデル' })
-    expect(within(select).getAllByRole('option')).toHaveLength(4)
+    expect(within(select).getAllByRole('option')).toHaveLength(5)
     expect(screen.getByText(/一人ずつ注意・知覚・理解/)).toBeInTheDocument()
     expect(screen.queryByText(/1 回ごとの結果は大きくばらつきます/)).not.toBeInTheDocument()
 

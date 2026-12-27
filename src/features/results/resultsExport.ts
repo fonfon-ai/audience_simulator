@@ -26,7 +26,7 @@ function toCsv(header: readonly string[], rows: readonly (string | number | null
 
 /**
  * eventMetrics を CSV に（1 行 = 1 イベント）。
- * 文ごとの笑いの判定線（metric.eventLaughThreshold、0.12.0）を使った実行だけ、末尾に eventLaughed（1/0）列を足す。
+ * 文ごとの笑いの判定線（metric.eventLaughThreshold、0.12.0）か群衆モデル（1.2.0 から）の実行だけ、末尾に eventLaughed（1/0）列を足す。
  */
 export function eventMetricsCsv(result: SimulationResult): string {
   const header = [
